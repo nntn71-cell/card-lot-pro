@@ -533,6 +533,34 @@
       resize: vertical;
     }
 
+    #ebayPreviewBox {
+      width: 100%;
+      max-height: 280px;
+      overflow-y: auto;
+      padding: 12px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: #111827;
+      font: 14px/1.45 Arial, Helvetica, sans-serif;
+    }
+
+    #ebayPreviewBox p {
+      margin: 0 0 6px;
+    }
+
+    #ebayPreviewBox h2 {
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.3;
+      margin: 6px 0;
+    }
+
+    #ebayPreviewBox hr {
+      border: 0;
+      border-top: 1px solid #d1d5db;
+      margin: 8px 0;
+    }
+
     /* Output Collages */
     figure {
       margin: 0;
@@ -716,13 +744,23 @@
               <option value="1600" selected>1600 px (eBay)</option>
               <option value="2400">2400 px</option>
               <option value="4000">4000 px</option>
+              <option value="0">Full / Native (No downscale)</option>
             </select>
           </label>
           <label class="field">
-            <span>JPG quality: <output id="qOut">85</output>%</span>
-            <input type="range" id="quality" min="50" max="95" step="5" value="85">
+            <span>Output format</span>
+            <select id="outputFormat">
+              <option value="image/png" selected>PNG (Lossless / Uncompressed)</option>
+              <option value="image/jpeg">JPG (High quality)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>JPG quality: <output id="qOut">100</output>%</span>
+            <input type="range" id="quality" min="85" max="100" step="1" value="100">
           </label>
         </div>
+        <p class="muted">Keep Title and Card numbers Off for eBay photos where text overlays are restricted. Output defaults to full-resolution lossless PNG.</p>
+      </div>
         <p class="muted">Keep Title and Card numbers Off for eBay photos where text overlays are restricted.</p>
       </div>
 
@@ -731,16 +769,25 @@
         <div class="row" style="justify-content:space-between; align-items:center;">
           <h3>eBay description card list</h3>
           <div class="row" style="align-items:center;">
+            <select id="descFormat" aria-label="Description output format">
+              <option value="html" selected>HTML (eBay Source)</option>
+              <option value="text">Plain Text</option>
+            </select>
             <select id="listStyle" aria-label="List bullet format">
               <option value="bullet" selected>• Bullet points</option>
               <option value="dash">- Dash list</option>
               <option value="num">1. Numbered list</option>
             </select>
-            <button class="primary" id="copyList" type="button">Copy list</button>
+            <button id="togglePreview" type="button">Hide preview</button>
+            <button class="primary" id="copyList" type="button">Copy HTML</button>
           </div>
         </div>
         <textarea id="ebayList" readonly aria-label="Generated eBay description card list"></textarea>
-        <p class="muted" id="copyStatus">Compact list format: Name - Series - #. Leave fields blank until scanned or typed manually.</p>
+        <div id="ebayPreviewWrap">
+          <p class="muted" style="font-size:11.5px; margin-bottom:4px;">Live eBay listing preview:</p>
+          <div id="ebayPreviewBox" aria-label="Rendered eBay description preview"></div>
+        </div>
+        <p class="muted" id="copyStatus">Includes your eBay store header, scanned card list, and AI disclaimer. Leave fields blank until scanned or typed manually.</p>
       </div>
     </section>
 
@@ -761,6 +808,10 @@
       <h3>Paired cards</h3>
       <div id="pairOut"></div>
     </section>
+
+    <footer class="muted" style="font-size:12.5px; text-align:center; padding-top:6px;">
+      AI Description tools can occasionally get details wrong, so please rely on the photos solely for condition and exact details.
+    </footer>
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -770,6 +821,28 @@
     const API_KEY_STORAGE_KEY = 'card_collage_pro_gemini_api_key';
     const MAX_EBAY_TITLE_LEN = 80;
     const GEMINI_MODEL = 'gemini-2.5-flash';
+    const SCAN_BATCH_SIZE = 5;
+    const SCAN_CROP_MAX_DIM = 840;
+    const SCAN_CROP_QUALITY = 0.82;
+    const BATCH_PACE_MS = 350;
+    const AI_DISCLAIMER = 'AI Description tools can occasionally get details wrong, so please rely on the photos solely for condition and exact details.';
+
+    const EBAY_HEADER_HTML = '<hr><p style="text-align: center;"><b>⭐ 100% Positive Feedback -</b> <b>Selling on eBay Since 2007\' </b><b>⭐</b></p><hr><h2 style="text-align: center;"><strong><font size="4">PLEASE LOOK AT PHOTOS FOR EXACT CONDITION &amp; Type<br>Assorted Cards<br>((All Cards are Scanned &amp; Delivered in Penny Sleeves))<br>--------------------------------------------------</font></strong></h2><div style="text-align: center;"><div style="text-align: left;"><font size="4"><strong>-&nbsp;</strong>No Returns or Refunds on Lots<br>- AS-IS Sale -&nbsp;<span style="font-size: large;">Cards can range from NM LP, MP, HP, Damaged.</span><br>- HI-Resolution Scans taken at time of listings.<br>- Combine Shipping on Lots - Calculated at checkout - Shipping to Canada &amp; US !!</font></div><br></div><hr>';
+
+    const EBAY_HEADER_TEXT = [
+      '--------------------------------------------------',
+      '⭐ 100% Positive Feedback - Selling on eBay Since 2007\' ⭐',
+      '--------------------------------------------------',
+      'PLEASE LOOK AT PHOTOS FOR EXACT CONDITION & Type',
+      'Assorted Cards',
+      '((All Cards are Scanned & Delivered in Penny Sleeves))',
+      '--------------------------------------------------',
+      '- No Returns or Refunds on Lots',
+      '- AS-IS Sale - Cards can range from NM LP, MP, HP, Damaged.',
+      '- HI-Resolution Scans taken at time of listings.',
+      '- Combine Shipping on Lots - Calculated at checkout - Shipping to Canada & US !!',
+      '--------------------------------------------------'
+    ].join('\n');
 
     // Application state
     let photos = [];
@@ -810,14 +883,14 @@
     });
 
     /* ---------- Image Decoding & Upload ---------- */
+    // Store decoded card images at full original resolution without downscaling
     async function decodeImage(file) {
       const url = URL.createObjectURL(file);
       try {
         const img = new Image();
         img.src = url;
         await img.decode();
-        const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
-        const c = createCanvas(img.naturalWidth * scale, img.naturalHeight * scale);
+        const c = createCanvas(img.naturalWidth, img.naturalHeight);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
         return c;
       } finally {
@@ -1171,8 +1244,14 @@
           scanSingleBtn.disabled = true;
           scanSingleBtn.textContent = '…';
           try {
-            await scanSingleCard(primary, frontItem?.img, backItem?.img);
+            $('listPanel').hidden = false;
+            updateEbayListText({ scrollToBottom: true });
+            await scanSingleCard(primary, frontItem?.img, backItem?.img, () => {
+              updateEbayListText({ scrollToBottom: true });
+            });
             refresh();
+            $('listPanel').hidden = false;
+            updateEbayListText({ scrollToBottom: true });
           } finally {
             scanSingleBtn.disabled = false;
             scanSingleBtn.textContent = 'Scan';
@@ -1420,23 +1499,25 @@
     function renderSheet(items, ratio, cols, heading, showNumbers) {
       const gap = Number($('gap').value);
       const bg = $('bg').value;
-      const cw = 600;
-      const ch = cw / ratio;
+      const widths = items.filter(Boolean).map(p => p.img.width).sort((a, b) => a - b);
+      const heights = items.filter(Boolean).map(p => p.img.height).sort((a, b) => a - b);
+      const cw = widths.length ? widths[Math.floor(widths.length / 2)] : 1200;
+      const ch = heights.length ? Math.round(cw / ratio) : Math.round(cw / 2.5 * 3.5);
       const rows = Math.ceil(items.length / cols);
-      const titleHeight = heading ? 110 : 0;
-      const numHeight = showNumbers ? 56 : 0;
+      const titleHeight = heading ? Math.max(110, Math.round(ch * 0.08)) : 0;
+      const numHeight = showNumbers ? Math.max(56, Math.round(ch * 0.04)) : 0;
 
       const W = cols * cw + (cols + 1) * gap;
       const H = titleHeight + rows * (ch + numHeight) + (rows + 1) * gap;
 
-      const widths = items.filter(Boolean).map(p => p.img.width).sort((a, b) => a - b);
-      const nativeScale = Math.max(1, (widths[Math.floor(widths.length / 2)] || cw) / cw);
-      const maxDimScale = Number($('size').value) / Math.max(W, H);
-      const mobileAreaLimit = Math.sqrt(15e6 / (W * H));
-      const scale = Math.min(nativeScale, maxDimScale, mobileAreaLimit);
+      // Preserve full/native resolution unless user selects a smaller max side cap
+      const maxSideCap = Number($('size').value) || 0;
+      const scale = maxSideCap > 0 ? Math.min(1, maxSideCap / Math.max(W, H)) : 1;
 
       const c = createCanvas(W * scale, H * scale);
       const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       ctx.scale(scale, scale);
 
       ctx.fillStyle = bg;
@@ -1473,7 +1554,12 @@
     function renderPairedOutput(pairGroup) {
       const gap = Number($('gap').value);
       const bg = $('bg').value;
-      const targetH = 1200;
+      const heights = pairGroup
+        .flat()
+        .filter(Boolean)
+        .map(item => item.img.height)
+        .sort((a, b) => a - b);
+      const targetH = heights.length ? heights[Math.floor(heights.length / 2)] : 1600;
 
       const pairBlocks = pairGroup.map(([front, back]) => {
         const items = [front, back].filter(Boolean);
@@ -1487,12 +1573,13 @@
       const W = pairBlocks.reduce((sum, b) => sum + b.totalW, 0) + groupGap + gap * 2;
       const H = targetH + gap * 2;
 
-      const maxDimScale = Number($('size').value) / Math.max(W, H);
-      const mobileAreaLimit = Math.sqrt(15e6 / (W * H));
-      const scale = Math.min(1, maxDimScale, mobileAreaLimit);
+      const maxSideCap = Number($('size').value) || 0;
+      const scale = maxSideCap > 0 ? Math.min(1, maxSideCap / Math.max(W, H)) : 1;
 
       const c = createCanvas(W * scale, H * scale);
       const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       ctx.scale(scale, scale);
 
       ctx.fillStyle = bg;
@@ -1524,11 +1611,19 @@
       return c;
     }
 
-    const canvasToJpegBlob = c => new Promise((resolve, reject) => {
+    function getOutputSpec() {
+      const mimeType = $('outputFormat')?.value === 'image/jpeg' ? 'image/jpeg' : 'image/png';
+      const ext = mimeType === 'image/png' ? 'png' : 'jpg';
+      const quality = Number($('quality').value) / 100;
+      return { mimeType, ext, quality };
+    }
+
+    const canvasToOutputBlob = c => new Promise((resolve, reject) => {
+      const { mimeType, quality } = getOutputSpec();
       c.toBlob(
         blob => (blob ? resolve(blob) : reject(new Error('Image too large'))),
-        'image/jpeg',
-        Number($('quality').value) / 100
+        mimeType,
+        mimeType === 'image/jpeg' ? quality : undefined
       );
     });
 
@@ -1540,16 +1635,18 @@
       ['frontOut', 'backOut', 'pairOut'].forEach(id => $(id).replaceChildren());
     }
 
-    /* ---------- Gemini Vision Pokémon Card Scanner ---------- */
-    function canvasToJpegBase64(srcCanvas, maxDim = 1400) {
+    /* ---------- Gemini Vision Batched Pokémon Card Scanner ---------- */
+    // Temporary offscreen scan crop only: never mutates stored card photos or output images
+    function canvasToScanJpegBase64(srcCanvas, maxDim = SCAN_CROP_MAX_DIM, quality = SCAN_CROP_QUALITY) {
+      if (!srcCanvas) return null;
       const scale = Math.min(1, maxDim / Math.max(srcCanvas.width, srcCanvas.height));
       const c = createCanvas(srcCanvas.width * scale, srcCanvas.height * scale);
       c.getContext('2d').drawImage(srcCanvas, 0, 0, c.width, c.height);
-      return c.toDataURL('image/jpeg', 0.9).split(',')[1];
+      return c.toDataURL('image/jpeg', quality).split(',')[1];
     }
 
     async function fetchWithBackoff(url, options, maxRetries = 3) {
-      let delay = 1000;
+      let delay = 1200;
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
         const res = await fetch(url, options);
         if (res.ok) return res.json();
@@ -1568,38 +1665,62 @@
       }
     }
 
-    async function scrapePokemonCard(frontCanvas, backCanvas) {
-      if (!frontCanvas && !backCanvas) return null;
+    function normalizeScannedCard(raw = {}) {
+      const name = (raw.name || raw.pokemonName || '').trim();
+      const set = (raw.set || raw.setName || '').trim();
+      let number = (raw.number || raw.cardNumber || '').trim();
+      if (number && !number.startsWith('#')) number = `#${number}`;
+
+      const line = (raw.line || '').trim() || [name, set, number].filter(Boolean).join(' - ');
+      const fallbackTitle = [name, set, number, 'Pokemon Card']
+        .filter(Boolean)
+        .join(' ')
+        .slice(0, MAX_EBAY_TITLE_LEN);
+      const title = ((raw.title || raw.ebayTitle || '').trim() || fallbackTitle).slice(0, MAX_EBAY_TITLE_LEN);
+
+      return { name, set, number, title, line };
+    }
+
+    // Extract up to 5 Pokémon cards in a single Gemini 2.5 Flash request with thinkingBudget: 0
+    async function scrapePokemonCardBatch(batchItems) {
+      if (!batchItems.length) return [];
 
       const promptText = [
-        'You are a Pokémon Trading Card Game specialist.',
-        'Examine the provided card front and/or back image(s) carefully.',
-        'Extract:',
-        '1. pokemonName: Exact Pokémon name plus stage/variant/form if visible (e.g., "Gardevoir ex", "Charizard VMAX", "Dark Magnemite").',
-        '2. setName: Pokémon expansion/set name from set symbol, era, or copyright/set code (e.g., "Paldean Fates", "Team Rocket", "Scarlet & Violet Base Set").',
-        '3. cardNumber: Collector number as printed on the card (e.g., "233/091", "26/82", "SWSH050").',
-        '4. rarityOrFinish: Short rarity/foil note if obvious (e.g., "Holo", "Illustration Rare", "Special Illustration Rare", "Reverse Holo", or "").',
-        '5. ebayTitle: A clean, SEO-friendly eBay title under 80 characters combining Pokémon name, rarity/variant, set name, card number, and "Pokemon Card".',
-        'Return strict JSON with keys: pokemonName, setName, cardNumber, rarityOrFinish, ebayTitle.'
+        `You are a Pokémon TCG specialist. Inspect the ${batchItems.length} card entries below in order (1-based index).`,
+        'Each card may include a FRONT image and optionally a BACK image.',
+        'For each card return an object with:',
+        '- index: 1-based card number in this batch',
+        '- name: Pokémon name plus stage/variant if visible (e.g., "Gardevoir ex", "Gastly", "Dark Magnemite")',
+        '- set: Pokémon expansion/set name (e.g., "Paldean Fates", "Temporal Forces", "Team Rocket")',
+        '- number: Collector number as printed (e.g., "233/091", "177/162", "26/82")',
+        '- title: SEO eBay listing title under 80 characters',
+        '- line: Compact summary in "Name - Set - #Number" format',
+        'Return a JSON array of objects, one per card.'
       ].join(' ');
 
       const parts = [{ text: promptText }];
-      if (frontCanvas) {
-        parts.push({
-          inlineData: {
-            mimeType: 'image/jpeg',
-            data: canvasToJpegBase64(frontCanvas, 1400)
-          }
-        });
-      }
-      if (backCanvas) {
-        parts.push({
-          inlineData: {
-            mimeType: 'image/jpeg',
-            data: canvasToJpegBase64(backCanvas, 1024)
-          }
-        });
-      }
+      batchItems.forEach((item, idx) => {
+        const cardNum = idx + 1;
+        parts.push({ text: `Card ${cardNum} (SKU ${item.primary.sku}):` });
+        if (item.frontImg) {
+          parts.push({ text: `Card ${cardNum} FRONT:` });
+          parts.push({
+            inlineData: {
+              mimeType: 'image/jpeg',
+              data: canvasToScanJpegBase64(item.frontImg, SCAN_CROP_MAX_DIM, SCAN_CROP_QUALITY)
+            }
+          });
+        }
+        if (item.backImg) {
+          parts.push({ text: `Card ${cardNum} BACK:` });
+          parts.push({
+            inlineData: {
+              mimeType: 'image/jpeg',
+              data: canvasToScanJpegBase64(item.backImg, 720, 0.78)
+            }
+          });
+        }
+      });
 
       const apiKey = getApiKey();
       const apiUrl = apiKey
@@ -1610,16 +1731,23 @@
         contents: [{ role: 'user', parts }],
         generationConfig: {
           responseMimeType: 'application/json',
+          thinkingConfig: {
+            thinkingBudget: 0
+          },
           responseSchema: {
-            type: 'OBJECT',
-            properties: {
-              pokemonName: { type: 'STRING' },
-              setName: { type: 'STRING' },
-              cardNumber: { type: 'STRING' },
-              rarityOrFinish: { type: 'STRING' },
-              ebayTitle: { type: 'STRING' }
-            },
-            required: ['pokemonName', 'setName', 'cardNumber', 'ebayTitle']
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                index: { type: 'INTEGER' },
+                name: { type: 'STRING' },
+                set: { type: 'STRING' },
+                number: { type: 'STRING' },
+                title: { type: 'STRING' },
+                line: { type: 'STRING' }
+              },
+              required: ['index', 'name', 'set', 'number', 'title', 'line']
+            }
           }
         }
       };
@@ -1631,7 +1759,7 @@
       });
 
       const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!rawJson) return null;
+      if (!rawJson) return [];
 
       let parsed;
       try {
@@ -1641,41 +1769,49 @@
         parsed = JSON.parse(cleaned);
       }
 
-      const name = (parsed.pokemonName || '').trim();
-      const setName = (parsed.setName || '').trim();
-      let cardNum = (parsed.cardNumber || '').trim();
-      if (cardNum && !cardNum.startsWith('#')) cardNum = `#${cardNum}`;
-
-      const compactLine = [name, setName, cardNum].filter(Boolean).join(' - ');
-      const fallbackTitle = [name, parsed.rarityOrFinish, setName, cardNum, 'Pokemon Card']
-        .map(s => (s || '').trim())
-        .filter(Boolean)
-        .join(' ')
-        .slice(0, MAX_EBAY_TITLE_LEN);
-
-      const ebayTitle = ((parsed.ebayTitle || '').trim() || fallbackTitle).slice(0, MAX_EBAY_TITLE_LEN);
-
-      return {
-        compactLine,
-        ebayTitle
-      };
+      const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.cards) ? parsed.cards : []);
+      return list.map((entry, idx) => ({
+        index: Number(entry?.index) || (idx + 1),
+        ...normalizeScannedCard(entry)
+      }));
     }
 
-    async function scanSingleCard(targetPhoto, frontCanvas, backCanvas) {
-      const info = await scrapePokemonCard(frontCanvas, backCanvas);
-      if (info) {
-        if (info.compactLine) targetPhoto.compactInfo = info.compactLine;
-        if (info.ebayTitle) targetPhoto.title = info.ebayTitle;
-      }
+    function applyScanResultToCard(targetPhoto, info) {
+      if (!info) return;
+      if (info.line) targetPhoto.compactInfo = info.line;
+      if (info.title) targetPhoto.title = info.title;
+    }
+
+    function escapeHtmlText(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function scanSingleCard(targetPhoto, frontCanvas, backCanvas, onCardScanned = null) {
+      const results = await scrapePokemonCardBatch(
+        [{ primary: targetPhoto, frontImg: frontCanvas, backImg: backCanvas }],
+        (_batchIndex, parsedCard) => {
+          applyScanResultToCard(targetPhoto, parsedCard);
+          if (typeof onCardScanned === 'function') onCardScanned(targetPhoto, parsedCard);
+        }
+      );
+      const info = results[0] || null;
+      applyScanResultToCard(targetPhoto, info);
+      if (info && typeof onCardScanned === 'function') onCardScanned(targetPhoto, info);
       return info;
     }
 
     /* ---------- Compact eBay Description List Builder ---------- */
-    function updateEbayListText() {
-      const mode = $('mode').value;
+    function updateEbayListText({ scrollToBottom = false } = {}) {
       const idxList = pairIndexes();
       const style = $('listStyle').value;
+      const formatMode = $('descFormat').value;
       const lotTitle = $('title').value.trim();
+
+      $('copyList').textContent = formatMode === 'html' ? 'Copy HTML' : 'Copy Text';
 
       const activeEntries = [];
       idxList.forEach(([f, b], i) => {
@@ -1693,11 +1829,32 @@
         return `• ${label}`;
       });
 
-      const header = lotTitle ? `${lotTitle} (${lines.length} Cards):\n` : '';
-      $('ebayList').value = header + lines.join('\n');
+      const titleHtml = lotTitle
+        ? `<p><strong>${escapeHtmlText(lotTitle)} (${lines.length} Cards):</strong></p>`
+        : '';
+      const cardsHtml = lines.map(line => `<p>${escapeHtmlText(line)}</p>`).join('');
+      const footerHtml = `<p><br></p><p>${escapeHtmlText(AI_DISCLAIMER)}</p>`;
+      const fullHtml = `<div style="font-family: Arial, Helvetica, sans-serif;">${EBAY_HEADER_HTML}${titleHtml}${cardsHtml}${footerHtml}</div>`;
+
+      const textarea = $('ebayList');
+      if (formatMode === 'html') {
+        textarea.value = fullHtml;
+      } else {
+        const titleText = lotTitle ? `${lotTitle} (${lines.length} Cards):\n` : '';
+        const cardsText = lines.length ? `${lines.join('\n')}\n\n` : '\n';
+        textarea.value = `${EBAY_HEADER_TEXT}\n${titleText}${cardsText}${AI_DISCLAIMER}`;
+      }
+
+      const previewBox = $('ebayPreviewBox');
+      previewBox.innerHTML = fullHtml;
+
+      if (scrollToBottom) {
+        textarea.scrollTop = textarea.scrollHeight;
+        previewBox.scrollTop = previewBox.scrollHeight;
+      }
     }
 
-    async function runBatchScan({ onlySelected = false, forceRescan = true, revealListPanel = false } = {}) {
+    async function runBatchScan({ onlySelected = false, forceRescan = true, revealListPanel = true } = {}) {
       if (adding || !photos.length) return;
 
       // Clicking "Scan all" while already scanning requests cancellation
@@ -1755,24 +1912,53 @@
       }
 
       let scannedCount = 0;
+      const totalBatches = Math.ceil(targets.length / SCAN_BATCH_SIZE);
+
       try {
-        for (let idx = 0; idx < targets.length; idx++) {
+        for (let bIdx = 0; bIdx < totalBatches; bIdx++) {
           if (scanCancelRequested) break;
-          const item = targets[idx];
-          const msg = `Scanning card ${idx + 1} of ${targets.length} (${item.primary.sku})…`;
+          const batch = targets.slice(bIdx * SCAN_BATCH_SIZE, (bIdx + 1) * SCAN_BATCH_SIZE);
+          const msg = `Scanning batch ${bIdx + 1}/${totalBatches} (cards ${scannedCount + 1}–${scannedCount + batch.length} of ${targets.length})…`;
           say(msg);
           if (!$('listPanel').hidden) $('copyStatus').textContent = msg;
 
-          await scanSingleCard(item.primary, item.frontImg, item.backImg);
-          scannedCount += 1;
+          const batchResults = await scrapePokemonCardBatch(
+            batch,
+            (_localIdx, parsedCard, matchedItem) => {
+              if (!matchedItem || !parsedCard) return;
+              applyScanResultToCard(matchedItem.primary, parsedCard);
+              scannedCount += 1;
+              updateMetrics();
+              if (!$('listPanel').hidden) {
+                updateEbayListText({ scrollToBottom: true });
+                $('copyStatus').textContent = `Live stream: ${scannedCount}/${targets.length} scanned — latest: ${parsedCard.line}`;
+              }
+            }
+          );
+
+          // Ensure any card not caught by per-card callback is still applied cleanly
+          batch.forEach((item, localIdx) => {
+            if (!item.primary.compactInfo && !item.primary.title) {
+              const matched = batchResults.find(r => r.index === localIdx + 1) || batchResults[localIdx] || null;
+              if (matched) {
+                applyScanResultToCard(item.primary, matched);
+                scannedCount += 1;
+              }
+            }
+          });
+
           updateMetrics();
-          if (!$('listPanel').hidden) updateEbayListText();
+          if (!$('listPanel').hidden) updateEbayListText({ scrollToBottom: true });
+
+          if (!scanCancelRequested && bIdx < totalBatches - 1) {
+            await new Promise(r => setTimeout(r, BATCH_PACE_MS));
+          }
         }
 
         refresh();
         if (revealListPanel) {
           $('listPanel').hidden = false;
-          updateEbayListText();
+          updateEbayListText({ scrollToBottom: true });
         }
 
         if (scanCancelRequested) {
@@ -1780,7 +1966,7 @@
           say(stopMsg, true);
           if (!$('listPanel').hidden) $('copyStatus').textContent = stopMsg;
         } else {
-          const doneMsg = `Scanned ${scannedCount} card${scannedCount === 1 ? '' : 's'}.`;
+          const doneMsg = `Scanned ${scannedCount} card${scannedCount === 1 ? '' : 's'} in ${totalBatches} batch${totalBatches === 1 ? '' : 'es'}.`;
           say(doneMsg);
           if (!$('listPanel').hidden) $('copyStatus').textContent = `${doneMsg} Ready to copy.`;
         }
@@ -1797,8 +1983,8 @@
       }
     }
 
-    $('scanAll').onclick = () => runBatchScan({ onlySelected: false, forceRescan: true, revealListPanel: false });
-    $('scanSelected').onclick = () => runBatchScan({ onlySelected: true, forceRescan: true, revealListPanel: false });
+    $('scanAll').onclick = () => runBatchScan({ onlySelected: false, forceRescan: true, revealListPanel: true });
+    $('scanSelected').onclick = () => runBatchScan({ onlySelected: true, forceRescan: true, revealListPanel: true });
     $('buildList').onclick = () => {
       if (busy || adding) return;
       $('listPanel').hidden = false;
@@ -1807,17 +1993,27 @@
     };
 
     $('listStyle').onchange = updateEbayListText;
+    $('descFormat').onchange = updateEbayListText;
+
+    $('togglePreview').onclick = () => {
+      const wrap = $('ebayPreviewWrap');
+      wrap.hidden = !wrap.hidden;
+      $('togglePreview').textContent = wrap.hidden ? 'Show preview' : 'Hide preview';
+    };
 
     $('copyList').onclick = () => {
       const textarea = $('ebayList');
+      const isHtml = $('descFormat').value === 'html';
       textarea.focus();
       textarea.select();
       textarea.setSelectionRange(0, textarea.value.length);
       try {
         document.execCommand('copy');
-        $('copyStatus').textContent = 'Copied eBay description list to clipboard!';
+        $('copyStatus').textContent = isHtml
+          ? 'Copied eBay HTML source to clipboard! Paste into eBay\'s HTML editor.'
+          : 'Copied plain-text eBay description to clipboard!';
       } catch (_) {
-        $('copyStatus').textContent = 'Press Ctrl+C (or Cmd+C) to copy the selected list.';
+        $('copyStatus').textContent = 'Press Ctrl+C (or Cmd+C) to copy the selected description.';
       }
     };
 
@@ -1861,7 +2057,7 @@
 
     /* ---------- Collage Generation & Downloads ---------- */
     async function appendOutputCard(targetId, filename, c, label = '') {
-      const blob = await canvasToJpegBlob(c);
+      const blob = await canvasToOutputBlob(c);
       const url = URL.createObjectURL(blob);
       urls.push(url);
       outputs.push({ name: filename, blob });
@@ -1900,6 +2096,7 @@
       clearResults();
 
       try {
+        const { ext } = getOutputSpec();
         const fronts = list.map(p => p[0]);
         const backs = list.map(p => p[1]);
         const cols = Math.min(list.length, Number($('cols').value) || Math.ceil(Math.sqrt(list.length * 1.4)));
@@ -1907,10 +2104,10 @@
         const showNums = $('nums').value === '1';
 
         say('Making fronts collage…');
-        await appendOutputCard('frontOut', 'fronts.jpg', renderSheet(fronts, medianAspectRatio(fronts), cols, title, showNums));
+        await appendOutputCard('frontOut', `fronts.${ext}`, renderSheet(fronts, medianAspectRatio(fronts), cols, title, showNums));
 
         say('Making backs collage…');
-        await appendOutputCard('backOut', 'backs.jpg', renderSheet(backs, medianAspectRatio(backs), cols, title, showNums));
+        await appendOutputCard('backOut', `backs.${ext}`, renderSheet(backs, medianAspectRatio(backs), cols, title, showNums));
 
         const perPairImage = Number($('pairCount').value) || 1;
         const groupedPairs = [];
@@ -1930,7 +2127,7 @@
           say(`Making ${label.toLowerCase()}…`);
           await appendOutputCard(
             'pairOut',
-            `paired-collage-${paddedNum}.jpg`,
+            `paired-collage-${paddedNum}.${ext}`,
             renderPairedOutput(group),
             label
           );
@@ -2084,7 +2281,7 @@
       };
     });
 
-    ['pairCount', 'cols', 'gap', 'bg', 'title', 'nums', 'size', 'quality'].forEach(id => {
+    ['pairCount', 'cols', 'gap', 'bg', 'title', 'nums', 'size', 'outputFormat', 'quality'].forEach(id => {
       $(id).onchange = clearResults;
     });
 
