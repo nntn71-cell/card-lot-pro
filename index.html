@@ -6,12 +6,13 @@
   <title>Card Collage Pro</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
   <style>
-    /* Theme & Typography Variables */
+    /* Design Tokens & Theme Adaptation */
     :root {
       --bg: #eef1f5;
       --panel: #ffffff;
+      --panel-alt: #f8fafc;
       --fg: #17202e;
       --muted: #5a6678;
       --line: #d3d9e3;
@@ -19,6 +20,8 @@
       --accent-hover: #183fa8;
       --on: #ffffff;
       --warn: #9a5b00;
+      --ok: #157347;
+      --pill-bg: #e4e9f2;
       --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
       --body: 'Inter', system-ui, -apple-system, sans-serif;
     }
@@ -27,6 +30,7 @@
       :root:not([data-theme="light"]) {
         --bg: #10141b;
         --panel: #1a202b;
+        --panel-alt: #141922;
         --fg: #e8ecf3;
         --muted: #9aa6b8;
         --line: #2d3646;
@@ -34,6 +38,8 @@
         --accent-hover: #9ab7ff;
         --on: #0b1020;
         --warn: #f0b455;
+        --ok: #4ade80;
+        --pill-bg: #263042;
         color-scheme: dark;
       }
     }
@@ -46,42 +52,42 @@
       margin: 0;
       background: var(--bg);
       color: var(--fg);
-      font: 15px/1.5 var(--body);
-      padding-left: max(16px, env(safe-area-inset-left, 0px));
-      padding-right: max(16px, env(safe-area-inset-right, 0px));
-      padding-block: 24px 56px;
+      font: 14px/1.4 var(--body);
+      padding-left: max(12px, env(safe-area-inset-left, 0px));
+      padding-right: max(12px, env(safe-area-inset-right, 0px));
+      padding-block: 14px 40px;
       -webkit-font-smoothing: antialiased;
     }
 
     main {
-      max-width: 960px;
+      max-width: 1180px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 12px;
     }
 
     h1, h2, h3 {
       font-family: var(--display);
       margin: 0;
-      line-height: 1.1;
+      line-height: 1.05;
       text-wrap: balance;
     }
 
     h1 {
-      font-size: 40px;
+      font-size: 32px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.01em;
     }
 
     h2 {
-      font-size: 26px;
+      font-size: 21px;
       font-weight: 700;
     }
 
     h3 {
-      font-size: 20px;
+      font-size: 17px;
       font-weight: 700;
     }
 
@@ -98,44 +104,58 @@
       font-weight: 600;
     }
 
+    .ok {
+      color: var(--ok);
+      font-weight: 600;
+    }
+
     section {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 8px;
       min-width: 0;
     }
 
-    /* Dropzone Area */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px 14px;
+    }
+
+    /* Compact Dropzone */
     #drop {
       background: var(--panel);
       border: 2px dashed var(--line);
-      border-radius: 10px;
-      padding: 28px 16px;
+      border-radius: 8px;
+      padding: 14px 14px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
     #drop.over {
       border-color: var(--accent);
-      background: color-mix(in srgb, var(--accent) 5%, var(--panel));
+      background: color-mix(in srgb, var(--accent) 6%, var(--panel));
     }
 
-    /* Buttons & Inputs */
+    /* Form Controls & Buttons */
     button, .btn {
-      font: 600 14px var(--body);
+      font: 600 12.5px var(--body);
       border: 1px solid var(--line);
       background: var(--panel);
       color: var(--fg);
       border-radius: 6px;
-      padding: 8px 14px;
+      padding: 6px 10px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 5px;
       user-select: none;
       transition: opacity 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
     }
@@ -155,8 +175,13 @@
       border-color: var(--accent-hover);
     }
 
+    button.danger:hover:not(:disabled) {
+      border-color: #c92a2a;
+      color: #c92a2a;
+    }
+
     button:disabled {
-      opacity: 0.4;
+      opacity: 0.42;
       cursor: default;
     }
 
@@ -176,22 +201,22 @@
     .row {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       align-items: flex-end;
     }
 
     .field {
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      font-size: 12px;
+      gap: 3px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--muted);
     }
 
-    select, input[type="text"] {
-      font: 14px var(--body);
-      padding: 8px 10px;
+    select, input[type="text"], input[type="password"], input[type="number"] {
+      font: 13px var(--body);
+      padding: 5px 8px;
       border-radius: 6px;
       border: 1px solid var(--line);
       background: var(--panel);
@@ -200,8 +225,8 @@
     }
 
     input[type="color"] {
-      width: 56px;
-      height: 36px;
+      width: 48px;
+      height: 30px;
       padding: 2px;
       border: 1px solid var(--line);
       border-radius: 6px;
@@ -211,108 +236,285 @@
 
     input[type="range"] {
       accent-color: var(--accent);
-      height: 36px;
+      height: 30px;
       cursor: pointer;
     }
 
-    /* Card Pairs Grid */
-    #pairs {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 12px;
-    }
-
-    .pair {
+    /* Compact Batch Workbench Header & Metrics Bar */
+    .workbench-card {
       background: var(--panel);
       border: 1px solid var(--line);
       border-radius: 8px;
-      padding: 12px;
+      padding: 11px 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
 
-    .sides {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    .batch-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
       gap: 8px;
     }
 
-    .side {
+    .batch-name-group {
       display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 12px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    #batchName {
+      font-weight: 600;
+      min-width: 150px;
+    }
+
+    .metrics-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: var(--panel-alt);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 12.5px;
+    }
+
+    .metrics-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .stat-pill strong {
+      font-weight: 700;
+    }
+
+    .filter-tabs {
+      display: inline-flex;
+      gap: 3px;
+      background: var(--pill-bg);
+      padding: 2px;
+      border-radius: 6px;
+    }
+
+    .filter-tab {
+      border: 0;
+      background: transparent;
       color: var(--muted);
-      min-width: 0;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
     }
 
-    .side > span {
-      padding-bottom: 4px;
-      border-bottom: 1px solid var(--line);
+    .filter-tab.active {
+      background: var(--panel);
+      color: var(--fg);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
     }
 
-    .side canvas {
+    /* Slim Batch Inventory Table */
+    .table-wrap {
       width: 100%;
-      height: 150px;
-      object-fit: contain;
-      background: var(--bg);
-      border-radius: 4px;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
     }
 
-    .missing {
-      height: 150px;
-      border: 2px dashed var(--line);
+    table.batch-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 940px;
+      font-size: 13px;
+    }
+
+    table.batch-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      background: var(--panel-alt);
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    table.batch-table td {
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+
+    table.batch-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    table.batch-table tr.is-deleted {
+      opacity: 0.55;
+      background: color-mix(in srgb, #c92a2a 5%, var(--panel));
+    }
+
+    .thumb-cell {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .thumb-box {
+      width: 40px;
+      height: 54px;
       border-radius: 4px;
+      border: 1px solid var(--line);
+      background: var(--panel-alt);
       display: grid;
       place-items: center;
-      font-size: 12px;
-      color: var(--muted);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .thumb-box canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .thumb-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .thumb-actions button {
+      font-size: 10.5px;
+      padding: 2px 5px;
+      line-height: 1.1;
     }
 
     .mini {
       display: flex;
-      gap: 4px;
       flex-wrap: wrap;
+      gap: 3px;
     }
 
     .mini button {
-      font-size: 12px;
-      padding: 4px 8px;
+      font-size: 11px;
+      padding: 3px 6px;
     }
 
-    .card-meta {
-      width: 100%;
-      font-size: 12px !important;
-      padding: 6px 8px !important;
-    }
-
-    .meta-row {
+    .title-cell {
       display: flex;
-      gap: 4px;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 240px;
+    }
+
+    .title-input-wrap {
+      display: flex;
       align-items: center;
+      gap: 5px;
     }
 
-    .meta-row input {
+    .title-input-wrap input {
       flex: 1;
-      min-width: 0;
+      min-width: 150px;
+      font-size: 12.5px;
+      padding: 4px 7px;
     }
 
-    .meta-row button {
-      font-size: 12px;
-      padding: 6px 8px;
+    .char-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--muted);
       white-space: nowrap;
     }
 
-    /* eBay Description List Box */
+    .char-badge.over {
+      background: color-mix(in srgb, #c92a2a 18%, var(--panel));
+      color: #c92a2a;
+    }
+
+    .sub-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .sub-meta-row input {
+      font-size: 11.5px !important;
+      padding: 3px 6px !important;
+      flex: 1;
+      min-width: 130px;
+    }
+
+    .price-input {
+      width: 76px !important;
+      font-size: 12.5px !important;
+      padding: 4px 6px !important;
+    }
+
+    .qty-input {
+      width: 54px !important;
+      font-size: 12.5px !important;
+      padding: 4px 6px !important;
+    }
+
+    .cond-select {
+      font-size: 12px !important;
+      padding: 4px 6px !important;
+    }
+
+    .sku-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .market-val {
+      font-weight: 600;
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+
+    .market-sub {
+      display: block;
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.1;
+    }
+
+    /* Compact eBay Description List Box */
     #listPanel {
       background: var(--panel);
       border: 1px solid var(--line);
       border-radius: 8px;
-      padding: 14px;
+      padding: 11px 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     #listPanel[hidden] {
@@ -321,12 +523,12 @@
 
     #ebayList {
       width: 100%;
-      min-height: 150px;
-      font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      padding: 10px;
+      min-height: 110px;
+      font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 8px;
       border-radius: 6px;
       border: 1px solid var(--line);
-      background: var(--bg);
+      background: var(--panel-alt);
       color: var(--fg);
       resize: vertical;
     }
@@ -336,13 +538,13 @@
       margin: 0;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 5px;
       align-items: flex-start;
     }
 
     figure img {
       max-width: 100%;
-      max-height: 600px;
+      max-height: 440px;
       border: 1px solid var(--line);
       border-radius: 6px;
       background: var(--panel);
@@ -350,12 +552,17 @@
 
     #pairOut {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
     }
 
     #status {
-      min-height: 1.5em;
+      min-height: 1.2em;
+      font-size: 13px;
+    }
+
+    .api-key-input {
+      min-width: 210px;
     }
   </style>
 </head>
@@ -364,14 +571,14 @@
     <!-- Header -->
     <header>
       <h1>Card Collage Pro</h1>
-      <p class="muted">Add your card photos in order. Get all the fronts, all the backs, and each card paired. Photos stay on your device.</p>
+      <p class="muted">Collages, batch listing sheet, CSV/ZIP export, and Gemini Pokémon card scanner.</p>
     </header>
 
     <!-- Upload & Order Controls -->
     <section>
       <div id="drop">
         <h2>Add card photos</h2>
-        <p class="muted">Choose them all at once, or drag them here.</p>
+        <p class="muted">Select or drop photos. Wide side-by-side front/back images auto-detect as 1 photo per card.</p>
         <div class="row" style="justify-content:center">
           <label class="btn primary">Choose photos<input type="file" id="file" accept="image/*" multiple></label>
           <button id="sample" type="button">Try sample cards</button>
@@ -399,85 +606,131 @@
           <span>Center split: <output id="splitOut">50</output>%</span>
           <input type="range" id="split" min="35" max="65" step="1" value="50">
         </label>
+        <label class="field">Gemini API key (saved locally)
+          <input type="password" id="apiKeyInput" class="api-key-input" placeholder="AIza... (optional in editor preview)" autocomplete="off">
+        </label>
       </div>
       <p id="status" role="status"></p>
     </section>
 
-    <!-- Review Pairs & Collage Configuration -->
+    <!-- Batch Listing Workbench & Collage Settings -->
     <section id="check" hidden>
-      <h2>Check the pairs</h2>
-      <p class="muted" id="pairHint">Each card below shows its front on the left and its back on the right.</p>
-      <div id="pairs"></div>
+      <div class="workbench-card">
+        <div class="batch-top">
+          <div class="batch-name-group">
+            <label class="field">Batch Name
+              <input type="text" id="batchName" value="pkmn-batch-01">
+            </label>
+            <span class="muted" id="pairHint"></span>
+          </div>
+          <div class="row">
+            <button class="primary" id="scanAll" type="button">Scan all</button>
+            <button id="scanSelected" type="button">Scan selected</button>
+            <button id="buildList" type="button">Create eBay card list</button>
+            <button id="exportCsv" type="button">Export CSV</button>
+          </div>
+        </div>
 
-      <h3>Collage settings</h3>
-      <div class="row">
-        <label class="field">Cards per paired image
-          <select id="pairCount">
-            <option value="1" selected>1 card pair per photo (Front + Back)</option>
-            <option value="2">2 card pairs per photo (4 sides)</option>
-          </select>
-        </label>
-        <label class="field">Cards per row (All fronts/backs)
-          <select id="cols">
-            <option value="0">Auto</option>
-            <option value="2">2</option>
-            <option value="3">3</option>
-            <option value="4">4</option>
-            <option value="5">5</option>
-            <option value="6">6</option>
-            <option value="8">8</option>
-            <option value="10">10</option>
-          </select>
-        </label>
-        <label class="field">Spacing
-          <select id="gap">
-            <option value="0">None</option>
-            <option value="12" selected>Thin</option>
-            <option value="28">Medium</option>
-            <option value="56">Wide</option>
-          </select>
-        </label>
-        <label class="field">Background
-          <input type="color" id="bg" value="#ffffff">
-        </label>
-        <label class="field">Title (optional)
-          <input type="text" id="title" placeholder="My lot">
-        </label>
-        <label class="field">Card numbers
-          <select id="nums">
-            <option value="0">Off</option>
-            <option value="1">On</option>
-          </select>
-        </label>
-      </div>
-      <p class="muted">eBay.ca's picture policy bans added text, so leave Title and Card numbers off for listing photos.</p>
+        <!-- Status Filter Pills & Summary Metrics -->
+        <div class="metrics-bar">
+          <div class="filter-tabs" role="tablist" aria-label="Filter batch rows by status">
+            <button type="button" class="filter-tab active" data-filter="all">All</button>
+            <button type="button" class="filter-tab" data-filter="listed">Listed</button>
+            <button type="button" class="filter-tab" data-filter="unlisted">Not listed</button>
+            <button type="button" class="filter-tab" data-filter="deleted">Deleted</button>
+          </div>
 
-      <h3>Compression</h3>
-      <div class="row">
-        <label class="field">Longest side
-          <select id="size">
-            <option value="1200">1200 px, small files</option>
-            <option value="1600" selected>1600 px, for eBay</option>
-            <option value="2400">2400 px, more detail</option>
-            <option value="4000">4000 px, big lots</option>
-          </select>
-        </label>
-        <label class="field">
-          <span>JPG quality: <output id="qOut">85</output>%</span>
-          <input type="range" id="quality" min="50" max="95" step="5" value="85">
-        </label>
+          <div class="metrics-group" id="metricsSummary">
+            <span class="stat-pill">CARDS <strong id="metricCards">0</strong></span>
+            <span class="stat-pill">MARKET <strong id="metricMarket">$0.00</strong></span>
+            <span class="stat-pill">LISTED <strong id="metricListed">$0.00</strong></span>
+          </div>
+        </div>
+
+        <!-- Batch Inventory Table -->
+        <div class="table-wrap">
+          <table class="batch-table">
+            <thead>
+              <tr>
+                <th><input type="checkbox" id="selectAllRows" aria-label="Select all visible rows"></th>
+                <th>Actions</th>
+                <th>Row</th>
+                <th>SKU</th>
+                <th>Front</th>
+                <th>Back</th>
+                <th>Title &amp; Card Details (Name - Set - #)</th>
+                <th>Price</th>
+                <th>Market</th>
+                <th>Qty</th>
+                <th>Condition</th>
+              </tr>
+            </thead>
+            <tbody id="pairs"></tbody>
+          </table>
+        </div>
       </div>
 
-      <div class="row">
-        <button class="primary" id="make" type="button">Make collages</button>
-        <button id="buildList" type="button">Create eBay card list</button>
+      <!-- Compact Collage Configuration -->
+      <div class="workbench-card">
+        <div class="row" style="justify-content:space-between; align-items:center;">
+          <h3>Collage &amp; export settings</h3>
+          <button class="primary" id="make" type="button">Make collages</button>
+        </div>
+        <div class="row">
+          <label class="field">Cards per paired image
+            <select id="pairCount">
+              <option value="1" selected>1 card pair per photo (Front + Back)</option>
+              <option value="2">2 card pairs per photo (4 sides)</option>
+            </select>
+          </label>
+          <label class="field">Cards per row (Fronts/Backs)
+            <select id="cols">
+              <option value="0">Auto</option>
+              <option>2</option><option>3</option><option>4</option><option>5</option>
+              <option>6</option><option>8</option><option>10</option>
+            </select>
+          </label>
+          <label class="field">Spacing
+            <select id="gap">
+              <option value="0">None</option>
+              <option value="12" selected>Thin</option>
+              <option value="28">Medium</option>
+              <option value="56">Wide</option>
+            </select>
+          </label>
+          <label class="field">Background
+            <input type="color" id="bg" value="#ffffff">
+          </label>
+          <label class="field">Title (optional)
+            <input type="text" id="title" placeholder="My lot">
+          </label>
+          <label class="field">Card numbers
+            <select id="nums">
+              <option value="0">Off</option>
+              <option value="1">On</option>
+            </select>
+          </label>
+          <label class="field">Longest side
+            <select id="size">
+              <option value="1200">1200 px</option>
+              <option value="1600" selected>1600 px (eBay)</option>
+              <option value="2400">2400 px</option>
+              <option value="4000">4000 px</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>JPG quality: <output id="qOut">85</output>%</span>
+            <input type="range" id="quality" min="50" max="95" step="5" value="85">
+          </label>
+        </div>
+        <p class="muted">Keep Title and Card numbers Off for eBay photos where text overlays are restricted.</p>
       </div>
 
+      <!-- Copyable eBay Description List Panel -->
       <div id="listPanel" hidden>
         <div class="row" style="justify-content:space-between; align-items:center;">
           <h3>eBay description card list</h3>
           <div class="row" style="align-items:center;">
-            <button id="rescanAll" type="button">Re-scan cards</button>
             <select id="listStyle" aria-label="List bullet format">
               <option value="bullet" selected>• Bullet points</option>
               <option value="dash">- Dash list</option>
@@ -487,7 +740,7 @@
           </div>
         </div>
         <textarea id="ebayList" readonly aria-label="Generated eBay description card list"></textarea>
-        <p class="muted" id="copyStatus">Automatically scans card images for Name, Series, and Card #—you can also edit any card's text box above.</p>
+        <p class="muted" id="copyStatus">Compact list format: Name - Series - #. Leave fields blank until scanned or typed manually.</p>
       </div>
     </section>
 
@@ -497,7 +750,7 @@
         <h2>Your images</h2>
         <button class="primary" id="zip" type="button">Save all as ZIP</button>
       </div>
-      <p class="muted">On a phone you can also press and hold an image to save it.</p>
+      <p class="muted">On mobile, press and hold any image to save it.</p>
 
       <h3>All fronts</h3>
       <div id="frontOut"></div>
@@ -510,10 +763,13 @@
     </section>
   </main>
 
-  <!-- JSZip for bulk archive downloads -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script>
     const $ = id => document.getElementById(id);
+
+    const API_KEY_STORAGE_KEY = 'card_collage_pro_gemini_api_key';
+    const MAX_EBAY_TITLE_LEN = 80;
+    const GEMINI_MODEL = 'gemini-2.5-flash';
 
     // Application state
     let photos = [];
@@ -522,6 +778,26 @@
     let busy = false;
     let adding = false;
     let orderChosen = false;
+    let activeFilter = 'all';
+    let scanCancelRequested = false;
+
+    // Restore saved API key if present in localStorage
+    try {
+      const savedKey = localStorage.getItem(API_KEY_STORAGE_KEY);
+      if (savedKey) $('apiKeyInput').value = savedKey;
+    } catch (_) {
+      // Ignore storage access restrictions
+    }
+
+    $('apiKeyInput').oninput = e => {
+      try {
+        localStorage.setItem(API_KEY_STORAGE_KEY, e.target.value.trim());
+      } catch (_) {
+        // Ignore storage errors
+      }
+    };
+
+    const getApiKey = () => ($('apiKeyInput').value || '').trim();
 
     const say = (text, warn = false) => {
       $('status').textContent = text;
@@ -533,14 +809,13 @@
       height: Math.max(1, Math.round(h))
     });
 
-    /* ---------- Image Loading & Decoding ---------- */
+    /* ---------- Image Decoding & Upload ---------- */
     async function decodeImage(file) {
       const url = URL.createObjectURL(file);
       try {
         const img = new Image();
         img.src = url;
         await img.decode();
-        // Downscale extremely large camera files to max 1600px working buffer
         const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
         const c = createCanvas(img.naturalWidth * scale, img.naturalHeight * scale);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
@@ -548,6 +823,36 @@
       } finally {
         URL.revokeObjectURL(url);
       }
+    }
+
+    // Never auto-populate title or compactInfo from filename; keep blank until scanned or typed.
+    function makeCardRecord({ name, img, sample = false, indexHint = 0 }) {
+      const batchPrefix = ($('batchName').value || 'pkmn-batch-01').trim() || 'pkmn-batch-01';
+      return {
+        name,
+        img,
+        sample,
+        sku: `${batchPrefix}-${String(indexHint + 1).padStart(3, '0')}`,
+        rotF: 0,
+        rotB: 0,
+        swapped: false,
+        selected: false,
+        listed: false,
+        deleted: false,
+        title: '',
+        compactInfo: '',
+        price: 0,
+        marketPrice: 0,
+        qty: 1,
+        condition: 'Near Mint'
+      };
+    }
+
+    function reindexSkus() {
+      const prefix = ($('batchName').value || 'pkmn-batch-01').trim() || 'pkmn-batch-01';
+      photos.forEach((p, idx) => {
+        p.sku = `${prefix}-${String(idx + 1).padStart(3, '0')}`;
+      });
     }
 
     async function addFiles(fileList) {
@@ -570,7 +875,6 @@
         files.sort((a, b) => a.lastModified - b.lastModified);
       }
 
-      // Clear sample cards if user uploads real photos
       if (photos.some(p => p.sample)) {
         photos = [];
       }
@@ -579,16 +883,13 @@
       for (let i = 0; i < files.length; i++) {
         say(`Loading ${i + 1} of ${files.length}…`);
         try {
-          photos.push({
+          photos.push(makeCardRecord({
             name: files[i].name,
             img: await decodeImage(files[i]),
             sample: false,
-            rotF: 0,
-            rotB: 0,
-            swapped: false,
-            note: ''
-          });
-        } catch (err) {
+            indexHint: photos.length
+          }));
+        } catch (_) {
           failed.push(files[i].name);
         }
       }
@@ -602,14 +903,14 @@
       refresh();
 
       if (autoDetected) {
-        say(`${photos.length} photos. Detected order: ${$('mode').selectedOptions[0].text.toLowerCase()}. If the pairs look wrong, change Photo order.`);
+        say(`${photos.length} photos. Detected order: ${$('mode').selectedOptions[0].text.toLowerCase()}.`);
       }
       if (failed.length) {
-        say(`Couldn't open ${failed.join(', ')}. Save as JPG or PNG and add again.`, true);
+        say(`Couldn't open ${failed.join(', ')}. Save as JPG or PNG and try again.`, true);
       }
     }
 
-    /* ---------- Automatic Order Detection & Pairing ---------- */
+    /* ---------- Order Detection & Card Pairing ---------- */
     function sampleColorHistogram(img) {
       const c = createCanvas(32, 32);
       const ctx = c.getContext('2d', { willReadFrequently: true });
@@ -711,15 +1012,20 @@
       };
     }
 
-    function getPairs() {
+    function getActivePairs() {
       const mode = $('mode').value;
+      const idxList = pairIndexes();
       if (mode === 'combined') {
-        return photos.map(p => {
-          const split = splitCombinedPhoto(p);
-          return [split.front, split.back];
-        });
+        return idxList
+          .filter(([f]) => !photos[f]?.deleted)
+          .map(([f]) => {
+            const split = splitCombinedPhoto(photos[f]);
+            return [split.front, split.back];
+          });
       }
-      return pairIndexes().map(([f, b]) => [photos[f], b === null ? null : photos[b]]);
+      return idxList
+        .filter(([f]) => !photos[f]?.deleted)
+        .map(([f, b]) => [photos[f], b === null ? null : photos[b]]);
     }
 
     function swapPhotos(a, b) {
@@ -735,53 +1041,6 @@
         .trim();
     }
 
-    function createCardNoteInput(cardIndex, targetPhoto, fallbackPhoto, frontSource, backSource) {
-      const wrap = document.createElement('div');
-      wrap.className = 'meta-row';
-
-      const input = document.createElement('input');
-      input.type = 'text';
-      input.className = 'card-meta';
-      input.placeholder = 'Title / Name / Series / #';
-      input.setAttribute('aria-label', `Card ${cardIndex + 1} title, name, series, or number`);
-      input.value = targetPhoto.note || '';
-      input.oninput = () => {
-        targetPhoto.note = input.value;
-        if (!$('listPanel').hidden) {
-          updateEbayListText();
-        }
-      };
-
-      const scanBtn = document.createElement('button');
-      scanBtn.type = 'button';
-      scanBtn.textContent = 'Scan';
-      scanBtn.title = `Scan Card ${cardIndex + 1} image for Name, Series, and #`;
-      scanBtn.onclick = async () => {
-        if (busy || adding) return;
-        scanBtn.disabled = true;
-        scanBtn.textContent = '…';
-        try {
-          const detected = await scrapeCardDetails(frontSource, backSource);
-          if (detected) {
-            targetPhoto.note = detected;
-            input.value = detected;
-            if (!$('listPanel').hidden) updateEbayListText();
-          }
-        } finally {
-          scanBtn.disabled = false;
-          scanBtn.textContent = 'Scan';
-        }
-      };
-
-      // Store fallback filename hint on photo if needed later
-      if (!targetPhoto.fallbackName && fallbackPhoto) {
-        targetPhoto.fallbackName = cleanFilenameLabel(fallbackPhoto.name);
-      }
-
-      wrap.append(input, scanBtn);
-      return wrap;
-    }
-
     function rotatePhoto(photo) {
       const src = photo.img;
       const c = createCanvas(src.height, src.width);
@@ -792,161 +1051,345 @@
       photo.img = c;
     }
 
-    function createActionButton(text, ariaLabel, onClick, disabled = false) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.textContent = text;
-      btn.title = ariaLabel;
-      btn.setAttribute('aria-label', ariaLabel);
-      btn.disabled = !!disabled;
-      btn.onclick = () => {
-        if (busy || adding) return;
-        onClick();
-        refresh();
-      };
-      return btn;
+    function formatCurrency(val) {
+      const num = Number(val) || 0;
+      return `$${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function updateMetrics() {
+      const activeRows = photos.filter(p => !p.deleted);
+      const totalCards = activeRows.reduce((sum, p) => sum + Math.max(0, Number(p.qty) || 0), 0);
+      const totalMarket = activeRows.reduce((sum, p) => sum + (Number(p.marketPrice) || 0) * Math.max(1, Number(p.qty) || 1), 0);
+      const totalListed = activeRows.reduce((sum, p) => sum + (Number(p.price) || 0) * Math.max(1, Number(p.qty) || 1), 0);
+
+      $('metricCards').textContent = String(totalCards);
+      $('metricMarket').textContent = formatCurrency(totalMarket);
+      $('metricListed').textContent = formatCurrency(totalListed);
+    }
+
+    function rowMatchesFilter(photo) {
+      if (activeFilter === 'deleted') return !!photo.deleted;
+      if (photo.deleted) return false;
+      if (activeFilter === 'listed') return !!photo.listed;
+      if (activeFilter === 'unlisted') return !photo.listed;
+      return true;
     }
 
     function refresh() {
       clearResults();
+      reindexSkus();
+
       const mode = $('mode').value;
       const isCombined = mode === 'combined';
       $('splitWrap').hidden = !isCombined || !photos.length;
       $('pairHint').textContent = isCombined
-        ? 'Each photo is split into Front (left) and Back (right) for a single card. Adjust Center split above if needed.'
-        : 'Each card below pairs its Front photo on the left with its Back photo on the right.';
+        ? '1 photo/card: Left = Front, Right = Back.'
+        : '2 photos/card: Left = Front, Right = Back.';
 
       const idxList = pairIndexes();
       $('check').hidden = $('clear').hidden = !photos.length;
 
-      $('pairs').replaceChildren(...idxList.map(([f, b], i) => {
-        const card = document.createElement('div');
-        card.className = 'pair';
+      const tbody = $('pairs');
+      tbody.replaceChildren();
 
-        const heading = document.createElement('h3');
-        heading.textContent = `Card ${i + 1}`;
+      idxList.forEach(([f, b], i) => {
+        const primary = photos[f];
+        if (!primary || !rowMatchesFilter(primary)) return;
 
-        const sides = document.createElement('div');
-        sides.className = 'sides';
+        const secondary = b !== null ? photos[b] : null;
+        let frontItem, backItem;
 
         if (isCombined) {
-          const photo = photos[f];
-          const { front, back } = splitCombinedPhoto(photo);
-
-          [
-            { item: front, label: 'Front', isFrontSide: true },
-            { item: back, label: 'Back', isFrontSide: false }
-          ].forEach(({ item, label, isFrontSide }) => {
-            const side = document.createElement('div');
-            side.className = 'side';
-
-            const tag = document.createElement('span');
-            tag.textContent = label;
-            side.append(tag);
-
-            const thumb = createCanvas(item.img.width / 3, item.img.height / 3);
-            thumb.getContext('2d').drawImage(item.img, 0, 0, thumb.width, thumb.height);
-            thumb.title = item.name;
-
-            const sideTools = document.createElement('div');
-            sideTools.className = 'mini';
-            sideTools.append(
-              createActionButton('Rotate', `Rotate ${label.toLowerCase()} of card ${i + 1}`, () => {
-                if (isFrontSide) photo.rotF = ((photo.rotF || 0) + 1) % 4;
-                else photo.rotB = ((photo.rotB || 0) + 1) % 4;
-              })
-            );
-            side.append(thumb, sideTools);
-            sides.append(side);
-          });
-
-          const cardTools = document.createElement('div');
-          cardTools.className = 'mini';
-          cardTools.append(
-            createActionButton('Swap front/back', 'Swap front and back', () => {
-              photo.swapped = !photo.swapped;
-            }),
-            createActionButton('Remove card', `Remove card ${i + 1}`, () => {
-              photos.splice(f, 1);
-            }),
-            createActionButton('← Earlier', 'Move card earlier', () => swapPhotos(f, f - 1), f === 0),
-            createActionButton('Later →', 'Move card later', () => swapPhotos(f, f + 1), f === photos.length - 1)
-          );
-
-          card.append(heading, sides, createCardNoteInput(i, photo, photo, front.img, back.img), cardTools);
-          return card;
+          const split = splitCombinedPhoto(primary);
+          frontItem = split.front;
+          backItem = split.back;
+        } else {
+          frontItem = primary;
+          backItem = secondary;
         }
 
-        [[f, 'Front'], [b, 'Back']].forEach(([photoIdx, label]) => {
-          const side = document.createElement('div');
-          side.className = 'side';
+        const tr = document.createElement('tr');
+        if (primary.deleted) tr.classList.add('is-deleted');
 
-          const tag = document.createElement('span');
-          tag.textContent = label;
-          side.append(tag);
+        // 1. Checkbox
+        const tdSelect = document.createElement('td');
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = !!primary.selected;
+        cb.setAttribute('aria-label', `Select row ${i + 1}`);
+        cb.onchange = () => {
+          primary.selected = cb.checked;
+        };
+        tdSelect.append(cb);
 
-          if (photoIdx === null) {
-            const missing = document.createElement('div');
-            missing.className = 'missing';
-            missing.textContent = 'No photo';
-            side.append(missing);
-          } else {
-            const photo = photos[photoIdx];
-            const thumb = createCanvas(photo.img.width / 4, photo.img.height / 4);
-            thumb.getContext('2d').drawImage(photo.img, 0, 0, thumb.width, thumb.height);
-            thumb.title = photo.name;
+        // 2. Actions: Swap, Move, Scan
+        const tdEdit = document.createElement('td');
+        const editWrap = document.createElement('div');
+        editWrap.className = 'mini';
 
-            const sideTools = document.createElement('div');
-            sideTools.className = 'mini';
-            sideTools.append(
-              createActionButton('Rotate', `Rotate ${label.toLowerCase()} of card ${i + 1}`, () => rotatePhoto(photo)),
-              createActionButton('Remove', `Remove ${label.toLowerCase()} of card ${i + 1}`, () => photos.splice(photoIdx, 1))
-            );
-            side.append(thumb, sideTools);
-          }
-          sides.append(side);
-        });
-
-        const moveCard = targetIdx => {
-          const [f2, b2] = idxList[targetIdx];
-          swapPhotos(f, f2);
-          if (b !== null && b2 !== null) swapPhotos(b, b2);
+        const swapBtn = document.createElement('button');
+        swapBtn.type = 'button';
+        swapBtn.textContent = 'Swap';
+        swapBtn.title = 'Swap Front and Back';
+        swapBtn.disabled = !isCombined && secondary === null;
+        swapBtn.onclick = () => {
+          if (isCombined) primary.swapped = !primary.swapped;
+          else swapPhotos(f, b);
+          refresh();
         };
 
-        const canMoveTo = targetIdx => idxList[targetIdx] && (b === null) === (idxList[targetIdx][1] === null);
+        const earlierBtn = document.createElement('button');
+        earlierBtn.type = 'button';
+        earlierBtn.textContent = '↑';
+        earlierBtn.title = 'Move card earlier';
+        earlierBtn.disabled = i === 0;
+        earlierBtn.onclick = () => {
+          const [prevF, prevB] = idxList[i - 1];
+          swapPhotos(f, prevF);
+          if (!isCombined && b !== null && prevB !== null) swapPhotos(b, prevB);
+          refresh();
+        };
 
-        const cardTools = document.createElement('div');
-        cardTools.className = 'mini';
-        cardTools.append(
-          createActionButton('Swap front/back', 'Swap front and back', () => swapPhotos(f, b), b === null),
-          createActionButton('← Earlier', 'Move card earlier', () => moveCard(i - 1), !canMoveTo(i - 1)),
-          createActionButton('Later →', 'Move card later', () => moveCard(i + 1), !canMoveTo(i + 1))
-        );
+        const laterBtn = document.createElement('button');
+        laterBtn.type = 'button';
+        laterBtn.textContent = '↓';
+        laterBtn.title = 'Move card later';
+        laterBtn.disabled = i === idxList.length - 1;
+        laterBtn.onclick = () => {
+          const [nextF, nextB] = idxList[i + 1];
+          swapPhotos(f, nextF);
+          if (!isCombined && b !== null && nextB !== null) swapPhotos(b, nextB);
+          refresh();
+        };
 
-        const primaryPhoto = photos[f];
-        const secondaryPhoto = b !== null ? photos[b] : null;
-        card.append(
-          heading,
-          sides,
-          createCardNoteInput(i, primaryPhoto, secondaryPhoto, primaryPhoto?.img, secondaryPhoto?.img),
-          cardTools
-        );
-        return card;
-      }));
+        const scanSingleBtn = document.createElement('button');
+        scanSingleBtn.type = 'button';
+        scanSingleBtn.textContent = 'Scan';
+        scanSingleBtn.title = 'Scan Pokémon card with Gemini Vision';
+        scanSingleBtn.onclick = async () => {
+          if (busy || adding) return;
+          scanSingleBtn.disabled = true;
+          scanSingleBtn.textContent = '…';
+          try {
+            await scanSingleCard(primary, frontItem?.img, backItem?.img);
+            refresh();
+          } finally {
+            scanSingleBtn.disabled = false;
+            scanSingleBtn.textContent = 'Scan';
+          }
+        };
+
+        editWrap.append(swapBtn, earlierBtn, laterBtn, scanSingleBtn);
+        tdEdit.append(editWrap);
+
+        // 3. Delete / Restore
+        const tdDelete = document.createElement('td');
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'danger';
+        delBtn.textContent = primary.deleted ? 'Restore' : 'Del';
+        delBtn.title = primary.deleted ? 'Restore card' : 'Delete card';
+        delBtn.onclick = () => {
+          primary.deleted = !primary.deleted;
+          refresh();
+        };
+        tdDelete.append(delBtn);
+
+        // 4. SKU
+        const tdSku = document.createElement('td');
+        const skuSpan = document.createElement('span');
+        skuSpan.className = 'sku-code';
+        skuSpan.textContent = primary.sku;
+        tdSku.append(skuSpan);
+
+        // 5. Front Thumbnail + Rotate
+        const tdFront = document.createElement('td');
+        const frontCell = document.createElement('div');
+        frontCell.className = 'thumb-cell';
+        const frontBox = document.createElement('div');
+        frontBox.className = 'thumb-box';
+        if (frontItem) {
+          const thumb = createCanvas(frontItem.img.width / 3, frontItem.img.height / 3);
+          thumb.getContext('2d').drawImage(frontItem.img, 0, 0, thumb.width, thumb.height);
+          frontBox.append(thumb);
+        }
+        const frontRot = document.createElement('div');
+        frontRot.className = 'thumb-actions';
+        const rotFBtn = document.createElement('button');
+        rotFBtn.type = 'button';
+        rotFBtn.textContent = '↻';
+        rotFBtn.title = 'Rotate front 90°';
+        rotFBtn.onclick = () => {
+          if (isCombined) primary.rotF = ((primary.rotF || 0) + 1) % 4;
+          else rotatePhoto(primary);
+          refresh();
+        };
+        frontRot.append(rotFBtn);
+        frontCell.append(frontBox, frontRot);
+        tdFront.append(frontCell);
+
+        // 6. Back Thumbnail + Rotate
+        const tdBack = document.createElement('td');
+        const backCell = document.createElement('div');
+        backCell.className = 'thumb-cell';
+        const backBox = document.createElement('div');
+        backBox.className = 'thumb-box';
+        if (backItem) {
+          const thumb = createCanvas(backItem.img.width / 3, backItem.img.height / 3);
+          thumb.getContext('2d').drawImage(backItem.img, 0, 0, thumb.width, thumb.height);
+          backBox.append(thumb);
+        } else {
+          backBox.textContent = '—';
+        }
+        const backRot = document.createElement('div');
+        backRot.className = 'thumb-actions';
+        if (backItem) {
+          const rotBBtn = document.createElement('button');
+          rotBBtn.type = 'button';
+          rotBBtn.textContent = '↻';
+          rotBBtn.title = 'Rotate back 90°';
+          rotBBtn.onclick = () => {
+            if (isCombined) primary.rotB = ((primary.rotB || 0) + 1) % 4;
+            else if (secondary) rotatePhoto(secondary);
+            refresh();
+          };
+          backRot.append(rotBBtn);
+        }
+        backCell.append(backBox, backRot);
+        tdBack.append(backCell);
+
+        // 7. Title (80-char badge) + Compact Info (Name - Set - #)
+        const tdTitle = document.createElement('td');
+        const titleCell = document.createElement('div');
+        titleCell.className = 'title-cell';
+
+        const inputWrap = document.createElement('div');
+        inputWrap.className = 'title-input-wrap';
+
+        const titleInput = document.createElement('input');
+        titleInput.type = 'text';
+        titleInput.placeholder = 'eBay title (blank until scanned or typed)';
+        titleInput.value = primary.title || '';
+
+        const badge = document.createElement('span');
+        badge.className = 'char-badge';
+        const syncCounter = () => {
+          const len = titleInput.value.length;
+          badge.textContent = `${len}/${MAX_EBAY_TITLE_LEN}`;
+          badge.classList.toggle('over', len > MAX_EBAY_TITLE_LEN);
+        };
+        syncCounter();
+
+        titleInput.oninput = () => {
+          primary.title = titleInput.value;
+          syncCounter();
+        };
+
+        inputWrap.append(titleInput, badge);
+
+        const subRow = document.createElement('div');
+        subRow.className = 'sub-meta-row';
+        const compactInput = document.createElement('input');
+        compactInput.type = 'text';
+        compactInput.placeholder = 'Name - Series - # (blank until scanned or typed)';
+        compactInput.value = primary.compactInfo || '';
+        compactInput.oninput = () => {
+          primary.compactInfo = compactInput.value;
+          if (!$('listPanel').hidden) updateEbayListText();
+        };
+
+        const listedToggle = document.createElement('label');
+        listedToggle.style.display = 'inline-flex';
+        listedToggle.style.alignItems = 'center';
+        listedToggle.style.gap = '3px';
+        listedToggle.style.cursor = 'pointer';
+        const listedCb = document.createElement('input');
+        listedCb.type = 'checkbox';
+        listedCb.checked = !!primary.listed;
+        listedCb.onchange = () => {
+          primary.listed = listedCb.checked;
+          if (activeFilter === 'listed' || activeFilter === 'unlisted') refresh();
+        };
+        listedToggle.append(listedCb, document.createTextNode('Listed'));
+
+        subRow.append(compactInput, listedToggle);
+        titleCell.append(inputWrap, subRow);
+        tdTitle.append(titleCell);
+
+        // 8. Listing Price
+        const tdPrice = document.createElement('td');
+        const priceInput = document.createElement('input');
+        priceInput.type = 'number';
+        priceInput.className = 'price-input';
+        priceInput.min = '0';
+        priceInput.step = '0.01';
+        priceInput.value = primary.price ? String(primary.price) : '0.00';
+        priceInput.onchange = () => {
+          primary.price = Math.max(0, Number(priceInput.value) || 0);
+          updateMetrics();
+        };
+        tdPrice.append(priceInput);
+
+        // 9. Market Price Display
+        const tdMarket = document.createElement('td');
+        const mktSpan = document.createElement('span');
+        mktSpan.className = 'market-val';
+        mktSpan.textContent = formatCurrency(primary.marketPrice);
+        const mktSub = document.createElement('span');
+        mktSub.className = 'market-sub';
+        mktSub.textContent = 'Market';
+        tdMarket.append(mktSpan, mktSub);
+
+        // 10. Quantity
+        const tdQty = document.createElement('td');
+        const qtyInput = document.createElement('input');
+        qtyInput.type = 'number';
+        qtyInput.className = 'qty-input';
+        qtyInput.min = '1';
+        qtyInput.step = '1';
+        qtyInput.value = String(Math.max(1, Number(primary.qty) || 1));
+        qtyInput.onchange = () => {
+          primary.qty = Math.max(1, Math.floor(Number(qtyInput.value) || 1));
+          updateMetrics();
+        };
+        tdQty.append(qtyInput);
+
+        // 11. Condition
+        const tdCond = document.createElement('td');
+        const condSelect = document.createElement('select');
+        condSelect.className = 'cond-select';
+        ['Near Mint', 'Lightly Played', 'Moderately Played', 'Heavily Played', 'Damaged'].forEach(optText => {
+          const opt = document.createElement('option');
+          opt.value = optText;
+          opt.textContent = optText;
+          if (primary.condition === optText) opt.selected = true;
+          condSelect.append(opt);
+        });
+        condSelect.onchange = () => {
+          primary.condition = condSelect.value;
+        };
+        tdCond.append(condSelect);
+
+        tr.append(tdSelect, tdEdit, tdDelete, tdSku, tdFront, tdBack, tdTitle, tdPrice, tdMarket, tdQty, tdCond);
+        tbody.append(tr);
+      });
+
+      updateMetrics();
 
       if (!$('listPanel').hidden) {
-        if (!photos.length) $('listPanel').hidden = true;
+        if (!getActivePairs().length) $('listPanel').hidden = true;
         else updateEbayListText();
       }
 
+      const activeCount = photos.filter(p => !p.deleted).length;
       if (!photos.length) {
         say('');
       } else if (isCombined) {
-        say(`${photos.length} card${photos.length === 1 ? '' : 's'} (1 photo per card).${photos.some(p => p.sample) ? ' These are samples.' : ''}`);
+        say(`${activeCount} active card${activeCount === 1 ? '' : 's'} (1 photo/card).${photos.some(p => p.sample) ? ' Sample cards loaded.' : ''}`);
       } else if (photos.length % 2 !== 0) {
-        say(`${photos.length} photos is an odd number, so one card is missing a side.`, true);
+        say(`${photos.length} photos (odd count: last card has no back photo).`, true);
       } else {
-        say(`${photos.length} photos, ${idxList.length} cards.${photos.some(p => p.sample) ? ' These are samples.' : ''}`);
+        say(`${photos.length} photos, ${idxList.length} card rows.${photos.some(p => p.sample) ? ' Sample cards loaded.' : ''}`);
       }
     }
 
@@ -986,7 +1429,6 @@
       const W = cols * cw + (cols + 1) * gap;
       const H = titleHeight + rows * (ch + numHeight) + (rows + 1) * gap;
 
-      // Avoid upscaling beyond native resolution & cap total pixels for mobile browser stability
       const widths = items.filter(Boolean).map(p => p.img.width).sort((a, b) => a - b);
       const nativeScale = Math.max(1, (widths[Math.floor(widths.length / 2)] || cw) / cw);
       const maxDimScale = Number($('size').value) / Math.max(W, H);
@@ -1033,7 +1475,6 @@
       const bg = $('bg').value;
       const targetH = 1200;
 
-      // Build each card pair block (Front + Back side-by-side at matched height)
       const pairBlocks = pairGroup.map(([front, back]) => {
         const items = [front, back].filter(Boolean);
         const widths = items.map(item => targetH * (item.img.width / item.img.height));
@@ -1066,7 +1507,6 @@
         });
 
         if (idx < pairBlocks.length - 1) {
-          // Subtle divider line between 2 card pairs
           const dividerX = cursorX + groupGap / 2;
           ctx.save();
           ctx.strokeStyle = contrastTextColor(bg);
@@ -1100,41 +1540,55 @@
       ['frontOut', 'backOut', 'pairOut'].forEach(id => $(id).replaceChildren());
     }
 
-    /* ---------- Gemini Vision Card Details Scraper ---------- */
-    function canvasToJpegBase64(srcCanvas, maxDim = 1024) {
+    /* ---------- Gemini Vision Pokémon Card Scanner ---------- */
+    function canvasToJpegBase64(srcCanvas, maxDim = 1400) {
       const scale = Math.min(1, maxDim / Math.max(srcCanvas.width, srcCanvas.height));
       const c = createCanvas(srcCanvas.width * scale, srcCanvas.height * scale);
       c.getContext('2d').drawImage(srcCanvas, 0, 0, c.width, c.height);
-      return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+      return c.toDataURL('image/jpeg', 0.9).split(',')[1];
     }
 
-    async function fetchWithBackoff(url, options, maxRetries = 4) {
+    async function fetchWithBackoff(url, options, maxRetries = 3) {
       let delay = 1000;
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
         const res = await fetch(url, options);
         if (res.ok) return res.json();
         if (attempt === maxRetries || (res.status !== 429 && res.status < 500)) {
-          throw new Error(`API request failed (${res.status})`);
+          let errDetail = `HTTP ${res.status}`;
+          try {
+            const errJson = await res.json();
+            if (errJson?.error?.message) errDetail = errJson.error.message;
+          } catch (_) {
+            // Keep HTTP status fallback
+          }
+          throw new Error(errDetail);
         }
         await new Promise(r => setTimeout(r, delay));
         delay *= 2;
       }
     }
 
-    async function scrapeCardDetails(frontCanvas, backCanvas) {
-      if (!frontCanvas && !backCanvas) return '';
+    async function scrapePokemonCard(frontCanvas, backCanvas) {
+      if (!frontCanvas && !backCanvas) return null;
 
-      const parts = [
-        {
-          text: 'Inspect this trading or sports card photo (front and/or back) and extract the card details for an eBay listing: Title/Player/Character Name, Year/Series/Set Name, and Card Number (including subset/parallel if clearly printed). Return concise JSON fields.'
-        }
-      ];
+      const promptText = [
+        'You are a Pokémon Trading Card Game specialist.',
+        'Examine the provided card front and/or back image(s) carefully.',
+        'Extract:',
+        '1. pokemonName: Exact Pokémon name plus stage/variant/form if visible (e.g., "Gardevoir ex", "Charizard VMAX", "Dark Magnemite").',
+        '2. setName: Pokémon expansion/set name from set symbol, era, or copyright/set code (e.g., "Paldean Fates", "Team Rocket", "Scarlet & Violet Base Set").',
+        '3. cardNumber: Collector number as printed on the card (e.g., "233/091", "26/82", "SWSH050").',
+        '4. rarityOrFinish: Short rarity/foil note if obvious (e.g., "Holo", "Illustration Rare", "Special Illustration Rare", "Reverse Holo", or "").',
+        '5. ebayTitle: A clean, SEO-friendly eBay title under 80 characters combining Pokémon name, rarity/variant, set name, card number, and "Pokemon Card".',
+        'Return strict JSON with keys: pokemonName, setName, cardNumber, rarityOrFinish, ebayTitle.'
+      ].join(' ');
 
+      const parts = [{ text: promptText }];
       if (frontCanvas) {
         parts.push({
           inlineData: {
             mimeType: 'image/jpeg',
-            data: canvasToJpegBase64(frontCanvas)
+            data: canvasToJpegBase64(frontCanvas, 1400)
           }
         });
       }
@@ -1142,13 +1596,15 @@
         parts.push({
           inlineData: {
             mimeType: 'image/jpeg',
-            data: canvasToJpegBase64(backCanvas)
+            data: canvasToJpegBase64(backCanvas, 1024)
           }
         });
       }
 
-      const apiKey = '';
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const apiKey = getApiKey();
+      const apiUrl = apiKey
+        ? `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`
+        : `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
       const payload = {
         contents: [{ role: 'user', parts }],
@@ -1157,47 +1613,82 @@
           responseSchema: {
             type: 'OBJECT',
             properties: {
-              titleOrName: { type: 'STRING' },
-              seriesOrSet: { type: 'STRING' },
-              cardNumber: { type: 'STRING' }
+              pokemonName: { type: 'STRING' },
+              setName: { type: 'STRING' },
+              cardNumber: { type: 'STRING' },
+              rarityOrFinish: { type: 'STRING' },
+              ebayTitle: { type: 'STRING' }
             },
-            propertyOrdering: ['titleOrName', 'seriesOrSet', 'cardNumber']
+            required: ['pokemonName', 'setName', 'cardNumber', 'ebayTitle']
           }
         }
       };
 
-      const result = await fetchWithBackoff(apiUrl, {
+      const data = await fetchWithBackoff(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
 
-      const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!rawText) return '';
+      const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawJson) return null;
 
-      const parsed = JSON.parse(rawText);
-      const name = (parsed.titleOrName || '').trim();
-      const series = (parsed.seriesOrSet || '').trim();
-      let num = (parsed.cardNumber || '').trim();
-      if (num && !num.startsWith('#')) num = `#${num}`;
+      let parsed;
+      try {
+        parsed = JSON.parse(rawJson);
+      } catch (_) {
+        const cleaned = rawJson.replace(/^```json\s*|\s*```$/g, '').trim();
+        parsed = JSON.parse(cleaned);
+      }
 
-      return [name, series, num].filter(Boolean).join(' - ');
+      const name = (parsed.pokemonName || '').trim();
+      const setName = (parsed.setName || '').trim();
+      let cardNum = (parsed.cardNumber || '').trim();
+      if (cardNum && !cardNum.startsWith('#')) cardNum = `#${cardNum}`;
+
+      const compactLine = [name, setName, cardNum].filter(Boolean).join(' - ');
+      const fallbackTitle = [name, parsed.rarityOrFinish, setName, cardNum, 'Pokemon Card']
+        .map(s => (s || '').trim())
+        .filter(Boolean)
+        .join(' ')
+        .slice(0, MAX_EBAY_TITLE_LEN);
+
+      const ebayTitle = ((parsed.ebayTitle || '').trim() || fallbackTitle).slice(0, MAX_EBAY_TITLE_LEN);
+
+      return {
+        compactLine,
+        ebayTitle
+      };
+    }
+
+    async function scanSingleCard(targetPhoto, frontCanvas, backCanvas) {
+      const info = await scrapePokemonCard(frontCanvas, backCanvas);
+      if (info) {
+        if (info.compactLine) targetPhoto.compactInfo = info.compactLine;
+        if (info.ebayTitle) targetPhoto.title = info.ebayTitle;
+      }
+      return info;
     }
 
     /* ---------- Compact eBay Description List Builder ---------- */
     function updateEbayListText() {
+      const mode = $('mode').value;
       const idxList = pairIndexes();
       const style = $('listStyle').value;
       const lotTitle = $('title').value.trim();
 
-      const lines = idxList.map(([f, b], i) => {
+      const activeEntries = [];
+      idxList.forEach(([f, b], i) => {
         const primary = photos[f];
+        if (!primary || primary.deleted) return;
         const secondary = b !== null ? photos[b] : null;
-        const typedInfo = (primary?.note || '').trim();
-        const fallbackInfo = cleanFilenameLabel(primary?.name) || cleanFilenameLabel(secondary?.name) || `Card ${i + 1}`;
-        const label = typedInfo || fallbackInfo;
+        const explicit = (primary.compactInfo || '').trim() || (primary.title || '').trim();
+        const label = explicit || cleanFilenameLabel(primary.name) || cleanFilenameLabel(secondary?.name) || `Card ${i + 1}`;
+        activeEntries.push(label);
+      });
 
-        if (style === 'num') return `${i + 1}. ${label}`;
+      const lines = activeEntries.map((label, idx) => {
+        if (style === 'num') return `${idx + 1}. ${label}`;
         if (style === 'dash') return `- ${label}`;
         return `• ${label}`;
       });
@@ -1206,48 +1697,114 @@
       $('ebayList').value = header + lines.join('\n');
     }
 
-    async function scanAndBuildEbayList(forceRescan = false) {
-      if (!photos.length || busy || adding) return;
+    async function runBatchScan({ onlySelected = false, forceRescan = true, revealListPanel = false } = {}) {
+      if (adding || !photos.length) return;
 
+      // Clicking "Scan all" while already scanning requests cancellation
+      if (busy) {
+        scanCancelRequested = true;
+        $('scanAll').textContent = 'Stopping…';
+        return;
+      }
+
+      const mode = $('mode').value;
+      const isCombined = mode === 'combined';
       const idxList = pairIndexes();
-      const resolvedPairs = getPairs();
-      const buildBtn = $('buildList');
-      const rescanBtn = $('rescanAll');
 
-      buildBtn.disabled = true;
-      rescanBtn.disabled = true;
-      $('listPanel').hidden = false;
-      updateEbayListText();
-      $('listPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const targets = [];
+      idxList.forEach(([f, b], i) => {
+        const primary = photos[f];
+        if (!primary || primary.deleted) return;
+        if (onlySelected && !primary.selected) return;
+        if (!forceRescan && (primary.compactInfo || '').trim() && (primary.title || '').trim()) return;
 
-      try {
-        for (let i = 0; i < idxList.length; i++) {
-          const [f] = idxList[i];
-          const targetPhoto = photos[f];
-          if (!targetPhoto) continue;
-          if (!forceRescan && (targetPhoto.note || '').trim()) continue;
-
-          $('copyStatus').textContent = `Scanning card ${i + 1} of ${idxList.length} for title, series & #…`;
-          const [frontCanvas, backCanvas] = resolvedPairs[i] || [];
-          const detected = await scrapeCardDetails(frontCanvas?.img, backCanvas?.img);
-          if (detected) {
-            targetPhoto.note = detected;
-            const cardInputs = $('pairs').querySelectorAll('.card-meta');
-            if (cardInputs[i]) cardInputs[i].value = detected;
-            updateEbayListText();
-          }
+        let frontImg = null;
+        let backImg = null;
+        if (isCombined) {
+          const split = splitCombinedPhoto(primary);
+          frontImg = split.front.img;
+          backImg = split.back.img;
+        } else {
+          frontImg = primary.img;
+          backImg = b !== null ? photos[b]?.img : null;
         }
-        $('copyStatus').textContent = 'Done scanning! Review or edit any line if needed, then click Copy list.';
+
+        targets.push({ rowIndex: i, primary, frontImg, backImg });
+      });
+
+      if (!targets.length) {
+        if (revealListPanel) {
+          $('listPanel').hidden = false;
+          updateEbayListText();
+        }
+        $('copyStatus').textContent = onlySelected
+          ? 'No selected active cards to scan.'
+          : 'No active cards to scan.';
+        return;
+      }
+
+      busy = true;
+      scanCancelRequested = false;
+      $('scanAll').textContent = 'Stop scan';
+      $('buildList').disabled = true;
+      $('scanSelected').disabled = true;
+
+      if (revealListPanel) {
+        $('listPanel').hidden = false;
+        updateEbayListText();
+      }
+
+      let scannedCount = 0;
+      try {
+        for (let idx = 0; idx < targets.length; idx++) {
+          if (scanCancelRequested) break;
+          const item = targets[idx];
+          const msg = `Scanning card ${idx + 1} of ${targets.length} (${item.primary.sku})…`;
+          say(msg);
+          if (!$('listPanel').hidden) $('copyStatus').textContent = msg;
+
+          await scanSingleCard(item.primary, item.frontImg, item.backImg);
+          scannedCount += 1;
+          updateMetrics();
+          if (!$('listPanel').hidden) updateEbayListText();
+        }
+
+        refresh();
+        if (revealListPanel) {
+          $('listPanel').hidden = false;
+          updateEbayListText();
+        }
+
+        if (scanCancelRequested) {
+          const stopMsg = `Scan stopped after ${scannedCount} of ${targets.length} card${scannedCount === 1 ? '' : 's'}.`;
+          say(stopMsg, true);
+          if (!$('listPanel').hidden) $('copyStatus').textContent = stopMsg;
+        } else {
+          const doneMsg = `Scanned ${scannedCount} card${scannedCount === 1 ? '' : 's'}.`;
+          say(doneMsg);
+          if (!$('listPanel').hidden) $('copyStatus').textContent = `${doneMsg} Ready to copy.`;
+        }
       } catch (err) {
-        $('copyStatus').textContent = `Could not finish scanning (${err.message}). You can still edit any card's box manually.`;
+        const errMsg = `Scanner error: ${err.message}. Check your Gemini API key or edit rows manually.`;
+        say(errMsg, true);
+        if (!$('listPanel').hidden) $('copyStatus').textContent = errMsg;
       } finally {
-        buildBtn.disabled = false;
-        rescanBtn.disabled = false;
+        busy = false;
+        scanCancelRequested = false;
+        $('scanAll').textContent = 'Scan all';
+        $('buildList').disabled = false;
+        $('scanSelected').disabled = false;
       }
     }
 
-    $('buildList').onclick = () => scanAndBuildEbayList(false);
-    $('rescanAll').onclick = () => scanAndBuildEbayList(true);
+    $('scanAll').onclick = () => runBatchScan({ onlySelected: false, forceRescan: true, revealListPanel: false });
+    $('scanSelected').onclick = () => runBatchScan({ onlySelected: true, forceRescan: true, revealListPanel: false });
+    $('buildList').onclick = () => {
+      if (busy || adding) return;
+      $('listPanel').hidden = false;
+      updateEbayListText();
+      $('listPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
 
     $('listStyle').onchange = updateEbayListText;
 
@@ -1258,12 +1815,51 @@
       textarea.setSelectionRange(0, textarea.value.length);
       try {
         document.execCommand('copy');
-        $('copyStatus').textContent = 'Copied to clipboard! Ready to paste into your eBay description.';
-      } catch (err) {
-        $('copyStatus').textContent = 'Press Ctrl+C (or Cmd+C) to copy the highlighted text above.';
+        $('copyStatus').textContent = 'Copied eBay description list to clipboard!';
+      } catch (_) {
+        $('copyStatus').textContent = 'Press Ctrl+C (or Cmd+C) to copy the selected list.';
       }
     };
 
+    /* ---------- CSV Export ---------- */
+    function escapeCsvField(val) {
+      const str = String(val ?? '');
+      if (/[",\n\r]/.test(str)) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    }
+
+    $('exportCsv').onclick = () => {
+      const activePhotos = photos.filter(p => !p.deleted);
+      if (!activePhotos.length) {
+        say('No active cards to export to CSV.', true);
+        return;
+      }
+      const batch = ($('batchName').value || 'pkmn-batch-01').trim() || 'pkmn-batch-01';
+      const headers = ['Batch', 'SKU', 'Title', 'Card Details', 'Listing Price', 'Market Price', 'Qty', 'Condition', 'Status'];
+      const rows = activePhotos.map(p => [
+        batch,
+        p.sku,
+        p.title || '',
+        p.compactInfo || '',
+        Number(p.price || 0).toFixed(2),
+        Number(p.marketPrice || 0).toFixed(2),
+        Math.max(1, Number(p.qty) || 1),
+        p.condition || 'Near Mint',
+        p.listed ? 'Listed' : 'Not listed'
+      ]);
+
+      const csvContent = [headers, ...rows]
+        .map(r => r.map(escapeCsvField).join(','))
+        .join('\r\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      triggerDownload(`${batch}.csv`, blob);
+      say(`Exported ${activePhotos.length} rows to ${batch}.csv.`);
+    };
+
+    /* ---------- Collage Generation & Downloads ---------- */
     async function appendOutputCard(targetId, filename, c, label = '') {
       const blob = await canvasToJpegBlob(c);
       const url = URL.createObjectURL(blob);
@@ -1293,22 +1889,27 @@
 
     async function makeCollages() {
       if (busy || adding || !photos.length) return;
+      const list = getActivePairs();
+      if (!list.length) {
+        say('All cards are marked Deleted. Restore at least one card to build collages.', true);
+        return;
+      }
+
       busy = true;
       $('make').disabled = true;
       clearResults();
 
       try {
-        const list = getPairs();
         const fronts = list.map(p => p[0]);
         const backs = list.map(p => p[1]);
         const cols = Math.min(list.length, Number($('cols').value) || Math.ceil(Math.sqrt(list.length * 1.4)));
         const title = $('title').value.trim();
         const showNums = $('nums').value === '1';
 
-        say('Making fronts…');
+        say('Making fronts collage…');
         await appendOutputCard('frontOut', 'fronts.jpg', renderSheet(fronts, medianAspectRatio(fronts), cols, title, showNums));
 
-        say('Making backs…');
+        say('Making backs collage…');
         await appendOutputCard('backOut', 'backs.jpg', renderSheet(backs, medianAspectRatio(backs), cols, title, showNums));
 
         const perPairImage = Number($('pairCount').value) || 1;
@@ -1346,7 +1947,6 @@
       }
     }
 
-    /* ---------- File & ZIP Downloads ---------- */
     function triggerDownload(filename, blob) {
       const a = document.createElement('a');
       const url = URL.createObjectURL(blob);
@@ -1361,7 +1961,7 @@
     $('zip').onclick = async () => {
       if (!outputs.length) return;
       if (!window.JSZip) {
-        say('ZIP library is unavailable. Save the images one at a time.', true);
+        say('ZIP library is unavailable. Save images one at a time.', true);
         return;
       }
       const zipBtn = $('zip');
@@ -1372,7 +1972,8 @@
         outputs.forEach(item => zip.file(item.name, item.blob));
         const zipBlob = await zip.generateAsync({ type: 'blob' });
         say('');
-        triggerDownload('card-collage.zip', zipBlob);
+        const batch = ($('batchName').value || 'card-collage').trim() || 'card-collage';
+        triggerDownload(`${batch}-collages.zip`, zipBlob);
       } catch (err) {
         say(`Couldn't create ZIP: ${err.message}`, true);
       } finally {
@@ -1403,8 +2004,7 @@
 
       return {
         name: `sample-${num}-${isBack ? 'back' : 'front'}.jpg`,
-        img: c,
-        sample: true
+        img: c
       };
     }
 
@@ -1415,14 +2015,37 @@
       });
     };
 
+    // Sample cards start with blank title/compactInfo fields until scanned or typed
     $('sample').onclick = () => {
       if (busy || adding) return;
       if (photos.some(p => !p.sample)) {
-        say('Remove your photos first to load samples.', true);
+        say('Remove uploaded photos first to load samples.', true);
         return;
       }
       $('mode').value = 'alt';
-      photos = [1, 2, 3, 4, 5, 6].flatMap(n => [buildSampleCard(n, false), buildSampleCard(n, true)]);
+      const samplePrices = [
+        { price: 226, market: 145.59, qty: 2, listed: true },
+        { price: 161, market: 79.56, qty: 1, listed: true },
+        { price: 108, market: 52.89, qty: 5, listed: false },
+        { price: 108, market: 50.45, qty: 5, listed: true },
+        { price: 82, market: 40.5, qty: 3, listed: false },
+        { price: 24, market: 18.2, qty: 1, listed: false }
+      ];
+
+      photos = samplePrices.map((preset, idx) => {
+        const front = buildSampleCard(idx + 1, false);
+        const rec = makeCardRecord({
+          name: front.name,
+          img: front.img,
+          sample: true,
+          indexHint: idx
+        });
+        rec.price = preset.price;
+        rec.marketPrice = preset.market;
+        rec.qty = preset.qty;
+        rec.listed = preset.listed;
+        return rec;
+      });
       refresh();
     };
 
@@ -1437,6 +2060,29 @@
       orderChosen = true;
       refresh();
     };
+
+    $('batchName').oninput = () => {
+      reindexSkus();
+      refresh();
+    };
+
+    $('selectAllRows').onchange = e => {
+      const checked = e.target.checked;
+      photos.forEach(p => {
+        if (rowMatchesFilter(p)) p.selected = checked;
+      });
+      refresh();
+    };
+
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+      tab.onclick = () => {
+        activeFilter = tab.dataset.filter || 'all';
+        document.querySelectorAll('.filter-tab').forEach(t => {
+          t.classList.toggle('active', t === tab);
+        });
+        refresh();
+      };
+    });
 
     ['pairCount', 'cols', 'gap', 'bg', 'title', 'nums', 'size', 'quality'].forEach(id => {
       $(id).onchange = clearResults;
