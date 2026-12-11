@@ -750,6 +750,11 @@
         </div>
 
         <div class="metrics-group">
+          <div class="row" style="gap:6px; align-items:center;">
+            <span class="muted" style="font-size:11.5px; font-weight:600;">Comps Source:</span>
+            <button type="button" id="compSiteBtn" title="Toggle sales comps between eBay.ca and eBay.com">Comps: eBay.ca</button>
+            <button type="button" id="pullCompsBtn" title="Open sold/completed comps search on the selected eBay marketplace">Pull Comps</button>
+          </div>
           <span class="stat-pill">ACTIVE CARDS <strong id="metricCards">0</strong></span>
           <span class="stat-pill">EST. VALUE (CAD) <strong id="metricTotalCad">$0.00</strong></span>
         </div>
@@ -765,7 +770,7 @@
               <th>SKU</th>
               <th>Front</th>
               <th>Back</th>
-              <th>Title &amp; Card Details (Name, Set, #, Rarity, Condition)</th>
+              <th>Card Details (Player Name, Card #, Set)</th>
               <th>Est. CAD</th>
               <th>Status</th>
             </tr>
@@ -998,7 +1003,7 @@
 
     let savedAuctionStart = '0.99';
     let savedBinPrice = '19.99';
-
+    let compMarketplace = 'ca'; // 'ca' (default: ebay.ca) | 'com' (ebay.com)
     /* ---------- Status Banner & Utilities ---------- */
     function say(msg, tone = '') {
       const el = $('status');
@@ -1809,7 +1814,7 @@
         const detInput = document.createElement('input');
         detInput.type = 'text';
         detInput.className = 'details-input';
-        detInput.placeholder = 'Name, Set, #Number, Rarity, Condition notes';
+        detInput.placeholder = 'Player Name, #Card #, Set';
         detInput.value = primary.details || '';
         detInput.oninput = () => {
           primary.details = detInput.value;
@@ -1885,16 +1890,15 @@
     }
 
     function normalizeScannedItem(raw = {}) {
-      const name = String(raw.name || raw.cardName || '').trim();
-      const set = String(raw.set || raw.setName || '').trim();
-      let num = String(raw.number || raw.cardNumber || '').trim();
+      const name = String(raw.name || raw.playerName || raw.cardName || '').trim();
+      let num = String(raw.cardNumber || raw.number || '').trim();
       if (num && !num.startsWith('#')) num = `#${num}`;
-      const rarity = String(raw.rarity || '').trim();
-      const conditionNote = String(raw.conditionNotes || raw.condition || '').trim();
+      const set = String(raw.setName || raw.set || '').trim();
       const priceCad = Math.max(0, Number(raw.estimatedCad ?? raw.priceCad ?? 0) || 0);
 
-      const details = [name, set, num, rarity, conditionNote].filter(Boolean).join(', ');
-      const fallbackTitle = [name, set, num, rarity, 'Pokemon Card']
+      // Strictly Player Name, #Card #, Set — zero finish, centering, or condition text
+      const details = [name, num, set].filter(Boolean).join(', ');
+      const fallbackTitle = [name, num, set, 'Card']
         .filter(Boolean)
         .join(' ')
         .slice(0, MAX_EBAY_TITLE_LEN);
@@ -1906,18 +1910,17 @@
     async function scanBatch(batchItems, onOneScanned = null) {
       if (!batchItems.length) return [];
 
+      const compHost = compMarketplace === 'com' ? 'ebay.com' : 'ebay.ca';
       const prompt = [
-        `You are a Pokémon TCG cataloger and appraiser. Inspect the ${batchItems.length} cards in exact order (1-based index).`,
-        'Each card has a FRONT photo and optionally a BACK photo.',
-        'For each card return JSON fields:',
+        `Identify each of the ${batchItems.length} trading cards in exact order (1-based index).`,
+        'Return ONLY three card identification fields plus estimatedCad:',
         '- index: 1-based card number in this batch',
-        '- name: Card/Pokémon name & variant/stage',
-        '- set: Set/expansion name',
-        '- number: Collector number as printed',
-        '- rarity: Rarity or foil type',
-        '- conditionNotes: Brief visual condition notes from front/back (e.g., "clean edges", "light edge whitening on back")',
+        '- name: Player name (or character name) only',
+        '- cardNumber: Card number as printed (e.g., "#52")',
+        '- setName: Set/year/brand name only (e.g., "2026 Bowman")',
         '- estimatedCad: Estimated raw market value in CAD (number)',
-        '- title: eBay listing title under 80 characters'
+        '- title: Short listing title under 80 characters using only player name, card #, and set',
+        `Do NOT include finish, parallel, base/foil labels, centering, or condition notes anywhere. Base valuation context on ${compHost} sold comps converted to CAD.`
       ].join(' ');
 
       const parts = [{ text: prompt }];
@@ -1944,14 +1947,12 @@
               properties: {
                 index: { type: 'INTEGER' },
                 name: { type: 'STRING' },
-                set: { type: 'STRING' },
-                number: { type: 'STRING' },
-                rarity: { type: 'STRING' },
-                conditionNotes: { type: 'STRING' },
+                cardNumber: { type: 'STRING' },
+                setName: { type: 'STRING' },
                 estimatedCad: { type: 'NUMBER' },
                 title: { type: 'STRING' }
               },
-              required: ['index', 'name', 'set', 'number', 'rarity', 'conditionNotes', 'estimatedCad', 'title']
+              required: ['index', 'name', 'cardNumber', 'setName', 'estimatedCad', 'title']
             }
           }
         };
@@ -2402,7 +2403,7 @@
       const lotPart = `${cards.length} Card Lot`;
       const autoTitle = topNames.length
         ? `Pokemon TCG ${lotPart} ${topNames.join(', ')}`.slice(0, MAX_EBAY_TITLE_LEN)
-        : `Pokemon TCG Assorted ${lotPart} Sleeved Cards`.slice(0, MAX_EBAY_TITLE_LEN);
+        : `Pokemon TCG ${lotPart} Assorted Cards`.slice(0, MAX_EBAY_TITLE_LEN);
 
       $('ebayLotTitle').value = autoTitle;
       $('lotTitleCounter').textContent = `${autoTitle.length}/${MAX_EBAY_TITLE_LEN}`;
@@ -2416,7 +2417,7 @@
         if (isAuction) {
           savedBinPrice = $('ebayStartPrice').value || savedBinPrice;
           $('ebayStartPrice').value = savedAuctionStart || '0.99';
-          $('ebayDuration').value = 'Days_7';
+          if ($('ebayDuration').value === 'GTC') $('ebayDuration').value = 'Days_7';
         } else {
           savedAuctionStart = $('ebayStartPrice').value || savedAuctionStart;
           $('ebayStartPrice').value = savedBinPrice || '19.99';
@@ -2427,20 +2428,61 @@
       $('startPriceLabel').textContent = isAuction ? 'Start Price (CAD)' : 'Buy It Now Price (CAD)';
       $('binPriceWrap').hidden = !isAuction;
 
-      const titleLen = ($('ebayLotTitle').value || '').length;
-      $('lotTitleCounter').textContent = `${titleLen}/${MAX_EBAY_TITLE_LEN}`;
+      const titleVal = $('ebayLotTitle').value || '';
+      $('lotTitleCounter').textContent = `${titleVal.length}/${MAX_EBAY_TITLE_LEN}`;
 
-      const action = $('ebayAction').value;
-      const duration = $('ebayDuration').value;
-      const priceNum = (Number($('ebayStartPrice').value) || 0).toFixed(2);
+      const action = $('ebayAction').value || 'Draft';
+      const duration = $('ebayDuration').value || 'Days_7';
+      const priceNum = Math.max(0.01, Number($('ebayStartPrice').value) || 0.99).toFixed(2);
       const binRaw = ($('ebayBinPrice').value || '').trim();
-      const binTag = isAuction && binRaw && Number(binRaw) > 0 ? ` • BIN $${Number(binRaw).toFixed(2)}` : '';
-      const catId = ($('ebayCategory').value || '183456').trim() || '183456';
-      const fmtLabel = isAuction ? 'Auction (Chinese)' : 'Buy It Now (FixedPrice)';
+      const binPart = isAuction && binRaw && Number(binRaw) > 0
+        ? ` • BIN $${Number(binRaw).toFixed(2)}`
+        : '';
+      const category = ($('ebayCategory').value || '183456').trim() || '183456';
+      const formatLabel = isAuction ? 'Auction (Chinese)' : 'Buy It Now (FixedPrice)';
 
       $('ebaySummaryBadge').textContent =
-        `eBay.ca • ${action} • ${fmtLabel} • ${duration} • $${priceNum} CAD${binTag} • Category ${catId}`;
+        `eBay.ca • ${action} • ${formatLabel} • ${duration} • $${priceNum} CAD${binPart} • Category ${category}`;
     }
+
+    function syncCompMarketplaceUi() {
+      const isCom = compMarketplace === 'com';
+      const domain = isCom ? 'ebay.com' : 'ebay.ca';
+      const btn = $('compSiteBtn');
+      if (btn) {
+        btn.textContent = `Comps: ${domain}`;
+        btn.classList.toggle('primary', isCom);
+      }
+    }
+
+    function pullCompsForSelectedOrFirstCard() {
+      const activeCards = getActiveCards();
+      const target = activeCards.find(c => c.primary.selected) || activeCards[0];
+      const rawQuery = target
+        ? ((target.primary.details || target.primary.title || '').trim() || cleanNameFallback(target.primary.name))
+        : '';
+      const query = rawQuery.replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!query) {
+        say('Add or scan a card first to pull sold comps.', 'warn');
+        return;
+      }
+
+      const host = compMarketplace === 'com' ? 'www.ebay.com' : 'www.ebay.ca';
+      // LH_Sold=1 + LH_Complete=1 filters for completed/sold sales comps on the selected eBay domain
+      const url = `https://${host}/sch/i.html?_nkw=${encodeURIComponent(query)}&LH_Sold=1&LH_Complete=1`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+      say(`Opened ${host} sold comps for "${query}".`, 'ok');
+    }
+
+    $('compSiteBtn').onclick = () => {
+      compMarketplace = compMarketplace === 'ca' ? 'com' : 'ca';
+      syncCompMarketplaceUi();
+      saveEbaySettings();
+      const domain = compMarketplace === 'com' ? 'ebay.com' : 'ebay.ca';
+      say(`Sales comps source switched to ${domain}.`, 'ok');
+    };
+
+    $('pullCompsBtn').onclick = pullCompsForSelectedOrFirstCard;
 
     function saveEbaySettings() {
       const format = $('ebayFormat').value;
@@ -2460,6 +2502,7 @@
         shippingPolicy: $('ebayShippingPolicy').value.trim(),
         paymentPolicy: $('ebayPaymentPolicy').value.trim(),
         returnPolicy: $('ebayReturnPolicy').value.trim(),
+        compMarketplace,
         ghRepo: $('ghRepo').value.trim(),
         ghToken: $('ghToken').value.trim()
       };
@@ -2488,10 +2531,12 @@
           if (typeof cfg.shippingPolicy === 'string') $('ebayShippingPolicy').value = cfg.shippingPolicy;
           if (typeof cfg.paymentPolicy === 'string') $('ebayPaymentPolicy').value = cfg.paymentPolicy;
           if (typeof cfg.returnPolicy === 'string') $('ebayReturnPolicy').value = cfg.returnPolicy;
+          if (cfg.compMarketplace === 'com' || cfg.compMarketplace === 'ca') compMarketplace = cfg.compMarketplace;
           if (cfg.ghRepo) $('ghRepo').value = cfg.ghRepo;
           if (cfg.ghToken) $('ghToken').value = cfg.ghToken;
         }
       } catch (_) {}
+      syncCompMarketplaceUi();
       syncEbayUi();
     }
 
