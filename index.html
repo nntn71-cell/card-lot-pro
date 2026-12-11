@@ -737,6 +737,15 @@
         <div class="row">
           <button class="primary" id="scanAllBtn" type="button">Scan all</button>
           <button id="scanSelectedBtn" type="button">Scan selected</button>
+          <label class="field" style="flex-direction:row; align-items:center; gap:5px; font-size:12px;">
+            <span>Variant</span>
+            <select id="bulkVariantSelect" aria-label="Bulk card variant for comps">
+              <option value="Normal">Normal</option>
+              <option value="Holo">Holo</option>
+              <option value="Reverse Holo">Reverse Holo</option>
+            </select>
+          </label>
+          <button id="applyVariantBtn" type="button" title="Apply Normal, Holo, or Reverse Holo to selected cards for accurate comps">Apply to selected</button>
           <button id="buildCollagesBtn" type="button">Build Lossless Collages</button>
         </div>
       </div>
@@ -1004,6 +1013,30 @@
     let savedAuctionStart = '0.99';
     let savedBinPrice = '19.99';
     let compMarketplace = 'ca'; // 'ca' (default: ebay.ca) | 'com' (ebay.com)
+    const CARD_VARIANTS = ['Normal', 'Holo', 'Reverse Holo'];
+    const VARIANT_PATTERN = /\b(Reverse\s*Holo|Holo)\b/gi;
+
+    function normalizeVariantChoice(raw) {
+      const val = String(raw || '').trim().toLowerCase();
+      if (val === 'reverse holo' || val === 'reverseholo') return 'Reverse Holo';
+      if (val === 'holo') return 'Holo';
+      return 'Normal';
+    }
+
+    function applyVariantToTitle(titleText, variant) {
+      const v = normalizeVariantChoice(variant);
+      const stripped = String(titleText || '')
+        .replace(VARIANT_PATTERN, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (v === 'Normal') {
+        return stripped.slice(0, MAX_EBAY_TITLE_LEN);
+      }
+      const suffix = ` ${v}`;
+      const base = stripped.slice(0, Math.max(0, MAX_EBAY_TITLE_LEN - suffix.length)).trim();
+      return `${base}${suffix}`.trim();
+    }
+
     /* ---------- Status Banner & Utilities ---------- */
     function say(msg, tone = '') {
       const el = $('status');
@@ -2070,6 +2103,27 @@
     $('scanAllBtn').onclick = () => runBatchScan({ selectedOnly: false });
     $('scanSelectedBtn').onclick = () => runBatchScan({ selectedOnly: true });
 
+    $('applyVariantBtn').onclick = () => {
+      if (busy || adding) return;
+      const variant = normalizeVariantChoice($('bulkVariantSelect').value);
+      const selectedCards = getActiveCards().filter(c => c.primary.selected);
+      if (!selectedCards.length) {
+        say(`Select at least one card checkbox first to apply ${variant}.`, 'warn');
+        return;
+      }
+
+      selectedCards.forEach(c => {
+        c.primary.variant = variant;
+        const baseTitle = (c.primary.title || '').trim()
+          || (c.primary.details || '').trim()
+          || cleanNameFallback(c.primary.name);
+        c.primary.title = applyVariantToTitle(baseTitle, variant);
+      });
+
+      renderWorkspace();
+      say(`Applied "${variant}" to ${selectedCards.length} selected card${selectedCards.length === 1 ? '' : 's'} for comps & titles.`, 'ok');
+    };
+
     /* ---------- Full-Resolution Lossless Collage Rendering ---------- */
     function drawFit(ctx, img, x, y, w, h) {
       const scale = Math.min(w / img.width, h / img.height);
@@ -2458,14 +2512,23 @@
     function pullCompsForSelectedOrFirstCard() {
       const activeCards = getActiveCards();
       const target = activeCards.find(c => c.primary.selected) || activeCards[0];
-      const rawQuery = target
+      const baseQuery = target
         ? ((target.primary.details || target.primary.title || '').trim() || cleanNameFallback(target.primary.name))
         : '';
-      const query = rawQuery.replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+      const variant = normalizeVariantChoice(target?.primary?.variant || $('bulkVariantSelect')?.value || 'Normal');
+      const variantTerm = variant === 'Normal' ? '' : ` ${variant}`;
+      const query = `${baseQuery}${variantTerm}`.replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
       if (!query) {
         say('Add or scan a card first to pull sold comps.', 'warn');
         return;
       }
+
+      const host = compMarketplace === 'com' ? 'www.ebay.com' : 'www.ebay.ca';
+      // LH_Sold=1 + LH_Complete=1 filters for completed/sold sales comps on the selected eBay domain
+      const url = `https://${host}/sch/i.html?_nkw=${encodeURIComponent(query)}&LH_Sold=1&LH_Complete=1`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+      say(`Opened ${host} sold comps (${variant}) for "${query}".`, 'ok');
+    }
 
       const host = compMarketplace === 'com' ? 'www.ebay.com' : 'www.ebay.ca';
       // LH_Sold=1 + LH_Complete=1 filters for completed/sold sales comps on the selected eBay domain
