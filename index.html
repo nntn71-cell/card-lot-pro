@@ -828,8 +828,26 @@
           <input type="text" id="ebayLocation" value="Chatsworth, ON, Canada" style="min-width:165px;">
         </label>
 
+        <label class="field">Shipping Policy Name (Optional)
+          <input type="text" id="ebayShippingPolicy" placeholder="Exact eBay.ca policy name" style="min-width:165px;">
+        </label>
+
+        <label class="field">Payment Policy Name (Optional)
+          <input type="text" id="ebayPaymentPolicy" placeholder="Exact eBay.ca policy name" style="min-width:165px;">
+        </label>
+
+        <label class="field">Return Policy Name (Optional)
+          <input type="text" id="ebayReturnPolicy" placeholder="Exact eBay.ca policy name" style="min-width:165px;">
+        </label>
+      </div>
+
+      <div class="row">
         <label class="field">GitHub Repo (owner/repo)
           <input type="text" id="ghRepo" value="nntn71-cell/card-images" placeholder="owner/repo" style="min-width:190px;">
+        </label>
+
+        <label class="field">GitHub Branch
+          <input type="text" id="ghBranch" value="main" placeholder="main" style="width:95px;">
         </label>
 
         <label class="field" style="flex:1; min-width:210px;">GitHub Personal Access Token (saved locally)
@@ -848,8 +866,33 @@
 
     // Storage Keys & Constants
     const GEMINI_KEY_STORAGE = 'ccp_gemini_api_key';
-    const EBAY_CFG_STORAGE = 'ccp_ebay_ca_lot_cfg_v2';
-    const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+    const EBAY_CFG_STORAGE = 'ccp_ebay_ca_lot_cfg_v3';
+
+    // Prioritized active 2026 Flash / Flash-Lite models + dynamic discovery fallback
+    const PREFERRED_GEMINI_MODELS = [
+      'gemini-3.5-flash-lite',
+      'gemini-3.8-flash',
+      'gemini-4-hydrogen',
+      'gemini-2.5-flash-lite'
+    ];
+
+    // Explicitly retired or incompatible model substrings to skip
+    const RETIRED_OR_NON_VISION_PATTERNS = [
+      /^gemini-1\./i,
+      /^gemini-2\.0-/i,
+      /^gemini-2\.5-flash$/i,
+      /^gemini-2\.5-pro$/i,
+      /embedding/i,
+      /imagen/i,
+      /veo/i,
+      /tts/i,
+      /audio/i,
+      /live/i,
+      /aqa/i,
+      /robotics/i,
+      /computer-use/i
+    ];
+
     const SCAN_BATCH_SIZE = 5;
     const MAX_EBAY_TITLE_LEN = 80;
     const MAX_EBAY_PICS = 24;
@@ -866,6 +909,9 @@
     let adding = false;
     let scanCancelRequested = false;
     let userEditedLotTitle = false;
+
+    // Cache discovered active models per API key for instant scanning
+    let cachedDiscoveredModels = { key: '', models: [] };
 
     // Generated lossless collages: [{ name, kind, label, canvas, blob, url }]
     let collages = [];
@@ -896,6 +942,7 @@
     }
 
     $('apiKeyInput').oninput = e => {
+      cachedDiscoveredModels = { key: '', models: [] };
       try {
         localStorage.setItem(GEMINI_KEY_STORAGE, e.target.value.trim());
       } catch (_) {
@@ -912,7 +959,7 @@
 
     const getGeminiApiKey = () => ($('apiKeyInput').value || '').trim();
 
-    /* ---------- Detailed Gemini Error Diagnostics & Model Fallback ---------- */
+    /* ---------- Dynamic Active Model Discovery & Fallback ---------- */
     function parseGeminiErrorPayload(status, rawText) {
       let parsed = null;
       try {
@@ -956,7 +1003,57 @@
       return `${status ? `HTTP ${status}` : 'Scanner error'}${reason ? ` (${reason})` : ''}: ${msg}`;
     }
 
-    async function callGeminiWithFallback(buildBodyFn, models = GEMINI_MODELS) {
+    function isAllowedVisionModel(shortName) {
+      if (!shortName || !/^gemini-/i.test(shortName)) return false;
+      return !RETIRED_OR_NON_VISION_PATTERNS.some(rx => rx.test(shortName));
+    }
+
+    function rankModelPriority(shortName) {
+      const idx = PREFERRED_GEMINI_MODELS.indexOf(shortName);
+      if (idx !== -1) return idx;
+      if (/flash-lite/i.test(shortName)) return 10;
+      if (/flash/i.test(shortName)) return 20;
+      if (/hydrogen|pro/i.test(shortName)) return 30;
+      return 50;
+    }
+
+    async function discoverActiveGeminiModels(apiKey) {
+      if (cachedDiscoveredModels.key === apiKey && cachedDiscoveredModels.models.length) {
+        return cachedDiscoveredModels.models;
+      }
+
+      const listUrl = `https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(listUrl);
+      if (!res.ok) {
+        const rawText = await res.text();
+        const info = parseGeminiErrorPayload(res.status, rawText);
+        const err = new Error(info.message);
+        err.httpStatus = info.status;
+        err.apiReason = info.reason || info.apiStatus;
+        throw err;
+      }
+
+      const payload = await res.json();
+      const rawModels = Array.isArray(payload?.models) ? payload.models : [];
+
+      const supported = rawModels
+        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+        .map(m => String(m.name || '').replace(/^models\//, ''))
+        .filter(isAllowedVisionModel);
+
+      // Deduplicate & sort by preferred 2026 Flash / Flash-Lite priority
+      const uniqueSorted = [...new Set(supported)].sort((a, b) => rankModelPriority(a) - rankModelPriority(b));
+      const finalModels = uniqueSorted.length ? uniqueSorted : [...PREFERRED_GEMINI_MODELS];
+
+      cachedDiscoveredModels = { key: apiKey, models: finalModels };
+      return finalModels;
+    }
+
+    function modelSupportsThinkingConfig(modelName) {
+      return /^gemini-(2\.5|3|4)/i.test(modelName) && !/lite/i.test(modelName);
+    }
+
+    async function callGeminiWithFallback(buildBodyFn) {
       const apiKey = getGeminiApiKey();
       if (!apiKey) {
         const missing = new Error('No Gemini API key provided.');
@@ -965,7 +1062,9 @@
         throw missing;
       }
 
+      const models = await discoverActiveGeminiModels(apiKey);
       let lastErr = null;
+
       for (let mIdx = 0; mIdx < models.length; mIdx++) {
         const model = models[mIdx];
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -989,7 +1088,7 @@
 
           if (res.ok) {
             const data = await res.json();
-            return { data, model };
+            return { data, model, availableModels: models };
           }
 
           const rawText = await res.text();
@@ -1000,7 +1099,7 @@
           apiErr.model = model;
           lastErr = apiErr;
 
-          // Auth/referrer errors will fail on all models; stop immediately and report exact reason
+          // Auth/referrer errors fail on all models; stop immediately and report exact reason
           if (
             info.reason === 'HTTP_REFERRER_BLOCKED' ||
             info.reason === 'API_KEY_INVALID' ||
@@ -1010,12 +1109,12 @@
             throw apiErr;
           }
 
-          // Model unavailable -> immediately try next fallback model
-          if (info.status === 404 || /not found|not supported for generateContent/i.test(info.message)) {
+          // Model unavailable or unsupported -> try next discovered active model
+          if (info.status === 404 || info.status === 400 || /not found|not supported/i.test(info.message)) {
             break;
           }
 
-          // Transient 429/5xx -> backoff retry, then try fallback model
+          // Transient 429/5xx -> backoff retry, then try next fallback model
           if ((info.status === 429 || info.status >= 500) && attempt < 2) {
             await new Promise(r => setTimeout(r, delay));
             delay *= 2;
@@ -1025,7 +1124,7 @@
         }
       }
 
-      throw lastErr || new Error('All Gemini models failed to respond.');
+      throw lastErr || new Error('All active Gemini models failed to respond.');
     }
 
     $('testKeyBtn').onclick = async () => {
@@ -1040,12 +1139,13 @@
 
       btn.disabled = true;
       btn.textContent = 'Testing…';
-      say(`Testing Gemini API key from ${window.location.origin}…`);
+      cachedDiscoveredModels = { key: '', models: [] };
+      say(`Discovering active Gemini models for your API key from ${window.location.origin}…`);
 
       try {
-        const { data, model } = await callGeminiWithFallback(modelName => {
+        const { data, model, availableModels } = await callGeminiWithFallback(modelName => {
           const cfg = { maxOutputTokens: 12 };
-          if (modelName.startsWith('gemini-2.5')) {
+          if (modelSupportsThinkingConfig(modelName)) {
             cfg.thinkingConfig = { thinkingBudget: 0 };
           }
           return {
@@ -1054,7 +1154,8 @@
           };
         });
         const reply = (data?.candidates?.[0]?.content?.parts?.[0]?.text || 'OK').trim();
-        say(`API Key Verified (HTTP 200 • Model: ${model} • Origin: ${window.location.origin} • Reply: "${reply}"). Ready to scan!`, 'ok');
+        const previewList = availableModels.slice(0, 4).join(', ');
+        say(`API Key Verified (HTTP 200 • Active Model: ${model} • Discovered: ${previewList} • Reply: "${reply}"). Ready to scan!`, 'ok');
       } catch (err) {
         say(formatScanError(err), 'err');
       } finally {
@@ -1676,7 +1777,7 @@
             }
           }
         };
-        if (modelName.startsWith('gemini-2.5')) {
+        if (modelSupportsThinkingConfig(modelName)) {
           genConfig.thinkingConfig = { thinkingBudget: 0 };
         }
         return {
@@ -2166,7 +2267,11 @@
         action: $('ebayAction').value,
         condition: $('ebayCondition').value,
         location: $('ebayLocation').value,
+        shippingPolicy: $('ebayShippingPolicy').value.trim(),
+        paymentPolicy: $('ebayPaymentPolicy').value.trim(),
+        returnPolicy: $('ebayReturnPolicy').value.trim(),
         ghRepo: $('ghRepo').value.trim(),
+        ghBranch: $('ghBranch').value.trim() || 'main',
         ghToken: $('ghToken').value.trim()
       };
       try {
@@ -2191,7 +2296,11 @@
           if (cfg.action) $('ebayAction').value = cfg.action;
           if (cfg.condition) $('ebayCondition').value = cfg.condition;
           if (cfg.location) $('ebayLocation').value = cfg.location;
+          if (typeof cfg.shippingPolicy === 'string') $('ebayShippingPolicy').value = cfg.shippingPolicy;
+          if (typeof cfg.paymentPolicy === 'string') $('ebayPaymentPolicy').value = cfg.paymentPolicy;
+          if (typeof cfg.returnPolicy === 'string') $('ebayReturnPolicy').value = cfg.returnPolicy;
           if (cfg.ghRepo) $('ghRepo').value = cfg.ghRepo;
+          if (cfg.ghBranch) $('ghBranch').value = cfg.ghBranch;
           if (cfg.ghToken) $('ghToken').value = cfg.ghToken;
         }
       } catch (_) {
@@ -2300,6 +2409,7 @@
 
       const token = ($('ghToken').value || '').trim();
       const repo = ($('ghRepo').value || '').trim();
+      const branch = ($('ghBranch').value || 'main').trim() || 'main';
       const batchSlug = sanitizeSlug($('batchName').value, 'pkmn-batch-01');
 
       busy = true;
@@ -2328,7 +2438,7 @@
 
             const rawUrl = await pushFileToGitHub({
               repo,
-              branch: 'main',
+              branch,
               path: `batches/${batchSlug}/${item.name}`,
               blob: item.blob,
               token
@@ -2347,6 +2457,9 @@
           : '';
         const conditionId = $('ebayCondition').value || '3000';
         const location = ($('ebayLocation').value || 'Chatsworth, ON, Canada').trim();
+        const shippingPolicy = ($('ebayShippingPolicy').value || '').trim();
+        const paymentPolicy = ($('ebayPaymentPolicy').value || '').trim();
+        const returnPolicy = ($('ebayReturnPolicy').value || '').trim();
         const lotTitle = ($('ebayLotTitle').value || '').trim().slice(0, MAX_EBAY_TITLE_LEN)
           || `Pokemon TCG ${entries.length} Card Lot Assorted Singles`;
         const { fullHtml } = buildMobileSafeEbayDescription();
@@ -2366,11 +2479,39 @@
           'BuyItNowPrice',
           '*Duration',
           '*Location',
+          'ShippingProfileName',
+          'PaymentProfileName',
+          'ReturnProfileName',
           'ShippingType',
           'ShippingService-1:Option',
           'ShippingService-1:Cost',
           'DispatchTimeMax',
           'ReturnsAcceptedOption'
+        ];
+
+        const row = [
+          action,
+          batchSlug,
+          '183456',
+          lotTitle,
+          '',
+          fullHtml,
+          conditionId,
+          picUrls.join('|'),
+          '1',
+          format,
+          startPrice,
+          binPrice,
+          duration,
+          location,
+          shippingPolicy,
+          paymentPolicy,
+          returnPolicy,
+          shippingPolicy ? '' : 'Flat',
+          shippingPolicy ? '' : 'CA_PostLettermail',
+          shippingPolicy ? '' : '3.50',
+          '2',
+          returnPolicy ? '' : 'ReturnsNotAccepted'
         ];
 
         const row = [
@@ -2436,7 +2577,7 @@
       syncEbayExportUi();
     };
 
-    ['ebayStartPrice', 'ebayBinPrice', 'ebayLocation', 'ghRepo', 'ghToken'].forEach(id => {
+    ['ebayStartPrice', 'ebayBinPrice', 'ebayLocation', 'ebayShippingPolicy', 'ebayPaymentPolicy', 'ebayReturnPolicy', 'ghRepo', 'ghBranch', 'ghToken'].forEach(id => {
       $(id).oninput = () => {
         syncEbayExportUi();
         saveEbayConfigToStorage();
