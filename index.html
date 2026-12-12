@@ -3,64 +3,48 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Card Collage Pro — eBay.ca Pokémon Lot Scanner &amp; CSV Exporter</title>
+  <title>Card Collage Pro</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
   <style>
-    /* ==========================================================================
-       Design Tokens & Responsive Theme Layout
-       ========================================================================== */
+    /* Design Tokens & Theme Adaptation */
     :root {
       --bg: #eef1f5;
       --panel: #ffffff;
       --panel-alt: #f8fafc;
-      --fg: #151e2c;
-      --muted: #556275;
-      --line: #d2d9e4;
+      --fg: #17202e;
+      --muted: #5a6678;
+      --line: #d3d9e3;
       --accent: #1f4fd1;
-      --accent-hover: #173da6;
+      --accent-hover: #183fa8;
       --on: #ffffff;
-      --warn: #92400e;
-      --warn-bg: #fffbeb;
-      --warn-line: #fcd34d;
-      --err: #b91c1c;
-      --err-bg: #fef2f2;
-      --err-line: #fecaca;
-      --ok: #15803d;
-      --ok-bg: #f0fdf4;
-      --ok-line: #bbf7d0;
-      --pill-bg: #e4eaf3;
+      --warn: #9a5b00;
+      --ok: #157347;
+      --pill-bg: #e4e9f2;
       --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-      --body: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --body: 'Inter', system-ui, -apple-system, sans-serif;
     }
 
     @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0f141c;
-        --panel: #171e29;
-        --panel-alt: #121720;
-        --fg: #e6ecf5;
-        --muted: #98a5b8;
-        --line: #293344;
-        --accent: #5b84ff;
-        --accent-hover: #7699ff;
-        --on: #091021;
-        --warn: #fbbf24;
-        --warn-bg: #29200a;
-        --warn-line: #78550f;
-        --err: #f87171;
-        --err-bg: #2b1114;
-        --err-line: #7f1d1d;
+      :root:not([data-theme="light"]) {
+        --bg: #10141b;
+        --panel: #1a202b;
+        --panel-alt: #141922;
+        --fg: #e8ecf3;
+        --muted: #9aa6b8;
+        --line: #2d3646;
+        --accent: #7ea2ff;
+        --accent-hover: #9ab7ff;
+        --on: #0b1020;
+        --warn: #f0b455;
         --ok: #4ade80;
-        --ok-bg: #0c2618;
-        --ok-line: #166534;
-        --pill-bg: #222c3d;
+        --pill-bg: #263042;
         color-scheme: dark;
       }
     }
 
-    *, *::before, *::after {
+    * {
       box-sizing: border-box;
     }
 
@@ -68,16 +52,15 @@
       margin: 0;
       background: var(--bg);
       color: var(--fg);
-      font: 14px/1.45 var(--body);
-      padding-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
-      padding-block: 14px 56px;
+      font: 14px/1.4 var(--body);
+      padding-left: max(12px, env(safe-area-inset-left, 0px));
+      padding-right: max(12px, env(safe-area-inset-right, 0px));
+      padding-block: 14px 40px;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
     }
 
     main {
-      width: 100%;
-      max-width: 1260px;
+      max-width: 1180px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -87,14 +70,15 @@
     h1, h2, h3 {
       font-family: var(--display);
       margin: 0;
-      line-height: 1.06;
-      letter-spacing: 0.01em;
+      line-height: 1.05;
+      text-wrap: balance;
     }
 
     h1 {
-      font-size: clamp(28px, 4vw, 36px);
+      font-size: 32px;
       font-weight: 700;
       text-transform: uppercase;
+      letter-spacing: 0.01em;
     }
 
     h2 {
@@ -111,16 +95,25 @@
       margin: 0;
     }
 
-    code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.92em;
-      background: var(--pill-bg);
-      padding: 1px 5px;
-      border-radius: 4px;
-    }
-
     .muted {
       color: var(--muted);
+    }
+
+    .warn {
+      color: var(--warn);
+      font-weight: 600;
+    }
+
+    .ok {
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
     }
 
     header {
@@ -131,59 +124,44 @@
       gap: 6px 14px;
     }
 
-    .card-panel {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-      min-width: 0;
-    }
-
-    /* Dropzone */
+    /* Compact Dropzone */
     #drop {
-      background: var(--panel-alt);
+      background: var(--panel);
       border: 2px dashed var(--line);
-      border-radius: 10px;
-      padding: 16px 14px;
+      border-radius: 8px;
+      padding: 14px 14px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
     #drop.over {
       border-color: var(--accent);
-      background: color-mix(in srgb, var(--accent) 8%, var(--panel));
+      background: color-mix(in srgb, var(--accent) 6%, var(--panel));
     }
 
-    /* Buttons & Inputs */
+    /* Form Controls & Buttons */
     button, .btn {
       font: 600 12.5px var(--body);
       border: 1px solid var(--line);
       background: var(--panel);
       color: var(--fg);
-      border-radius: 7px;
-      padding: 7px 11px;
-      min-height: 34px;
+      border-radius: 6px;
+      padding: 6px 10px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
       user-select: none;
-      white-space: nowrap;
-      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      transition: opacity 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
     }
 
     button:hover:not(:disabled), .btn:hover {
       border-color: var(--muted);
-      background: var(--panel-alt);
     }
 
     button.primary, .btn.primary {
@@ -198,18 +176,17 @@
     }
 
     button.danger:hover:not(:disabled) {
-      border-color: var(--err);
-      color: var(--err);
-      background: var(--err-bg);
+      border-color: #c92a2a;
+      color: #c92a2a;
     }
 
     button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
+      opacity: 0.42;
+      cursor: default;
     }
 
     :focus-visible, label.btn:focus-within {
-      outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+      outline: 3px solid var(--accent);
       outline-offset: 2px;
     }
 
@@ -224,7 +201,7 @@
     .row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px 10px;
+      gap: 8px;
       align-items: flex-end;
     }
 
@@ -235,23 +212,26 @@
       font-size: 11.5px;
       font-weight: 600;
       color: var(--muted);
-      min-width: 0;
     }
 
     select, input[type="text"], input[type="password"], input[type="number"] {
       font: 13px var(--body);
-      padding: 6px 9px;
-      min-height: 34px;
-      border-radius: 7px;
+      padding: 5px 8px;
+      border-radius: 6px;
       border: 1px solid var(--line);
       background: var(--panel);
       color: var(--fg);
-      width: 100%;
       max-width: 100%;
     }
 
-    .field select, .field input[type="text"], .field input[type="password"], .field input[type="number"] {
-      width: auto;
+    input[type="color"] {
+      width: 48px;
+      height: 30px;
+      padding: 2px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
+      cursor: pointer;
     }
 
     input[type="range"] {
@@ -260,60 +240,48 @@
       cursor: pointer;
     }
 
-    .secret-group {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
-
-    .secret-input {
-      min-width: 210px;
-    }
-
-    /* Status & Diagnostics Banner */
-    #status {
-      min-height: 1.3em;
-      font-size: 13px;
-      border-radius: 7px;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    #status.banner {
-      padding: 9px 12px;
+    /* Compact Batch Workbench Header & Metrics Bar */
+    .workbench-card {
+      background: var(--panel);
       border: 1px solid var(--line);
-      background: var(--panel-alt);
+      border-radius: 8px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
     }
 
-    #status.warn {
-      color: var(--warn);
-      background: var(--warn-bg);
-      border-color: var(--warn-line);
-      font-weight: 600;
-    }
-
-    #status.err {
-      color: var(--err);
-      background: var(--err-bg);
-      border-color: var(--err-line);
-      font-weight: 600;
-    }
-
-    #status.ok {
-      color: var(--ok);
-      background: var(--ok-bg);
-      border-color: var(--ok-line);
-      font-weight: 600;
-    }
-
-    /* Filter Pills & Summary Bar */
-    .panel-header {
+    .batch-top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: center;
-      gap: 8px 12px;
+      align-items: flex-end;
+      gap: 10px 14px;
+    }
+
+    .batch-name-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 8px;
+      flex: 1 1 240px;
+    }
+
+    #batchName {
+      font-weight: 600;
+      min-width: 165px;
+    }
+
+    .batch-name-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    #batchName {
+      font-weight: 600;
+      min-width: 150px;
     }
 
     .metrics-bar {
@@ -322,29 +290,45 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 7px 10px;
+      padding: 6px 10px;
       background: var(--panel-alt);
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: 6px;
       font-size: 12.5px;
+    }
+
+    .metrics-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .stat-pill strong {
+      font-weight: 700;
     }
 
     .filter-tabs {
       display: inline-flex;
-      flex-wrap: wrap;
       gap: 3px;
       background: var(--pill-bg);
-      padding: 3px;
-      border-radius: 7px;
+      padding: 2px;
+      border-radius: 6px;
     }
 
     .filter-tab {
       border: 0;
       background: transparent;
       color: var(--muted);
-      padding: 4px 10px;
-      min-height: 28px;
-      border-radius: 5px;
+      padding: 4px 8px;
+      border-radius: 4px;
       font-size: 12px;
       font-weight: 600;
     }
@@ -355,107 +339,19 @@
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
     }
 
-    .metrics-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .stat-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .stat-pill strong {
-      color: var(--fg);
-      font-weight: 700;
-    }
-
-    /* Slider Switch for eBay.ca / eBay.com Comps */
-    .comp-switch-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .switch-label {
-      color: var(--muted);
-      transition: color 0.15s ease;
-    }
-
-    .switch-label.active {
-      color: var(--fg);
-      font-weight: 700;
-    }
-
-    .switch-control {
-      position: relative;
-      display: inline-block;
-      width: 44px;
-      height: 24px;
-      flex-shrink: 0;
-    }
-
-    .switch-control input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-      position: absolute;
-    }
-
-    .switch-track {
-      position: absolute;
-      inset: 0;
-      background: var(--accent);
-      border-radius: 999px;
-      cursor: pointer;
-      transition: background-color 0.15s ease;
-    }
-
-    .switch-track::after {
-      content: "";
-      position: absolute;
-      width: 18px;
-      height: 18px;
-      left: 3px;
-      top: 3px;
-      background: var(--on);
-      border-radius: 50%;
-      transition: transform 0.15s ease;
-    }
-
-    .switch-control input:checked + .switch-track {
-      background: #0f766e;
-    }
-
-    .switch-control input:checked + .switch-track::after {
-      transform: translateX(20px);
-    }
-
-    .switch-control input:focus-visible + .switch-track {
-      outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
-      outline-offset: 2px;
-    }
-
-    /* Inventory Table */
+    /* Slim Batch Inventory Table */
     .table-wrap {
       width: 100%;
       overflow-x: auto;
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: 6px;
       background: var(--panel);
     }
 
     table.batch-table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 980px;
+      min-width: 940px;
       font-size: 13px;
     }
 
@@ -467,13 +363,13 @@
       letter-spacing: 0.03em;
       color: var(--muted);
       background: var(--panel-alt);
-      padding: 7px 8px;
+      padding: 6px 8px;
       border-bottom: 1px solid var(--line);
       white-space: nowrap;
     }
 
     table.batch-table td {
-      padding: 6px 8px;
+      padding: 5px 8px;
       border-bottom: 1px solid var(--line);
       vertical-align: middle;
     }
@@ -483,27 +379,8 @@
     }
 
     table.batch-table tr.is-deleted {
-      opacity: 0.58;
-      background: color-mix(in srgb, var(--err) 6%, var(--panel));
-    }
-
-    .mini {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-
-    .mini button {
-      font-size: 11px;
-      padding: 3px 7px;
-      min-height: 28px;
-    }
-
-    .sku-code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 11.5px;
-      color: var(--muted);
-      white-space: nowrap;
+      opacity: 0.55;
+      background: color-mix(in srgb, #c92a2a 5%, var(--panel));
     }
 
     .thumb-cell {
@@ -513,17 +390,15 @@
     }
 
     .thumb-box {
-      width: 44px;
-      height: 60px;
-      border-radius: 5px;
+      width: 40px;
+      height: 54px;
+      border-radius: 4px;
       border: 1px solid var(--line);
       background: var(--panel-alt);
       display: grid;
       place-items: center;
       overflow: hidden;
       flex-shrink: 0;
-      font-size: 11px;
-      color: var(--muted);
     }
 
     .thumb-box canvas {
@@ -533,17 +408,34 @@
       display: block;
     }
 
-    .rot-btn {
-      font-size: 11px !important;
-      padding: 2px 6px !important;
-      min-height: 26px !important;
+    .thumb-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .thumb-actions button {
+      font-size: 10.5px;
+      padding: 2px 5px;
+      line-height: 1.1;
+    }
+
+    .mini {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+
+    .mini button {
+      font-size: 11px;
+      padding: 3px 6px;
     }
 
     .title-cell {
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      min-width: 280px;
+      gap: 3px;
+      min-width: 240px;
     }
 
     .title-input-wrap {
@@ -554,16 +446,15 @@
 
     .title-input-wrap input {
       flex: 1;
-      min-width: 170px;
+      min-width: 150px;
       font-size: 12.5px;
       padding: 4px 7px;
-      min-height: 30px;
     }
 
     .char-badge {
       font-size: 10.5px;
       font-weight: 700;
-      padding: 2px 6px;
+      padding: 2px 5px;
       border-radius: 4px;
       background: var(--pill-bg);
       color: var(--muted);
@@ -571,146 +462,96 @@
     }
 
     .char-badge.over {
-      background: var(--err-bg);
-      color: var(--err);
+      background: color-mix(in srgb, #c92a2a 18%, var(--panel));
+      color: #c92a2a;
     }
 
-    .details-input {
+    .sub-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .sub-meta-row input {
       font-size: 11.5px !important;
-      padding: 4px 7px !important;
-      min-height: 30px !important;
-      width: 100% !important;
+      padding: 3px 6px !important;
+      flex: 1;
+      min-width: 130px;
     }
 
     .price-input {
-      width: 86px !important;
+      width: 76px !important;
       font-size: 12.5px !important;
-      padding: 5px 7px !important;
+      padding: 4px 6px !important;
     }
 
-    .comp-cell {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 118px;
+    .qty-input {
+      width: 54px !important;
+      font-size: 12.5px !important;
+      padding: 4px 6px !important;
     }
 
-    .comp-meta {
-      font-size: 10.5px;
-      line-height: 1.25;
+    .cond-select {
+      font-size: 12px !important;
+      padding: 4px 6px !important;
+    }
+
+    .sku-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
       color: var(--muted);
-      max-width: 155px;
-      word-break: break-word;
-    }
-
-    .comp-link {
-      font-size: 10.5px;
-      font-weight: 600;
-      color: var(--accent);
-      text-decoration: none;
-    }
-
-    .comp-link:hover {
-      text-decoration: underline;
-    }
-
-    .status-badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
       white-space: nowrap;
     }
 
-    .status-badge.scanned {
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1px solid #bae6fd;
+    .market-val {
+      font-weight: 600;
+      font-size: 12.5px;
+      white-space: nowrap;
     }
 
-    .status-badge.error {
-      background: var(--err-bg);
-      color: var(--err);
-      border: 1px solid var(--err-line);
-    }
-
-    .status-badge.listed {
-      background: var(--ok-bg);
-      color: var(--ok);
-      border: 1px solid var(--ok-line);
-    }
-
-    .status-badge.unlisted {
-      background: var(--pill-bg);
+    .market-sub {
+      display: block;
+      font-size: 10.5px;
       color: var(--muted);
+      line-height: 1.1;
     }
 
-    .status-badge.deleted {
-      background: var(--err-bg);
-      color: var(--err);
-      border: 1px solid var(--err-line);
-    }
-
-    /* Collage Previewer */
-    .collage-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .collage-tab {
-      font-size: 12px;
-      padding: 5px 10px;
-      min-height: 30px;
-      border-radius: 6px;
-    }
-
-    .collage-tab.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--on);
-    }
-
-    .preview-stage {
-      background: var(--panel-alt);
+    /* Compact eBay Description List Box */
+    #listPanel {
+      background: var(--panel);
       border: 1px solid var(--line);
       border-radius: 8px;
-      padding: 12px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      align-items: center;
       gap: 10px;
     }
 
-    .preview-stage img {
-      max-width: 100%;
-      max-height: 500px;
-      height: auto;
-      border-radius: 6px;
-      border: 1px solid var(--line);
-      background: #ffffff;
+    #listPanel[hidden] {
+      display: none;
     }
 
-    /* Mobile-Safe eBay Description Grid */
-    .desc-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
+    .list-panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px 12px;
     }
 
-    @media (max-width: 820px) {
-      .desc-grid {
-        grid-template-columns: 1fr;
-      }
+    #listPanel[hidden] {
+      display: none;
     }
 
-    #ebayHtmlBox {
+    #ebayList {
       width: 100%;
-      min-height: 220px;
-      font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      padding: 9px;
-      border-radius: 7px;
+      min-height: 110px;
+      font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 8px;
+      border-radius: 6px;
       border: 1px solid var(--line);
       background: var(--panel-alt);
       color: var(--fg);
@@ -719,11 +560,10 @@
 
     #ebayPreviewBox {
       width: 100%;
-      min-height: 220px;
-      max-height: 340px;
+      max-height: 280px;
       overflow-y: auto;
       padding: 12px 14px;
-      border-radius: 7px;
+      border-radius: 6px;
       border: 1px solid var(--line);
       background: #ffffff;
       color: #111827;
@@ -749,15 +589,36 @@
       margin: 8px 0;
     }
 
-    .summary-pill {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 10px;
+    /* Output Collages */
+    figure {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      align-items: flex-start;
+    }
+
+    figure img {
+      max-width: 100%;
+      max-height: 440px;
+      border: 1px solid var(--line);
       border-radius: 6px;
-      background: color-mix(in srgb, var(--accent) 12%, var(--panel));
-      color: var(--accent);
-      border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+      background: var(--panel);
+    }
+
+    #pairOut {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    #status {
+      min-height: 1.2em;
+      font-size: 13px;
+    }
+
+    .api-key-input {
+      min-width: 210px;
     }
   </style>
 </head>
@@ -766,14 +627,14 @@
     <!-- Header -->
     <header>
       <h1>Card Collage Pro</h1>
-      <p class="muted">eBay.ca Pokémon Card Lot Scanner, Lossless Collage Builder &amp; Bulk CSV Exporter</p>
+      <p class="muted">Collages, batch listing sheet, CSV/ZIP export, and Gemini Pokémon card scanner.</p>
     </header>
 
-    <!-- Upload & API Key Section -->
-    <section class="card-panel">
+    <!-- Upload & Order Controls -->
+    <section>
       <div id="drop">
-        <h2>Add Pokémon Card Photos</h2>
-        <p class="muted">Drop or choose card scans. Full-resolution lossless PNG collages render cleanly with zero external image dependencies.</p>
+        <h2>Add card photos</h2>
+        <p class="muted">Select or drop photos. Wide side-by-side front/back images auto-detect as 1 photo per card.</p>
         <div class="row" style="justify-content:center">
           <label class="btn primary">Choose photos<input type="file" id="file" accept="image/*" multiple></label>
           <button id="sample" type="button">Try sample cards</button>
@@ -784,718 +645,479 @@
       <div class="row">
         <label class="field">Photo order
           <select id="mode">
-            <option value="alt" selected>2 photos per card (Front, back, front, back)</option>
-            <option value="half">Fronts then backs</option>
-            <option value="frontOnly">Fronts only</option>
-            <option value="combined">1 split photo per card (Front | Back)</option>
+            <option value="combined">1 photo per card (Front &amp; back side-by-side)</option>
+            <option value="alt">2 photos per card (Front, back, front, back)</option>
+            <option value="half">2 photos per card (All fronts, then all backs)</option>
+            <option value="rev">2 photos per card (All fronts, then backs in reverse)</option>
           </select>
         </label>
-
         <label class="field">Sort new photos by
           <select id="sort">
-            <option value="name" selected>File name</option>
-            <option value="date">Date modified</option>
-            <option value="none">Upload order</option>
+            <option value="name">File name</option>
+            <option value="date">File date</option>
+            <option value="none">Order picked</option>
           </select>
         </label>
-
         <label class="field" id="splitWrap" hidden>
           <span>Center split: <output id="splitOut">50</output>%</span>
-          <input type="range" id="split" min="30" max="70" step="1" value="50">
+          <input type="range" id="split" min="35" max="65" step="1" value="50">
         </label>
-
-        <label class="field">Batch Name
-          <input type="text" id="batchName" value="pkmn-batch-01" style="min-width:150px; font-weight:600;">
+        <label class="field">Gemini API key (saved locally)
+          <input type="password" id="apiKeyInput" class="api-key-input" placeholder="AIza... (optional in editor preview)" autocomplete="off">
         </label>
-
-        <div class="field" style="flex:1; min-width:280px;">
-          <label for="apiKeyInput">Gemini API Key (saved locally)</label>
-          <div class="secret-group">
-            <input type="password" id="apiKeyInput" class="secret-input" placeholder="AIzaSy..." autocomplete="off">
-            <button type="button" id="toggleApiKeyBtn">Show</button>
-            <button type="button" id="testKeyBtn">Test Key</button>
-          </div>
-        </div>
       </div>
-
       <p id="status" role="status"></p>
     </section>
 
-    <!-- Batch Card Inventory & Filter Tabs -->
-    <section class="card-panel" id="workbenchSection" hidden>
-      <div class="panel-header">
-        <div>
-          <h2>Batch Card Inventory</h2>
-          <p class="muted" id="pairHint" style="font-size:12.5px;"></p>
-        </div>
-        <div class="row">
-          <button class="primary" id="scanAllBtn" type="button">Scan all</button>
-          <button id="scanSelectedBtn" type="button">Scan selected</button>
-          <label class="field" style="flex-direction:row; align-items:center; gap:5px; font-size:12px;">
-            <span>Variant</span>
-            <select id="bulkVariantSelect" aria-label="Bulk card variant for comps">
-              <option value="Normal">Normal</option>
-              <option value="Holo">Holo</option>
-              <option value="Reverse Holo">Reverse Holo</option>
-            </select>
-          </label>
-          <button id="applyVariantBtn" type="button" title="Apply Normal, Holo, or Reverse Holo to selected cards for accurate comps">Apply to selected</button>
-          <button id="refreshCompsBtn" type="button" title="Re-fetch live eBay sold comps in CAD using Google Search for selected (or all) cards">Refresh Comps</button>
-          <button id="buildCollagesBtn" type="button">Build Lossless Collages</button>
-        </div>
-      </div>
-
-      <div class="metrics-bar">
-        <div class="filter-tabs" role="tablist" aria-label="Filter cards by status">
-          <button type="button" class="filter-tab active" data-filter="all">All (<span id="countAll">0</span>)</button>
-          <button type="button" class="filter-tab" data-filter="listed">Listed (<span id="countListed">0</span>)</button>
-          <button type="button" class="filter-tab" data-filter="unlisted">Not listed (<span id="countUnlisted">0</span>)</button>
-          <button type="button" class="filter-tab" data-filter="deleted">Deleted (<span id="countDeleted">0</span>)</button>
-        </div>
-
-        <div class="metrics-group">
-          <div class="comp-switch-wrap">
-            <span class="switch-label active" id="compLabelCa">eBay.ca</span>
-            <label class="switch-control" title="Slide between eBay.ca and eBay.com sold comps">
-              <input type="checkbox" id="compSiteSwitch" aria-label="Fetch prices from eBay.ca or eBay.com">
-              <span class="switch-track"></span>
+    <!-- Batch Listing Workbench & Collage Settings -->
+    <section id="check" hidden>
+      <div class="workbench-card">
+        <div class="batch-top">
+          <div class="batch-name-group">
+            <label class="field">Batch Name
+              <input type="text" id="batchName" value="pkmn-batch-01">
             </label>
-            <span class="switch-label" id="compLabelCom">eBay.com</span>
-            <button type="button" id="pullCompsBtn" title="Open sold/completed comps search on the selected eBay marketplace">Pull Comps</button>
+            <span class="muted" id="pairHint"></span>
           </div>
-          <span class="stat-pill">ACTIVE CARDS <strong id="metricCards">0</strong></span>
-          <span class="stat-pill">EST. VALUE (CAD) <strong id="metricTotalCad">$0.00</strong></span>
-        </div>
-      </div>
-
-      <div class="table-wrap">
-        <table class="batch-table">
-          <thead>
-            <tr>
-              <th><input type="checkbox" id="selectAllRows" aria-label="Select all visible cards"></th>
-              <th>Actions</th>
-              <th>Row #</th>
-              <th>SKU</th>
-              <th>Front</th>
-              <th>Back</th>
-              <th>Card Details (Player Name, Card #, Set)</th>
-              <th>Est. CAD</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="cardsTbody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Full-Resolution Lossless Collage Viewer & ZIP Export -->
-    <section class="card-panel" id="collageSection" hidden>
-      <div class="panel-header">
-        <div>
-          <h2>Full-Resolution Lossless PNG Collages</h2>
-          <p class="muted" id="collageStats" style="font-size:12.5px;"></p>
-        </div>
-        <div class="row">
-          <button id="downloadCurrentCollageBtn" type="button">Download Active PNG</button>
-          <button class="primary" id="saveZipBtn" type="button">Download All (ZIP)</button>
-        </div>
-      </div>
-
-      <div class="collage-tabs" id="collageTabs" role="tablist" aria-label="Collage group filter">
-        <button type="button" class="collage-tab active" data-ctab="pairs">Pairs (<span id="pairTabCount">0</span>)</button>
-        <button type="button" class="collage-tab" data-ctab="fronts_sheet.png">Fronts Sheet</button>
-        <button type="button" class="collage-tab" data-ctab="backs_sheet.png">Backs Sheet</button>
-      </div>
-
-      <div class="row" id="pairSubBar" style="align-items:center;">
-        <label class="field">Select Pair Image
-          <select id="pairSelect"></select>
-        </label>
-        <span class="muted" id="collageMeta" style="font-size:12.5px;"></span>
-      </div>
-
-      <div class="preview-stage">
-        <img id="collagePreviewImg" alt="Lossless collage preview">
-      </div>
-    </section>
-
-    <!-- Mobile-Safe eBay Description Generator -->
-    <section class="card-panel" id="descriptionSection" hidden>
-      <div class="panel-header">
-        <div>
-          <h2>Mobile-Safe eBay Description</h2>
-          <p class="muted" style="font-size:12.5px;">Strict structural HTML only (<code>&lt;p&gt;</code>, <code>&lt;b&gt;</code>, <code>&lt;ul&gt;</code>, <code>&lt;li&gt;</code>, <code>&lt;br&gt;</code>, <code>&lt;hr&gt;</code>) for trouble-free eBay mobile editing.</p>
-        </div>
-        <div class="row">
-          <button id="copyPlainBtn" type="button">Copy Plain Text</button>
-          <button class="primary" id="copyHtmlBtn" type="button">Copy HTML</button>
-        </div>
-      </div>
-
-      <div class="desc-grid">
-        <div>
-          <p class="muted" style="font-size:11.5px; font-weight:600; margin-bottom:4px;">Mobile-Safe HTML Source:</p>
-          <textarea id="ebayHtmlBox" readonly aria-label="Mobile-safe eBay HTML source"></textarea>
-        </div>
-        <div>
-          <p class="muted" style="font-size:11.5px; font-weight:600; margin-bottom:4px;">Live Rendered Preview:</p>
-          <div id="ebayPreviewBox" aria-label="Live eBay description preview"></div>
-        </div>
-      </div>
-      <p class="muted" id="descCopyStatus" style="font-size:12px;"></p>
-    </section>
-
-    <!-- Configurable eBay.ca Seller Hub Lot CSV & GitHub Image Hosting (Lower Settings) -->
-    <section class="card-panel" id="ebayExportSection" hidden>
-      <div class="panel-header">
-        <div>
-          <h2>eBay.ca Lot CSV &amp; GitHub Export</h2>
-          <div style="margin-top:4px;">
-            <span class="summary-pill" id="ebaySummaryBadge">eBay.ca • Draft • Auction (Chinese) • Days_7 • $0.99 CAD • Category 183456</span>
+          <div class="row">
+            <button class="primary" id="scanAll" type="button">Scan all</button>
+            <button id="scanSelected" type="button">Scan selected</button>
+            <button id="buildList" type="button">Create eBay card list</button>
+            <button id="exportCsv" type="button">Export CSV</button>
           </div>
         </div>
-        <div class="row">
-          <button class="primary" id="exportEbayCsvBtn" type="button">Export eBay.ca CSV</button>
+
+        <!-- Status Filter Pills & Summary Metrics -->
+        <div class="metrics-bar">
+          <div class="filter-tabs" role="tablist" aria-label="Filter batch rows by status">
+            <button type="button" class="filter-tab active" data-filter="all">All</button>
+            <button type="button" class="filter-tab" data-filter="listed">Listed</button>
+            <button type="button" class="filter-tab" data-filter="unlisted">Not listed</button>
+            <button type="button" class="filter-tab" data-filter="deleted">Deleted</button>
+          </div>
+
+          <div class="metrics-group" id="metricsSummary">
+            <span class="stat-pill">CARDS <strong id="metricCards">0</strong></span>
+            <span class="stat-pill">MARKET <strong id="metricMarket">$0.00</strong></span>
+            <span class="stat-pill">LISTED <strong id="metricListed">$0.00</strong></span>
+          </div>
+        </div>
+
+        <!-- Batch Inventory Table -->
+        <div class="table-wrap">
+          <table class="batch-table">
+            <thead>
+              <tr>
+                <th><input type="checkbox" id="selectAllRows" aria-label="Select all visible rows"></th>
+                <th>Actions</th>
+                <th>Row</th>
+                <th>SKU</th>
+                <th>Front</th>
+                <th>Back</th>
+                <th>Title &amp; Card Details (Name - Set - #)</th>
+                <th>Price</th>
+                <th>Market</th>
+                <th>Qty</th>
+                <th>Condition</th>
+              </tr>
+            </thead>
+            <tbody id="pairs"></tbody>
+          </table>
         </div>
       </div>
 
-      <div class="row">
-        <label class="field" style="flex:2; min-width:250px;">
-          <span>eBay Lot Title (<span id="lotTitleCounter">0/80</span>)</span>
-          <input type="text" id="ebayLotTitle" maxlength="80" placeholder="Pokemon TCG Card Lot Assorted Singles Sleeved">
-        </label>
-
-        <label class="field">Seller Hub *Action
-          <select id="ebayAction">
-            <option value="Draft" selected>Draft</option>
-            <option value="Add">Add (Live)</option>
-          </select>
-        </label>
-
-        <label class="field">Listing Format
-          <select id="ebayFormat">
-            <option value="Chinese" selected>Auction (Chinese)</option>
-            <option value="FixedPrice">Buy It Now (FixedPrice)</option>
-          </select>
-        </label>
-
-        <label class="field">
-          <span id="startPriceLabel">Start Price (CAD)</span>
-          <input type="number" id="ebayStartPrice" class="price-input" min="0.01" step="0.01" value="0.99">
-        </label>
-
-        <label class="field" id="binPriceWrap">
-          <span>Buy It Now Price (CAD, Optional)</span>
-          <input type="number" id="ebayBinPrice" class="price-input" min="0.01" step="0.01" placeholder="Optional">
-        </label>
-
-        <label class="field">Duration
-          <select id="ebayDuration">
-            <option value="Days_1">Days_1</option>
-            <option value="Days_3">Days_3</option>
-            <option value="Days_5">Days_5</option>
-            <option value="Days_7" selected>Days_7</option>
-            <option value="Days_10">Days_10</option>
-            <option value="Days_30">Days_30</option>
-            <option value="GTC">GTC</option>
-          </select>
-        </label>
-      </div>
-
-      <details style="border-top:1px solid var(--line); padding-top:10px;">
-        <summary style="cursor:pointer; font-weight:600; font-size:13px; color:var(--muted);">
-          Policies, Category, Location &amp; GitHub Auto-Host Settings
-        </summary>
-        <div class="row" style="margin-top:10px;">
-          <label class="field">Condition (*ConditionID)
-            <select id="ebayCondition">
-              <option value="3000" selected>3000 — Used / Ungraded</option>
-              <option value="1000">1000 — New</option>
-              <option value="2750">2750 — Like New</option>
-              <option value="4000">4000 — Very Good</option>
-              <option value="5000">5000 — Good</option>
-              <option value="6000">6000 — Acceptable</option>
+      <!-- Compact Collage Configuration -->
+      <div class="workbench-card">
+        <div class="row" style="justify-content:space-between; align-items:center;">
+          <h3>Collage &amp; export settings</h3>
+          <button class="primary" id="make" type="button">Make collages</button>
+        </div>
+        <div class="row">
+          <label class="field">Cards per paired image
+            <select id="pairCount">
+              <option value="1" selected>1 card pair per photo (Front + Back)</option>
+              <option value="2">2 card pairs per photo (4 sides)</option>
             </select>
           </label>
-
-          <label class="field">Category (*Category)
-            <input type="text" id="ebayCategory" value="183456" style="width:95px;">
+          <label class="field">Cards per row (Fronts/Backs)
+            <select id="cols">
+              <option value="0">Auto</option>
+              <option>2</option><option>3</option><option>4</option><option>5</option>
+              <option>6</option><option>8</option><option>10</option>
+            </select>
           </label>
-
-          <label class="field">Item Location
-            <input type="text" id="ebayLocation" value="Chatsworth, ON, Canada" style="min-width:165px;">
+          <label class="field">Spacing
+            <select id="gap">
+              <option value="0">None</option>
+              <option value="12" selected>Thin</option>
+              <option value="28">Medium</option>
+              <option value="56">Wide</option>
+            </select>
           </label>
-
-          <label class="field">ShippingProfileName
-            <input type="text" id="ebayShippingPolicy" placeholder="Optional eBay.ca policy" style="min-width:155px;">
+          <label class="field">Background
+            <input type="color" id="bg" value="#ffffff">
           </label>
-
-          <label class="field">PaymentProfileName
-            <input type="text" id="ebayPaymentPolicy" placeholder="Optional eBay.ca policy" style="min-width:155px;">
+          <label class="field">Title (optional)
+            <input type="text" id="title" placeholder="My lot">
           </label>
-
-          <label class="field">ReturnProfileName
-            <input type="text" id="ebayReturnPolicy" placeholder="Optional eBay.ca policy" style="min-width:155px;">
+          <label class="field">Card numbers
+            <select id="nums">
+              <option value="0">Off</option>
+              <option value="1">On</option>
+            </select>
+          </label>
+          <label class="field">Longest side
+            <select id="size">
+              <option value="1200">1200 px</option>
+              <option value="1600">1600 px (eBay)</option>
+              <option value="2400">2400 px</option>
+              <option value="4000">4000 px</option>
+              <option value="0" selected>Full / Native (No downscale)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Output format</span>
+            <select id="outputFormat">
+              <option value="image/png" selected>PNG (Lossless / Uncompressed)</option>
+              <option value="image/jpeg">JPG (High quality)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>JPG quality: <output id="qOut">100</output>%</span>
+            <input type="range" id="quality" min="85" max="100" step="1" value="100">
           </label>
         </div>
+        <p class="muted">Keep Title and Card numbers Off for eBay photos where text overlays are restricted. Output defaults to full-resolution lossless PNG.</p>
+      </div>
 
-        <div class="row" style="margin-top:10px;">
-          <label class="field">GitHub Repo (owner/repo)
-            <input type="text" id="ghRepo" value="nntn71-cell/card-images" placeholder="owner/repo" style="min-width:190px;">
-          </label>
-
-          <div class="field" style="flex:1; min-width:250px;">
-            <label for="ghToken">GitHub Personal Access Token (saved locally)</label>
-            <div class="secret-group">
-              <input type="password" id="ghToken" class="secret-input" placeholder="ghp_... or github_pat_... (blank = CSV only)" autocomplete="off">
-              <button type="button" id="toggleGhTokenBtn">Show</button>
-            </div>
+      <!-- Automated eBay.ca Lot Listing CSV Exporter & GitHub Image Hosting -->
+      <div class="workbench-card" id="ebayExportCard">
+        <div class="row" style="justify-content:space-between; align-items:center;">
+          <div>
+            <h3>eBay.ca Lot Listing CSV &amp; Auto-Host</h3>
+            <p class="muted" id="ebaySummaryBadge" style="font-size:12px; margin-top:2px;">eBay.ca • Draft • Auction (Chinese) • 7 Days • $0.99 CAD • Category 183456</p>
+          </div>
+          <div class="row" style="align-items:center;">
+            <button id="exportEbayCsvLocal" type="button" title="Download eBay.ca CSV without uploading images to GitHub">CSV only (No upload)</button>
+            <button class="primary" id="exportEbayCsv" type="button">Export eBay.ca CSV</button>
           </div>
         </div>
-      </details>
 
-      <p class="muted" id="ebayExportStatus" style="font-size:12.5px;">
-        Uploads up to 24 collage PNGs to <code>batches/&lt;batch-name&gt;/&lt;filename&gt;</code> on GitHub when a token is set, maps raw URLs into <code>PicURL</code>, and downloads an eBay.ca Seller Hub CSV.
-      </p>
+        <div class="row">
+          <label class="field" style="flex:2; min-width:240px;">
+            <span>eBay Lot Title (<span id="lotTitleCounter">0/80</span>)</span>
+            <input type="text" id="ebayLotTitle" maxlength="80" placeholder="Pokemon Card Lot Assorted Vintage & Modern Singles Sleeved">
+          </label>
+          <label class="field">Listing Format
+            <select id="ebayFormat">
+              <option value="Chinese" selected>Auction (Chinese)</option>
+              <option value="FixedPrice">Buy It Now (FixedPrice)</option>
+            </select>
+          </label>
+          <label class="field">Duration
+            <select id="ebayDuration">
+              <option value="Days_1">1 Day</option>
+              <option value="Days_3">3 Days</option>
+              <option value="Days_5">5 Days</option>
+              <option value="Days_7" selected>7 Days</option>
+              <option value="Days_10">10 Days</option>
+            </select>
+          </label>
+          <label class="field">
+            <span id="startPriceLabel">Start Price (CAD)</span>
+            <input type="number" id="ebayStartPrice" class="price-input" min="0.01" step="0.01" value="0.99">
+          </label>
+          <label class="field" id="binPriceWrap">
+            <span>Buy It Now Price (Optional)</span>
+            <input type="number" id="ebayBinPrice" class="price-input" min="0.01" step="0.01" placeholder="Optional">
+          </label>
+        </div>
+
+        <div class="row">
+          <label class="field">Seller Hub Action
+            <select id="ebayAction">
+              <option value="Draft" selected>Draft (Review in Seller Hub)</option>
+              <option value="Add">Add (Publish Live)</option>
+            </select>
+          </label>
+          <label class="field">Condition
+            <select id="ebayCondition">
+              <option value="3000" selected>3000 - Used</option>
+              <option value="1000">1000 - New</option>
+              <option value="2750">2750 - Like New</option>
+            </select>
+          </label>
+          <label class="field">Collages to include (max 24)
+            <select id="ebayPhotoSet">
+              <option value="all" selected>Paired + Fronts + Backs sheets</option>
+              <option value="paired">Paired card collages only</option>
+              <option value="sheets">Fronts + Backs sheets only</option>
+            </select>
+          </label>
+          <label class="field">Item Location
+            <input type="text" id="ebayLocation" value="Ontario, Canada" style="min-width:140px;">
+          </label>
+          <label class="field">GitHub Repo (owner/repo)
+            <input type="text" id="ghRepo" value="nntn71-cell/card-images" placeholder="owner/repo" style="min-width:185px;">
+          </label>
+          <label class="field">GitHub Token (saved locally)
+            <input type="password" id="ghToken" class="api-key-input" placeholder="ghp_... / github_pat_..." autocomplete="off">
+          </label>
+        </div>
+        <p class="muted" id="ebayExportStatus">With a GitHub token, clicking <b>Export eBay.ca CSV</b> automatically uploads your collages to <code>batches/&lt;batch-name&gt;/</code> and fills <code>PicURL</code> for eBay.ca Seller Hub Reports.</p>
+      </div>
+
+      <!-- Copyable eBay Description List Panel -->
+      <div id="listPanel" hidden>
+        <div class="list-panel-head">
+          <h3>eBay description card list</h3>
+          <div class="row" style="align-items:center;">
+            <select id="descFormat" aria-label="Description output format">
+              <option value="html" selected>HTML (eBay Source)</option>
+              <option value="text">Plain Text</option>
+            </select>
+            <select id="listStyle" aria-label="List bullet format">
+              <option value="bullet" selected>• Bullet points</option>
+              <option value="dash">- Dash list</option>
+              <option value="num">1. Numbered list</option>
+            </select>
+            <button id="togglePreview" type="button">Hide preview</button>
+            <button class="primary" id="copyList" type="button">Copy HTML</button>
+          </div>
+        </div>
+        <textarea id="ebayList" readonly aria-label="Generated eBay description card list"></textarea>
+        <div id="ebayPreviewWrap">
+          <p class="muted" style="font-size:11.5px; margin-bottom:4px;">Live eBay listing preview:</p>
+          <div id="ebayPreviewBox" aria-label="Rendered eBay description preview"></div>
+        </div>
+        <p class="muted" id="copyStatus">Includes your eBay store header, scanned card list, and AI disclaimer. Leave fields blank until scanned or typed manually.</p>
+      </div>
     </section>
+
+    <!-- Generated Collages -->
+    <section id="results" hidden>
+      <div class="row" style="justify-content:space-between; align-items:center;">
+        <h2>Your images</h2>
+        <button class="primary" id="zip" type="button">Save all as ZIP</button>
+      </div>
+      <p class="muted">On mobile, press and hold any image to save it.</p>
+
+      <h3>All fronts</h3>
+      <div id="frontOut" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:12px;"></div>
+
+      <h3>All backs</h3>
+      <div id="backOut" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:12px;"></div>
+
+      <h3>Paired cards</h3>
+      <div id="pairOut"></div>
+    </section>
+
+    <footer class="muted" style="font-size:12.5px; text-align:center; padding-top:6px;">
+      AI Description tools can occasionally get details wrong, so please rely on the photos solely for condition and exact details.
+    </footer>
   </main>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script>
-    /* ==========================================================================
-       Card Collage Pro — Core Application Logic
-       ========================================================================== */
     const $ = id => document.getElementById(id);
 
-    const STORAGE_KEYS = {
-      GEMINI_KEY: 'card_collage_pro_gemini_api_key_v1',
-      BATCH_NAME: 'card_collage_pro_batch_name_v1',
-      EBAY_CFG: 'card_collage_pro_ebay_ca_cfg_v1'
-    };
-
-    const PREFERRED_MODELS = [
-      'gemini-3.5-flash-lite',
-      'gemini-3.8-flash',
-      'gemini-4-hydrogen',
-      'gemini-2.5-flash-lite'
-    ];
-
-    const EXCLUDED_MODEL_REGEX = [
-      /^gemini-1\./i,
-      /^gemini-2\.0-/i,
-      /^gemini-2\.5-flash$/i,
-      /^gemini-2\.5-pro$/i,
-      /tts/i,
-      /imagen/i,
-      /veo/i,
-      /embedding/i,
-      /live/i,
-      /aqa/i,
-      /robotics/i
-    ];
-
-    const SCAN_BATCH_SIZE = 5;
+    const API_KEY_STORAGE_KEY = 'card_collage_pro_gemini_api_key';
+    const EBAY_SETTINGS_STORAGE_KEY = 'card_collage_pro_ebay_ca_settings_v1';
     const MAX_EBAY_TITLE_LEN = 80;
     const MAX_EBAY_PICS = 24;
+    const GEMINI_MODEL = 'gemini-2.5-flash';
+    const SCAN_BATCH_SIZE = 5;
+    const SCAN_CROP_MAX_DIM = 840;
+    const SCAN_CROP_QUALITY = 0.82;
+    const BATCH_PACE_MS = 350;
     const AI_DISCLAIMER = 'AI Description tools can occasionally get details wrong, so please rely on the photos solely for condition and exact details.';
 
-    // Strictly mobile-safe structural HTML tags only (<p>, <b>, <ul>, <li>, <br>, <hr>)
+    const EBAY_DURATION_OPTIONS = {
+      Chinese: [
+        { value: 'Days_1', label: '1 Day' },
+        { value: 'Days_3', label: '3 Days' },
+        { value: 'Days_5', label: '5 Days' },
+        { value: 'Days_7', label: '7 Days' },
+        { value: 'Days_10', label: '10 Days' }
+      ],
+      FixedPrice: [
+        { value: 'GTC', label: "Good 'Til Cancelled (GTC)" },
+        { value: 'Days_30', label: '30 Days' },
+        { value: 'Days_10', label: '10 Days' },
+        { value: 'Days_7', label: '7 Days' },
+        { value: 'Days_5', label: '5 Days' },
+        { value: 'Days_3', label: '3 Days' }
+      ]
+    };
+
     const EBAY_HEADER_HTML = '<hr><p><b>⭐ 100% Positive Feedback - Selling on eBay Since 2007\' ⭐</b></p><hr><p><b>PLEASE LOOK AT PHOTOS FOR EXACT CONDITION &amp; Type<br>Assorted Cards<br>((All Cards are Scanned &amp; Delivered in Penny Sleeves))</b></p><ul><li>No Returns or Refunds on Lots</li><li>AS-IS Sale - Cards can range from NM LP, MP, HP, Damaged.</li><li>HI-Resolution Scans taken at time of listings.</li><li>Combine Shipping on Lots - Calculated at checkout - Shipping to Canada &amp; US !!</li></ul><hr>';
 
-    // State
+    const EBAY_HEADER_TEXT = [
+      '--------------------------------------------------',
+      '⭐ 100% Positive Feedback - Selling on eBay Since 2007\' ⭐',
+      '--------------------------------------------------',
+      'PLEASE LOOK AT PHOTOS FOR EXACT CONDITION & Type',
+      'Assorted Cards',
+      '((All Cards are Scanned & Delivered in Penny Sleeves))',
+      '--------------------------------------------------',
+      '- No Returns or Refunds on Lots',
+      '- AS-IS Sale - Cards can range from NM LP, MP, HP, Damaged.',
+      '- HI-Resolution Scans taken at time of listings.',
+      '- Combine Shipping on Lots - Calculated at checkout - Shipping to Canada & US !!',
+      '--------------------------------------------------'
+    ].join('\n');
+
+    // Application state
     let photos = [];
-    let activeFilter = 'all';
+    let outputs = [];
+    let urls = [];
     let busy = false;
     let adding = false;
+    let orderChosen = false;
+    let activeFilter = 'all';
     let scanCancelRequested = false;
-    let userEditedLotTitle = false;
 
-    let cachedModels = { key: '', list: [] };
-    let collages = [];
-    let activeCollageTab = 'pairs';
-    let selectedPairIdx = 0;
-
-    let savedAuctionStart = '0.99';
-    let savedBinPrice = '19.99';
-    let compMarketplace = 'ca'; // 'ca' (default: ebay.ca) | 'com' (ebay.com)
-    const VARIANT_PATTERN = /\b(Reverse\s*Holo|Holo)\b/gi;
-
-    function normalizeVariantChoice(raw) {
-      const val = String(raw || '').trim().toLowerCase();
-      if (val === 'reverse holo' || val === 'reverseholo') return 'Reverse Holo';
-      if (val === 'holo') return 'Holo';
-      return 'Normal';
+    // Restore saved API key if present in localStorage
+    try {
+      const savedKey = localStorage.getItem(API_KEY_STORAGE_KEY);
+      if (savedKey) $('apiKeyInput').value = savedKey;
+    } catch (_) {
+      // Ignore storage access restrictions
     }
 
-    function applyVariantToTitle(titleText, variant) {
-      const v = normalizeVariantChoice(variant);
-      const stripped = String(titleText || '')
-        .replace(VARIANT_PATTERN, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-      if (v === 'Normal') {
-        return stripped.slice(0, MAX_EBAY_TITLE_LEN);
+    $('apiKeyInput').oninput = e => {
+      try {
+        localStorage.setItem(API_KEY_STORAGE_KEY, e.target.value.trim());
+      } catch (_) {
+        // Ignore storage errors
       }
-      const suffix = ` ${v}`;
-      const base = stripped.slice(0, Math.max(0, MAX_EBAY_TITLE_LEN - suffix.length)).trim();
-      return `${base}${suffix}`.trim();
-    }
+    };
 
-    /* ---------- Status Banner & Utilities ---------- */
-    function say(msg, tone = '') {
-      const el = $('status');
-      el.textContent = msg;
-      el.className = msg ? (tone ? `banner ${tone}` : 'banner') : '';
-    }
+    const getApiKey = () => ($('apiKeyInput').value || '').trim();
 
-    function createCanvas(w, h) {
-      return Object.assign(document.createElement('canvas'), {
-        width: Math.max(1, Math.round(w)),
-        height: Math.max(1, Math.round(h))
+    /* ---------- Configurable eBay.ca Settings & Persistence ---------- */
+    let savedAuctionStartPrice = '0.99';
+    let savedBinStartPrice = '19.99';
+
+    function populateEbayDurations(format, preferredDuration = null) {
+      const select = $('ebayDuration');
+      const options = EBAY_DURATION_OPTIONS[format] || EBAY_DURATION_OPTIONS.Chinese;
+      const defaultVal = format === 'Chinese' ? 'Days_7' : 'GTC';
+      const targetVal = options.some(o => o.value === preferredDuration) ? preferredDuration : defaultVal;
+
+      select.replaceChildren();
+      options.forEach(optData => {
+        const opt = document.createElement('option');
+        opt.value = optData.value;
+        opt.textContent = optData.label;
+        if (optData.value === targetVal) opt.selected = true;
+        select.append(opt);
       });
     }
 
-    function sanitizeSegment(raw, fallback = 'pkmn-batch-01') {
-      const clean = String(raw || '')
-        .trim()
-        .replace(/[^a-zA-Z0-9._-]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-      return clean || fallback;
-    }
+    function syncEbayExportUi({ formatChanged = false } = {}) {
+      const format = $('ebayFormat').value;
+      const isAuction = format === 'Chinese';
 
-    function formatCad(val) {
-      const n = Number(val) || 0;
-      return `$${n.toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    }
-
-    function triggerDownload(filename, blob) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.append(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-    }
-
-    /* ---------- Pure-JS Store (Deflate Method 0) ZIP Builder with CRC-32 ---------- */
-    const CRC32_TABLE = (() => {
-      const table = new Uint32Array(256);
-      for (let i = 0; i < 256; i++) {
-        let c = i;
-        for (let k = 0; k < 8; k++) {
-          c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      if (formatChanged) {
+        if (isAuction) {
+          savedBinStartPrice = $('ebayStartPrice').value || savedBinStartPrice;
+          $('ebayStartPrice').value = savedAuctionStartPrice || '0.99';
+        } else {
+          savedAuctionStartPrice = $('ebayStartPrice').value || savedAuctionStartPrice;
+          $('ebayStartPrice').value = savedBinStartPrice || '19.99';
         }
-        table[i] = c >>> 0;
+        populateEbayDurations(format);
       }
-      return table;
-    })();
 
-    function computeCrc32(bytes) {
-      let crc = 0xffffffff;
-      for (let i = 0; i < bytes.length; i++) {
-        crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
-      }
-      return (crc ^ 0xffffffff) >>> 0;
+      $('startPriceLabel').textContent = isAuction ? 'Start Price (CAD)' : 'Buy It Now Price (CAD)';
+      $('binPriceWrap').hidden = !isAuction;
+
+      const titleVal = $('ebayLotTitle').value || '';
+      $('lotTitleCounter').textContent = `${titleVal.length}/${MAX_EBAY_TITLE_LEN}`;
+
+      const action = $('ebayAction').value;
+      const durLabel = $('ebayDuration').selectedOptions[0]?.textContent || $('ebayDuration').value;
+      const priceNum = Number($('ebayStartPrice').value || 0).toFixed(2);
+      const binRaw = ($('ebayBinPrice').value || '').trim();
+      const binNote = isAuction && binRaw && Number(binRaw) > 0
+        ? ` • BIN $${Number(binRaw).toFixed(2)}`
+        : '';
+      const formatLabel = isAuction ? 'Auction (Chinese)' : 'Buy It Now (FixedPrice)';
+
+      $('ebaySummaryBadge').textContent =
+        `eBay.ca • ${action} • ${formatLabel} • ${durLabel} • $${priceNum} CAD${binNote} • Category 183456`;
     }
 
-    async function buildStoreZipBlob(entries) {
-      const encoder = new TextEncoder();
-      const localParts = [];
-      const centralParts = [];
-      let offset = 0;
-
-      for (const entry of entries) {
-        const nameBytes = encoder.encode(entry.name);
-        const dataBytes = new Uint8Array(await entry.blob.arrayBuffer());
-        const crc = computeCrc32(dataBytes);
-        const size = dataBytes.length;
-
-        const localHdr = new Uint8Array(30 + nameBytes.length);
-        const lv = new DataView(localHdr.buffer);
-        lv.setUint32(0, 0x04034b50, true);
-        lv.setUint16(4, 20, true);
-        lv.setUint16(6, 0x0800, true);
-        lv.setUint16(8, 0, true);
-        lv.setUint16(10, 0, true);
-        lv.setUint16(12, 0x21, true);
-        lv.setUint32(14, crc, true);
-        lv.setUint32(18, size, true);
-        lv.setUint32(22, size, true);
-        lv.setUint16(26, nameBytes.length, true);
-        lv.setUint16(28, 0, true);
-        localHdr.set(nameBytes, 30);
-
-        localParts.push(localHdr, dataBytes);
-
-        const cenHdr = new Uint8Array(46 + nameBytes.length);
-        const cv = new DataView(cenHdr.buffer);
-        cv.setUint32(0, 0x02014b50, true);
-        cv.setUint16(4, 20, true);
-        cv.setUint16(6, 20, true);
-        cv.setUint16(8, 0x0800, true);
-        cv.setUint16(10, 0, true);
-        cv.setUint16(12, 0, true);
-        cv.setUint16(14, 0x21, true);
-        cv.setUint32(16, crc, true);
-        cv.setUint32(20, size, true);
-        cv.setUint32(24, size, true);
-        cv.setUint16(28, nameBytes.length, true);
-        cv.setUint16(30, 0, true);
-        cv.setUint16(32, 0, true);
-        cv.setUint16(34, 0, true);
-        cv.setUint16(36, 0, true);
-        cv.setUint32(38, 0, true);
-        cv.setUint32(42, offset, true);
-        cenHdr.set(nameBytes, 46);
-
-        centralParts.push(cenHdr);
-        offset += localHdr.length + dataBytes.length;
+    function saveEbaySettings() {
+      const format = $('ebayFormat').value;
+      if (format === 'Chinese') {
+        savedAuctionStartPrice = $('ebayStartPrice').value || '0.99';
+      } else {
+        savedBinStartPrice = $('ebayStartPrice').value || '19.99';
       }
 
-      const centralSize = centralParts.reduce((sum, part) => sum + part.length, 0);
-      const eocd = new Uint8Array(22);
-      const ev = new DataView(eocd.buffer);
-      ev.setUint32(0, 0x06054b50, true);
-      ev.setUint16(4, 0, true);
-      ev.setUint16(6, 0, true);
-      ev.setUint16(8, entries.length, true);
-      ev.setUint16(10, entries.length, true);
-      ev.setUint32(12, centralSize, true);
-      ev.setUint32(16, offset, true);
-      ev.setUint16(20, 0, true);
-
-      return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
-    }
-
-    /* ---------- Persistent Keys & Batch Name ---------- */
-    try {
-      const savedKey = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY);
-      if (savedKey) $('apiKeyInput').value = savedKey;
-      const savedBatch = localStorage.getItem(STORAGE_KEYS.BATCH_NAME);
-      if (savedBatch) $('batchName').value = savedBatch;
-    } catch (_) {}
-
-    $('apiKeyInput').oninput = e => {
-      cachedModels = { key: '', list: [] };
+      const data = {
+        format,
+        duration: $('ebayDuration').value,
+        auctionStartPrice: savedAuctionStartPrice,
+        binStartPrice: savedBinStartPrice,
+        binOptionalPrice: $('ebayBinPrice').value,
+        action: $('ebayAction').value,
+        condition: $('ebayCondition').value,
+        photoSet: $('ebayPhotoSet').value,
+        location: $('ebayLocation').value,
+        ghRepo: $('ghRepo').value.trim(),
+        ghToken: $('ghToken').value.trim()
+      };
       try {
-        localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, e.target.value.trim());
-      } catch (_) {}
-    };
+        localStorage.setItem(EBAY_SETTINGS_STORAGE_KEY, JSON.stringify(data));
+      } catch (_) {
+        // Ignore storage errors
+      }
+    }
 
-    $('toggleApiKeyBtn').onclick = () => {
-      const input = $('apiKeyInput');
-      const reveal = input.type === 'password';
-      input.type = reveal ? 'text' : 'password';
-      $('toggleApiKeyBtn').textContent = reveal ? 'Hide' : 'Show';
-    };
-
-    $('toggleGhTokenBtn').onclick = () => {
-      const input = $('ghToken');
-      const reveal = input.type === 'password';
-      input.type = reveal ? 'text' : 'password';
-      $('toggleGhTokenBtn').textContent = reveal ? 'Hide' : 'Show';
-    };
-
-    const getGeminiKey = () => ($('apiKeyInput').value || '').trim();
-
-    /* ---------- Gemini Live Model Discovery, Diagnostics & Fallback ---------- */
-    function parseApiError(status, rawText) {
-      let json = null;
+    function restoreEbaySettings() {
+      populateEbayDurations('Chinese', 'Days_7');
       try {
-        json = JSON.parse(rawText);
-      } catch (_) {}
-
-      const err = json?.error || {};
-      const message = err.message || rawText || `HTTP ${status}`;
-      const apiStatus = err.status || '';
-      const details = Array.isArray(err.details) ? err.details : [];
-      const infoObj = details.find(d => d && typeof d === 'object' && d.reason);
-      const reason = infoObj?.reason || apiStatus || '';
-
-      return { status, message, apiStatus, reason };
-    }
-
-    function formatGeminiDiagnostic(err) {
-      if (!err) return 'Unknown Gemini API error.';
-      const httpCode = err.httpStatus || 0;
-      const reason = err.apiReason || '';
-      const message = err.message || String(err);
-      const origin = window.location.origin || window.location.href;
-
-      if (reason === 'API_KEY_MISSING') {
-        return `Missing Gemini API Key: Paste your AIzaSy... key in the Gemini API Key field above before scanning on ${origin}.`;
-      }
-      if (reason === 'HTTP_REFERRER_BLOCKED' || /referer|referrer/i.test(message)) {
-        return `HTTP ${httpCode || 403} (HTTP_REFERRER_BLOCKED): Key blocked requests from "${origin}". Add "${origin}/*" under Google Cloud Console → Credentials → API Key → Website restrictions (or set to None).`;
-      }
-      if (reason === 'API_KEY_INVALID' || /API key not valid|API_KEY_INVALID/i.test(message)) {
-        return `HTTP ${httpCode || 400} (API_KEY_INVALID): Invalid Gemini API key. Verify there are no extra spaces or create a new key in Google AI Studio.`;
-      }
-      if (httpCode === 429 || reason === 'RESOURCE_EXHAUSTED' || /quota|rate limit/i.test(message)) {
-        return `HTTP 429 (${reason || 'RESOURCE_EXHAUSTED'}): Quota or rate limit reached — ${message}`;
-      }
-      if (httpCode === 403 || /permission denied|PERMISSION_DENIED/i.test(message)) {
-        return `HTTP 403 (${reason || 'PERMISSION_DENIED'}): ${message} — Check that Generative Language API is enabled and "${origin}/*" is allowed.`;
-      }
-      return `${httpCode ? `HTTP ${httpCode}` : 'Gemini Error'}${reason ? ` (${reason})` : ''}: ${message}`;
-    }
-
-    function isEligibleFlashModel(name) {
-      if (!name || !/^gemini-/i.test(name)) return false;
-      return !EXCLUDED_MODEL_REGEX.some(rx => rx.test(name));
-    }
-
-    function scoreModel(name) {
-      const idx = PREFERRED_MODELS.indexOf(name);
-      if (idx !== -1) return idx;
-      if (/flash-lite/i.test(name)) return 10;
-      if (/flash/i.test(name)) return 20;
-      if (/hydrogen|pro/i.test(name)) return 35;
-      return 60;
-    }
-
-    async function discoverActiveModels(apiKey) {
-      if (cachedModels.key === apiKey && cachedModels.list.length) {
-        return cachedModels.list;
-      }
-
-      const url = `https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=${encodeURIComponent(apiKey)}`;
-      const res = await fetch(url);
-      if (!res.ok) {
-        const txt = await res.text();
-        const parsed = parseApiError(res.status, txt);
-        const err = new Error(parsed.message);
-        err.httpStatus = parsed.status;
-        err.apiReason = parsed.reason;
-        throw err;
-      }
-
-      const data = await res.json();
-      const rawModels = Array.isArray(data?.models) ? data.models : [];
-      const found = rawModels
-        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
-        .map(m => String(m.name || '').replace(/^models\//, ''))
-        .filter(isEligibleFlashModel);
-
-      const sorted = [...new Set(found)].sort((a, b) => scoreModel(a) - scoreModel(b));
-      const finalList = sorted.length ? sorted : [...PREFERRED_MODELS];
-      cachedModels = { key: apiKey, list: finalList };
-      return finalList;
-    }
-
-    function supportsZeroThinking(modelName) {
-      return /^gemini-(2\.5|3|4)/i.test(modelName) && !/lite/i.test(modelName);
-    }
-
-    async function invokeGeminiWithFallback(buildRequestFn) {
-      const apiKey = getGeminiKey();
-      if (!apiKey) {
-        const err = new Error('Missing Gemini API key.');
-        err.httpStatus = 401;
-        err.apiReason = 'API_KEY_MISSING';
-        throw err;
-      }
-
-      const models = await discoverActiveModels(apiKey);
-      let lastError = null;
-
-      for (const model of models) {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const payload = buildRequestFn(model);
-
-        let backoffMs = 1000;
-        for (let retry = 0; retry <= 2; retry++) {
-          let resp;
-          try {
-            resp = await fetch(endpoint, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload)
-            });
-          } catch (netErr) {
-            const err = new Error(`Network error contacting Gemini API: ${netErr.message}`);
-            err.httpStatus = 0;
-            err.apiReason = 'NETWORK_ERROR';
-            throw err;
-          }
-
-          if (resp.ok) {
-            const json = await resp.json();
-            return { json, model, models };
-          }
-
-          const rawBody = await resp.text();
-          const info = parseApiError(resp.status, rawBody);
-          const err = new Error(info.message);
-          err.httpStatus = info.status;
-          err.apiReason = info.reason;
-          err.model = model;
-          lastError = err;
-
-          if (
-            info.reason === 'HTTP_REFERRER_BLOCKED' ||
-            info.reason === 'API_KEY_INVALID' ||
-            info.status === 401 ||
-            info.status === 403
-          ) {
-            throw err;
-          }
-
-          if (info.status === 404 || info.status === 400 || /not found|not supported/i.test(info.message)) {
-            break;
-          }
-
-          if ((info.status === 429 || info.status >= 500) && retry < 2) {
-            await new Promise(r => setTimeout(r, backoffMs));
-            backoffMs *= 2;
-            continue;
-          }
-          break;
+        const raw = localStorage.getItem(EBAY_SETTINGS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const format = parsed.format === 'FixedPrice' ? 'FixedPrice' : 'Chinese';
+          $('ebayFormat').value = format;
+          if (parsed.auctionStartPrice) savedAuctionStartPrice = String(parsed.auctionStartPrice);
+          if (parsed.binStartPrice) savedBinStartPrice = String(parsed.binStartPrice);
+          $('ebayStartPrice').value = format === 'Chinese' ? savedAuctionStartPrice : savedBinStartPrice;
+          populateEbayDurations(format, parsed.duration);
+          if (typeof parsed.binOptionalPrice === 'string') $('ebayBinPrice').value = parsed.binOptionalPrice;
+          if (parsed.action) $('ebayAction').value = parsed.action;
+          if (parsed.condition) $('ebayCondition').value = parsed.condition;
+          if (parsed.photoSet) $('ebayPhotoSet').value = parsed.photoSet;
+          if (parsed.location) $('ebayLocation').value = parsed.location;
+          if (parsed.ghRepo) $('ghRepo').value = parsed.ghRepo;
+          if (parsed.ghToken) $('ghToken').value = parsed.ghToken;
         }
+      } catch (_) {
+        // Keep clean defaults
       }
-
-      throw lastError || new Error('No active Gemini models succeeded.');
+      syncEbayExportUi();
     }
 
-    $('testKeyBtn').onclick = async () => {
-      if (busy || adding) return;
-      const key = getGeminiKey();
-      if (!key) {
-        say('Paste your Gemini API key (AIzaSy...) first, then click Test Key.', 'warn');
-        $('apiKeyInput').focus();
-        return;
-      }
+    restoreEbaySettings();
 
-      const btn = $('testKeyBtn');
-      btn.disabled = true;
-      btn.textContent = 'Testing…';
-      cachedModels = { key: '', list: [] };
-      say(`Checking active Gemini models for ${window.location.origin}…`);
-
-      try {
-        const { json, model, models } = await invokeGeminiWithFallback(modelName => {
-          const genConfig = { maxOutputTokens: 16 };
-          if (supportsZeroThinking(modelName)) {
-            genConfig.thinkingConfig = { thinkingBudget: 0 };
-          }
-          return {
-            contents: [{ role: 'user', parts: [{ text: 'Reply with OK' }] }],
-            generationConfig: genConfig
-          };
-        });
-        const text = (json?.candidates?.[0]?.content?.parts?.[0]?.text || 'OK').trim();
-        say(`Key Valid (HTTP 200 • Model: ${model} • Candidates: ${models.slice(0, 4).join(', ')} • Response: "${text}")`, 'ok');
-      } catch (err) {
-        say(formatGeminiDiagnostic(err), 'err');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Test Key';
-      }
+    const say = (text, warn = false) => {
+      $('status').textContent = text;
+      $('status').className = warn ? 'warn' : '';
     };
 
-    /* ---------- Photo Decoding, Pairing & Rotation ---------- */
-    async function decodeImageFullRes(file) {
+    const createCanvas = (w, h) => Object.assign(document.createElement('canvas'), {
+      width: Math.max(1, Math.round(w)),
+      height: Math.max(1, Math.round(h))
+    });
+
+    /* ---------- Image Decoding & Upload ---------- */
+    // Store decoded card images at full original resolution without downscaling
+    async function decodeImage(file) {
       const url = URL.createObjectURL(file);
       try {
         const img = new Image();
@@ -1509,36 +1131,37 @@
       }
     }
 
-    function createCardItem({ name, img, sample = false, indexHint = 0 }) {
-      const slug = sanitizeSegment($('batchName').value, 'pkmn-batch-01');
+    // Never auto-populate title or compactInfo from filename; keep blank until scanned or typed.
+    function makeCardRecord({ name, img, sample = false, indexHint = 0 }) {
+      const batchPrefix = ($('batchName').value || 'pkmn-batch-01').trim() || 'pkmn-batch-01';
       return {
         name,
         img,
         sample,
-        sku: `${slug}-${String(indexHint + 1).padStart(3, '0')}`,
+        sku: `${batchPrefix}-${String(indexHint + 1).padStart(3, '0')}`,
         rotF: 0,
         rotB: 0,
         swapped: false,
         selected: false,
         listed: false,
         deleted: false,
-        scanState: '',
-        variant: 'Normal',
         title: '',
-        details: '',
-        priceCad: 0,
-        compSummary: ''
+        compactInfo: '',
+        price: 0,
+        marketPrice: 0,
+        qty: 1,
+        condition: 'Near Mint'
       };
     }
 
     function reindexSkus() {
-      const slug = sanitizeSegment($('batchName').value, 'pkmn-batch-01');
-      photos.forEach((p, i) => {
-        p.sku = `${slug}-${String(i + 1).padStart(3, '0')}`;
+      const prefix = ($('batchName').value || 'pkmn-batch-01').trim() || 'pkmn-batch-01';
+      photos.forEach((p, idx) => {
+        p.sku = `${prefix}-${String(idx + 1).padStart(3, '0')}`;
       });
     }
 
-    async function handleFilesAdded(fileList) {
+    async function addFiles(fileList) {
       if (adding || busy) return;
       adding = true;
 
@@ -1551,11 +1174,11 @@
         return;
       }
 
-      const sortBy = $('sort').value;
-      if (sortBy === 'name') {
+      const sortMode = $('sort').value;
+      if (sortMode === 'name') {
         files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-      } else if (sortBy === 'date') {
-        files.sort((a, b) => (a.lastModified || 0) - (b.lastModified || 0));
+      } else if (sortMode === 'date') {
+        files.sort((a, b) => a.lastModified - b.lastModified);
       }
 
       if (photos.some(p => p.sample)) {
@@ -1564,11 +1187,11 @@
 
       const failed = [];
       for (let i = 0; i < files.length; i++) {
-        say(`Loading photo ${i + 1} of ${files.length} at full native resolution…`);
+        say(`Loading ${i + 1} of ${files.length}…`);
         try {
-          photos.push(createCardItem({
+          photos.push(makeCardRecord({
             name: files[i].name,
-            img: await decodeImageFullRes(files[i]),
+            img: await decodeImage(files[i]),
             sample: false,
             indexHint: photos.length
           }));
@@ -1578,37 +1201,88 @@
       }
 
       adding = false;
-      renderWorkspace();
-
-      if (failed.length) {
-        say(`Could not load ${failed.join(', ')}. Save as PNG or JPG and retry.`, 'warn');
+      const autoDetected = !orderChosen && photos.length >= 2;
+      if (autoDetected) {
+        $('mode').value = detectOrder();
       }
+
+      refresh();
+
+      if (autoDetected) {
+        say(`${photos.length} photos. Detected order: ${$('mode').selectedOptions[0].text.toLowerCase()}.`);
+      }
+      if (failed.length) {
+        say(`Couldn't open ${failed.join(', ')}. Save as JPG or PNG and try again.`, true);
+      }
+    }
+
+    /* ---------- Order Detection & Card Pairing ---------- */
+    function sampleColorHistogram(img) {
+      const c = createCanvas(32, 32);
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, img.width * 0.2, img.height * 0.2, img.width * 0.6, img.height * 0.6, 0, 0, 32, 32);
+      const data = ctx.getImageData(0, 0, 32, 32).data;
+      const bins = new Array(64).fill(0);
+      for (let i = 0; i < data.length; i += 4) {
+        const idx = (data[i] >> 6) * 16 + (data[i + 1] >> 6) * 4 + (data[i + 2] >> 6);
+        bins[idx] += 1 / 1024;
+      }
+      return bins;
+    }
+
+    function detectOrder() {
+      if (!photos.length) return 'alt';
+      const wideCount = photos.filter(p => p.img.width / p.img.height >= 1.15).length;
+      if (wideCount >= Math.ceil(photos.length * 0.6)) {
+        return 'combined';
+      }
+      if (photos.length < 4) return 'alt';
+
+      const sigs = photos.map(p => sampleColorHistogram(p.img));
+      const half = Math.ceil(sigs.length / 2);
+
+      const groupDistance = isFrontFn => {
+        const mean = wantFront => {
+          const group = sigs.filter((_, i) => isFrontFn(i) === wantFront);
+          return group[0].map((_, k) => group.reduce((sum, s) => sum + s[k], 0) / group.length);
+        };
+        const a = mean(true);
+        const b = mean(false);
+        return Math.hypot(...a.map((v, k) => v - b[k]));
+      };
+
+      return groupDistance(i => i < half) > groupDistance(i => i % 2 === 0) * 1.15 ? 'half' : 'alt';
     }
 
     function pairIndexes() {
       const n = photos.length;
       const mode = $('mode').value;
-      if (mode === 'frontOnly' || mode === 'combined') {
+      if (mode === 'combined') {
         return Array.from({ length: n }, (_, i) => [i, null]);
       }
       const half = Math.ceil(n / 2);
       return Array.from({ length: half }, (_, i) => {
+        let f, b;
         if (mode === 'alt') {
-          const f = 2 * i;
-          const b = 2 * i + 1;
-          return [f, b < n ? b : null];
+          f = 2 * i;
+          b = 2 * i + 1;
+        } else if (mode === 'half') {
+          f = i;
+          b = half + i;
+        } else {
+          f = i;
+          b = n - 1 - i;
+          if (b < half) b = n;
         }
-        const f = i;
-        const b = half + i;
         return [f, b < n ? b : null];
       });
     }
 
-    function rotateQuarterTurns(src, turns) {
+    function rotateCanvasQuarterTurns(src, turns) {
       const t = ((turns % 4) + 4) % 4;
-      if (!t) return src;
-      const swap = t % 2 === 1;
-      const c = createCanvas(swap ? src.height : src.width, swap ? src.width : src.height);
+      if (t === 0) return src;
+      const swapDims = t % 2 === 1;
+      const c = createCanvas(swapDims ? src.height : src.width, swapDims ? src.width : src.height);
       const ctx = c.getContext('2d');
       ctx.translate(c.width / 2, c.height / 2);
       ctx.rotate((t * Math.PI) / 2);
@@ -1616,29 +1290,64 @@
       return c;
     }
 
-    function splitCombinedItem(photo) {
+    function splitCombinedPhoto(photo) {
       const ratio = Number($('split').value) / 100;
       const w = photo.img.width;
       const h = photo.img.height;
       const splitX = Math.max(1, Math.min(w - 1, Math.round(w * ratio)));
 
-      const left = createCanvas(splitX, h);
-      left.getContext('2d').drawImage(photo.img, 0, 0, splitX, h, 0, 0, splitX, h);
+      const leftCanvas = createCanvas(splitX, h);
+      leftCanvas.getContext('2d').drawImage(photo.img, 0, 0, splitX, h, 0, 0, splitX, h);
 
       const rightW = w - splitX;
-      const right = createCanvas(rightW, h);
-      right.getContext('2d').drawImage(photo.img, splitX, 0, rightW, h, 0, 0, rightW, h);
+      const rightCanvas = createCanvas(rightW, h);
+      rightCanvas.getContext('2d').drawImage(photo.img, splitX, 0, rightW, h, 0, 0, rightW, h);
 
-      const rawFront = photo.swapped ? right : left;
-      const rawBack = photo.swapped ? left : right;
+      const frontRaw = photo.swapped ? rightCanvas : leftCanvas;
+      const backRaw = photo.swapped ? leftCanvas : rightCanvas;
 
       return {
-        front: { name: `${photo.name} (Front)`, img: rotateQuarterTurns(rawFront, photo.rotF || 0) },
-        back: { name: `${photo.name} (Back)`, img: rotateQuarterTurns(rawBack, photo.rotB || 0) }
+        front: {
+          name: `${photo.name} (Front)`,
+          img: rotateCanvasQuarterTurns(frontRaw, photo.rotF || 0)
+        },
+        back: {
+          name: `${photo.name} (Back)`,
+          img: rotateCanvasQuarterTurns(backRaw, photo.rotB || 0)
+        }
       };
     }
 
-    function rotateCanvas90(photo) {
+    function getActivePairs() {
+      const mode = $('mode').value;
+      const idxList = pairIndexes();
+      if (mode === 'combined') {
+        return idxList
+          .filter(([f]) => !photos[f]?.deleted)
+          .map(([f]) => {
+            const split = splitCombinedPhoto(photos[f]);
+            return [split.front, split.back];
+          });
+      }
+      return idxList
+        .filter(([f]) => !photos[f]?.deleted)
+        .map(([f, b]) => [photos[f], b === null ? null : photos[b]]);
+    }
+
+    function swapPhotos(a, b) {
+      [photos[a], photos[b]] = [photos[b], photos[a]];
+    }
+
+    function cleanFilenameLabel(filename) {
+      if (!filename) return '';
+      return filename
+        .replace(/\.[^.]+$/, '')
+        .replace(/[_-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function rotatePhoto(photo) {
       const src = photo.img;
       const c = createCanvas(src.height, src.width);
       const ctx = c.getContext('2d');
@@ -1648,126 +1357,58 @@
       photo.img = c;
     }
 
-    function getActiveCards() {
-      const mode = $('mode').value;
-      const idxList = pairIndexes();
-      const list = [];
-
-      idxList.forEach(([f, b], rowIdx) => {
-        const primary = photos[f];
-        if (!primary || primary.deleted) return;
-        const secondary = b !== null ? photos[b] : null;
-
-        let front = null;
-        let back = null;
-        if (mode === 'combined') {
-          const split = splitCombinedItem(primary);
-          front = split.front;
-          back = split.back;
-        } else if (mode === 'frontOnly') {
-          front = primary;
-          back = null;
-        } else {
-          front = primary;
-          back = secondary;
-        }
-
-        list.push({ rowIdx, f, b, primary, secondary, front, back });
-      });
-
-      return list;
+    function formatCurrency(val) {
+      const num = Number(val) || 0;
+      return `$${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     }
 
-    /* ---------- Table Rendering, Counters & Filter Tabs ---------- */
-    function matchesFilter(primary) {
-      if (activeFilter === 'deleted') return !!primary.deleted;
-      if (primary.deleted) return false;
-      if (activeFilter === 'listed') return !!primary.listed;
-      if (activeFilter === 'unlisted') return !primary.listed;
+    function updateMetrics() {
+      const activeRows = photos.filter(p => !p.deleted);
+      const totalCards = activeRows.reduce((sum, p) => sum + Math.max(0, Number(p.qty) || 0), 0);
+      const totalMarket = activeRows.reduce((sum, p) => sum + (Number(p.marketPrice) || 0) * Math.max(1, Number(p.qty) || 1), 0);
+      const totalListed = activeRows.reduce((sum, p) => sum + (Number(p.price) || 0) * Math.max(1, Number(p.qty) || 1), 0);
+
+      $('metricCards').textContent = String(totalCards);
+      $('metricMarket').textContent = formatCurrency(totalMarket);
+      $('metricListed').textContent = formatCurrency(totalListed);
+    }
+
+    function rowMatchesFilter(photo) {
+      if (activeFilter === 'deleted') return !!photo.deleted;
+      if (photo.deleted) return false;
+      if (activeFilter === 'listed') return !!photo.listed;
+      if (activeFilter === 'unlisted') return !photo.listed;
       return true;
     }
 
-    function updateCountsAndTotal() {
-      const idxList = pairIndexes();
-      let all = 0;
-      let listed = 0;
-      let unlisted = 0;
-      let deleted = 0;
-      let totalCad = 0;
-
-      idxList.forEach(([f]) => {
-        const p = photos[f];
-        if (!p) return;
-        if (p.deleted) {
-          deleted++;
-        } else {
-          all++;
-          totalCad += Number(p.priceCad) || 0;
-          if (p.listed) listed++;
-          else unlisted++;
-        }
-      });
-
-      $('countAll').textContent = String(all);
-      $('countListed').textContent = String(listed);
-      $('countUnlisted').textContent = String(unlisted);
-      $('countDeleted').textContent = String(deleted);
-      $('metricCards').textContent = String(all);
-      $('metricTotalCad').textContent = formatCad(totalCad);
-    }
-
-    function clearGeneratedCollages() {
-      collages.forEach(c => {
-        if (c.url) URL.revokeObjectURL(c.url);
-      });
-      collages = [];
-      activeCollageTab = 'pairs';
-      selectedPairIdx = 0;
-      $('collageSection').hidden = true;
-    }
-
-    function renderWorkspace() {
-      clearGeneratedCollages();
+    function refresh() {
+      clearResults();
       reindexSkus();
 
       const mode = $('mode').value;
       const isCombined = mode === 'combined';
-      const isFrontOnly = mode === 'frontOnly';
       $('splitWrap').hidden = !isCombined || !photos.length;
-
-      if (isCombined) {
-        $('pairHint').textContent = '1 split photo per card: Left = Front, Right = Back.';
-      } else if (isFrontOnly) {
-        $('pairHint').textContent = 'Fronts only: 1 scan per card.';
-      } else {
-        $('pairHint').textContent = '2 photos per card: Front + Back paired automatically.';
-      }
-
-      const hasPhotos = photos.length > 0;
-      $('clear').hidden = !hasPhotos;
-      $('workbenchSection').hidden = !hasPhotos;
-      $('descriptionSection').hidden = !hasPhotos;
-      $('ebayExportSection').hidden = !hasPhotos;
+      $('pairHint').textContent = isCombined
+        ? '1 photo/card: Left = Front, Right = Back.'
+        : '2 photos/card: Left = Front, Right = Back.';
 
       const idxList = pairIndexes();
-      const tbody = $('cardsTbody');
+      $('check').hidden = $('clear').hidden = !photos.length;
+
+      const tbody = $('pairs');
       tbody.replaceChildren();
 
-      idxList.forEach(([f, b], rowIdx) => {
+      idxList.forEach(([f, b], i) => {
         const primary = photos[f];
-        if (!primary || !matchesFilter(primary)) return;
+        if (!primary || !rowMatchesFilter(primary)) return;
 
         const secondary = b !== null ? photos[b] : null;
-        let frontItem = null;
-        let backItem = null;
+        let frontItem, backItem;
 
         if (isCombined) {
-          const split = splitCombinedItem(primary);
+          const split = splitCombinedPhoto(primary);
           frontItem = split.front;
           backItem = split.back;
-        } else if (isFrontOnly) {
-          frontItem = primary;
-          backItem = null;
         } else {
           frontItem = primary;
           backItem = secondary;
@@ -1776,356 +1417,556 @@
         const tr = document.createElement('tr');
         if (primary.deleted) tr.classList.add('is-deleted');
 
-        // Checkbox
-        const tdCb = document.createElement('td');
+        // 1. Checkbox
+        const tdSelect = document.createElement('td');
         const cb = document.createElement('input');
         cb.type = 'checkbox';
         cb.checked = !!primary.selected;
-        cb.setAttribute('aria-label', `Select row ${rowIdx + 1}`);
+        cb.setAttribute('aria-label', `Select row ${i + 1}`);
         cb.onchange = () => {
           primary.selected = cb.checked;
         };
-        tdCb.append(cb);
+        tdSelect.append(cb);
 
-        // Actions
-        const tdAct = document.createElement('td');
-        const actWrap = document.createElement('div');
-        actWrap.className = 'mini';
-
-        const scanOneBtn = document.createElement('button');
-        scanOneBtn.type = 'button';
-        scanOneBtn.textContent = 'Scan';
-        scanOneBtn.onclick = async () => {
-          if (busy || adding) return;
-          busy = true;
-          scanOneBtn.disabled = true;
-          scanOneBtn.textContent = '…';
-          say(`Scanning ${primary.sku}…`);
-          try {
-            await scanBatch([{ primary, frontImg: frontItem?.img, backImg: backItem?.img }]);
-            renderWorkspace();
-            say(`Scanned ${primary.sku}: ${primary.details || primary.title || 'Done'} (${formatCad(primary.priceCad)} CAD)`, 'ok');
-          } catch (err) {
-            primary.scanState = 'error';
-            say(formatGeminiDiagnostic(err), 'err');
-            renderWorkspace();
-          } finally {
-            busy = false;
-            scanOneBtn.disabled = false;
-            scanOneBtn.textContent = 'Scan';
-          }
-        };
+        // 2. Actions: Swap, Move, Scan
+        const tdEdit = document.createElement('td');
+        const editWrap = document.createElement('div');
+        editWrap.className = 'mini';
 
         const swapBtn = document.createElement('button');
         swapBtn.type = 'button';
         swapBtn.textContent = 'Swap';
-        swapBtn.disabled = isFrontOnly || (!isCombined && secondary === null);
+        swapBtn.title = 'Swap Front and Back';
+        swapBtn.disabled = !isCombined && secondary === null;
         swapBtn.onclick = () => {
-          if (isCombined) {
-            primary.swapped = !primary.swapped;
-          } else if (b !== null) {
-            [photos[f], photos[b]] = [photos[b], photos[f]];
+          if (isCombined) primary.swapped = !primary.swapped;
+          else swapPhotos(f, b);
+          refresh();
+        };
+
+        const earlierBtn = document.createElement('button');
+        earlierBtn.type = 'button';
+        earlierBtn.textContent = '↑';
+        earlierBtn.title = 'Move card earlier';
+        earlierBtn.disabled = i === 0;
+        earlierBtn.onclick = () => {
+          const [prevF, prevB] = idxList[i - 1];
+          swapPhotos(f, prevF);
+          if (!isCombined && b !== null && prevB !== null) swapPhotos(b, prevB);
+          refresh();
+        };
+
+        const laterBtn = document.createElement('button');
+        laterBtn.type = 'button';
+        laterBtn.textContent = '↓';
+        laterBtn.title = 'Move card later';
+        laterBtn.disabled = i === idxList.length - 1;
+        laterBtn.onclick = () => {
+          const [nextF, nextB] = idxList[i + 1];
+          swapPhotos(f, nextF);
+          if (!isCombined && b !== null && nextB !== null) swapPhotos(b, nextB);
+          refresh();
+        };
+
+        const scanSingleBtn = document.createElement('button');
+        scanSingleBtn.type = 'button';
+        scanSingleBtn.textContent = 'Scan';
+        scanSingleBtn.title = 'Scan Pokémon card with Gemini Vision';
+        scanSingleBtn.onclick = async () => {
+          if (busy || adding) return;
+          scanSingleBtn.disabled = true;
+          scanSingleBtn.textContent = '…';
+          try {
+            $('listPanel').hidden = false;
+            updateEbayListText({ scrollToBottom: true });
+            await scanSingleCard(primary, frontItem?.img, backItem?.img, () => {
+              updateEbayListText({ scrollToBottom: true });
+            });
+            refresh();
+            $('listPanel').hidden = false;
+            updateEbayListText({ scrollToBottom: true });
+          } finally {
+            scanSingleBtn.disabled = false;
+            scanSingleBtn.textContent = 'Scan';
           }
-          renderWorkspace();
         };
 
-        const listedBtn = document.createElement('button');
-        listedBtn.type = 'button';
-        listedBtn.textContent = primary.listed ? 'Unlist' : 'Listed';
-        listedBtn.onclick = () => {
-          primary.listed = !primary.listed;
-          renderWorkspace();
-        };
+        editWrap.append(swapBtn, earlierBtn, laterBtn, scanSingleBtn);
+        tdEdit.append(editWrap);
 
+        // 3. Delete / Restore
+        const tdDelete = document.createElement('td');
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.className = 'danger';
         delBtn.textContent = primary.deleted ? 'Restore' : 'Del';
+        delBtn.title = primary.deleted ? 'Restore card' : 'Delete card';
         delBtn.onclick = () => {
           primary.deleted = !primary.deleted;
-          renderWorkspace();
+          refresh();
         };
+        tdDelete.append(delBtn);
 
-        actWrap.append(scanOneBtn, swapBtn, listedBtn, delBtn);
-        tdAct.append(actWrap);
-
-        // Row #
-        const tdRow = document.createElement('td');
-        tdRow.textContent = String(rowIdx + 1);
-        tdRow.style.fontWeight = '600';
-
-        // SKU
+        // 4. SKU
         const tdSku = document.createElement('td');
-        const skuEl = document.createElement('span');
-        skuEl.className = 'sku-code';
-        skuEl.textContent = primary.sku;
-        tdSku.append(skuEl);
+        const skuSpan = document.createElement('span');
+        skuSpan.className = 'sku-code';
+        skuSpan.textContent = primary.sku;
+        tdSku.append(skuSpan);
 
-        // Front Thumb
+        // 5. Front Thumbnail + Rotate
         const tdFront = document.createElement('td');
-        const fWrap = document.createElement('div');
-        fWrap.className = 'thumb-cell';
-        const fBox = document.createElement('div');
-        fBox.className = 'thumb-box';
-        if (frontItem?.img) {
-          const c = createCanvas(88, 120);
-          drawFit(c.getContext('2d'), frontItem.img, 0, 0, 88, 120);
-          fBox.append(c);
-        } else {
-          fBox.textContent = '—';
+        const frontCell = document.createElement('div');
+        frontCell.className = 'thumb-cell';
+        const frontBox = document.createElement('div');
+        frontBox.className = 'thumb-box';
+        if (frontItem) {
+          const thumb = createCanvas(frontItem.img.width / 3, frontItem.img.height / 3);
+          thumb.getContext('2d').drawImage(frontItem.img, 0, 0, thumb.width, thumb.height);
+          frontBox.append(thumb);
         }
-        const fRot = document.createElement('button');
-        fRot.type = 'button';
-        fRot.className = 'rot-btn';
-        fRot.textContent = '↻';
-        fRot.title = 'Rotate front 90°';
-        fRot.onclick = () => {
+        const frontRot = document.createElement('div');
+        frontRot.className = 'thumb-actions';
+        const rotFBtn = document.createElement('button');
+        rotFBtn.type = 'button';
+        rotFBtn.textContent = '↻';
+        rotFBtn.title = 'Rotate front 90°';
+        rotFBtn.onclick = () => {
           if (isCombined) primary.rotF = ((primary.rotF || 0) + 1) % 4;
-          else rotateCanvas90(primary);
-          renderWorkspace();
+          else rotatePhoto(primary);
+          refresh();
         };
-        fWrap.append(fBox, fRot);
-        tdFront.append(fWrap);
+        frontRot.append(rotFBtn);
+        frontCell.append(frontBox, frontRot);
+        tdFront.append(frontCell);
 
-        // Back Thumb
+        // 6. Back Thumbnail + Rotate
         const tdBack = document.createElement('td');
-        const bWrap = document.createElement('div');
-        bWrap.className = 'thumb-cell';
-        const bBox = document.createElement('div');
-        bBox.className = 'thumb-box';
-        if (backItem?.img) {
-          const c = createCanvas(88, 120);
-          drawFit(c.getContext('2d'), backItem.img, 0, 0, 88, 120);
-          bBox.append(c);
+        const backCell = document.createElement('div');
+        backCell.className = 'thumb-cell';
+        const backBox = document.createElement('div');
+        backBox.className = 'thumb-box';
+        if (backItem) {
+          const thumb = createCanvas(backItem.img.width / 3, backItem.img.height / 3);
+          thumb.getContext('2d').drawImage(backItem.img, 0, 0, thumb.width, thumb.height);
+          backBox.append(thumb);
         } else {
-          bBox.textContent = '—';
+          backBox.textContent = '—';
         }
-        bWrap.append(bBox);
-        if (backItem?.img) {
-          const bRot = document.createElement('button');
-          bRot.type = 'button';
-          bRot.className = 'rot-btn';
-          bRot.textContent = '↻';
-          bRot.title = 'Rotate back 90°';
-          bRot.onclick = () => {
+        const backRot = document.createElement('div');
+        backRot.className = 'thumb-actions';
+        if (backItem) {
+          const rotBBtn = document.createElement('button');
+          rotBBtn.type = 'button';
+          rotBBtn.textContent = '↻';
+          rotBBtn.title = 'Rotate back 90°';
+          rotBBtn.onclick = () => {
             if (isCombined) primary.rotB = ((primary.rotB || 0) + 1) % 4;
-            else if (secondary) rotateCanvas90(secondary);
-            renderWorkspace();
+            else if (secondary) rotatePhoto(secondary);
+            refresh();
           };
-          bWrap.append(bRot);
+          backRot.append(rotBBtn);
         }
-        tdBack.append(bWrap);
+        backCell.append(backBox, backRot);
+        tdBack.append(backCell);
 
-        // Title & Details
-        const tdInfo = document.createElement('td');
-        const infoBox = document.createElement('div');
-        infoBox.className = 'title-cell';
+        // 7. Title (80-char badge) + Compact Info (Name - Set - #)
+        const tdTitle = document.createElement('td');
+        const titleCell = document.createElement('div');
+        titleCell.className = 'title-cell';
 
-        const topRow = document.createElement('div');
-        topRow.className = 'title-input-wrap';
+        const inputWrap = document.createElement('div');
+        inputWrap.className = 'title-input-wrap';
+
         const titleInput = document.createElement('input');
         titleInput.type = 'text';
-        titleInput.placeholder = 'eBay listing title (max 80 chars)';
+        titleInput.placeholder = 'eBay title (blank until scanned or typed)';
         titleInput.value = primary.title || '';
 
-        const countBadge = document.createElement('span');
-        countBadge.className = 'char-badge';
-        const syncLen = () => {
+        const badge = document.createElement('span');
+        badge.className = 'char-badge';
+        const syncCounter = () => {
           const len = titleInput.value.length;
-          countBadge.textContent = `${len}/${MAX_EBAY_TITLE_LEN}`;
-          countBadge.classList.toggle('over', len > MAX_EBAY_TITLE_LEN);
+          badge.textContent = `${len}/${MAX_EBAY_TITLE_LEN}`;
+          badge.classList.toggle('over', len > MAX_EBAY_TITLE_LEN);
         };
-        syncLen();
+        syncCounter();
 
         titleInput.oninput = () => {
           primary.title = titleInput.value;
-          syncLen();
-          syncDefaultLotTitle();
-          refreshEbayDescription();
+          syncCounter();
         };
 
-        topRow.append(titleInput, countBadge);
+        inputWrap.append(titleInput, badge);
 
-        const detailsInput = document.createElement('input');
-        detailsInput.type = 'text';
-        detailsInput.className = 'details-input';
-        detailsInput.placeholder = 'Player Name, #Card #, Set';
-        detailsInput.value = primary.details || '';
-        detailsInput.oninput = () => {
-          primary.details = detailsInput.value;
-          refreshEbayDescription();
-          syncDefaultLotTitle();
+        const subRow = document.createElement('div');
+        subRow.className = 'sub-meta-row';
+        const compactInput = document.createElement('input');
+        compactInput.type = 'text';
+        compactInput.placeholder = 'Name - Series - # (blank until scanned or typed)';
+        compactInput.value = primary.compactInfo || '';
+        compactInput.oninput = () => {
+          primary.compactInfo = compactInput.value;
+          if (!$('listPanel').hidden) updateEbayListText();
         };
 
-        infoBox.append(topRow, detailsInput);
-        tdInfo.append(infoBox);
+        const listedToggle = document.createElement('label');
+        listedToggle.style.display = 'inline-flex';
+        listedToggle.style.alignItems = 'center';
+        listedToggle.style.gap = '3px';
+        listedToggle.style.cursor = 'pointer';
+        const listedCb = document.createElement('input');
+        listedCb.type = 'checkbox';
+        listedCb.checked = !!primary.listed;
+        listedCb.onchange = () => {
+          primary.listed = listedCb.checked;
+          if (activeFilter === 'listed' || activeFilter === 'unlisted') refresh();
+        };
+        listedToggle.append(listedCb, document.createTextNode('Listed'));
 
-        // Est. CAD Price + Last Sold eBay.ca Comps
+        subRow.append(compactInput, listedToggle);
+        titleCell.append(inputWrap, subRow);
+        tdTitle.append(titleCell);
+
+        // 8. Listing Price
         const tdPrice = document.createElement('td');
-        const compWrap = document.createElement('div');
-        compWrap.className = 'comp-cell';
-
-        const pInput = document.createElement('input');
-        pInput.type = 'number';
-        pInput.className = 'price-input';
-        pInput.min = '0';
-        pInput.step = '0.01';
-        pInput.value = Number(primary.priceCad || 0).toFixed(2);
-        pInput.onchange = () => {
-          primary.priceCad = Math.max(0, Number(pInput.value) || 0);
-          pInput.value = primary.priceCad.toFixed(2);
-          updateCountsAndTotal();
+        const priceInput = document.createElement('input');
+        priceInput.type = 'number';
+        priceInput.className = 'price-input';
+        priceInput.min = '0';
+        priceInput.step = '0.01';
+        priceInput.value = primary.price ? String(primary.price) : '0.00';
+        priceInput.onchange = () => {
+          primary.price = Math.max(0, Number(priceInput.value) || 0);
+          updateMetrics();
         };
-        compWrap.append(pInput);
+        tdPrice.append(priceInput);
 
-        if (primary.compSummary) {
-          const metaEl = document.createElement('span');
-          metaEl.className = 'comp-meta';
-          metaEl.textContent = primary.compSummary;
-          compWrap.append(metaEl);
-        }
+        // 9. Market Price Display
+        const tdMarket = document.createElement('td');
+        const mktSpan = document.createElement('span');
+        mktSpan.className = 'market-val';
+        mktSpan.textContent = formatCurrency(primary.marketPrice);
+        const mktSub = document.createElement('span');
+        mktSub.className = 'market-sub';
+        mktSub.textContent = 'Market';
+        tdMarket.append(mktSpan, mktSub);
 
-        const qText = buildCardCompQuery(primary);
-        if (qText) {
-          const host = compMarketplace === 'com' ? 'www.ebay.com' : 'www.ebay.ca';
-          const soldLink = document.createElement('a');
-          soldLink.className = 'comp-link';
-          soldLink.href = `https://${host}/sch/i.html?_nkw=${encodeURIComponent(qText)}&LH_Sold=1&LH_Complete=1&_sop=13`;
-          soldLink.target = '_blank';
-          soldLink.rel = 'noopener noreferrer';
-          soldLink.textContent = `View ${compMarketplace === 'com' ? 'ebay.com' : 'ebay.ca'} sold ↗`;
-          compWrap.append(soldLink);
-        }
+        // 10. Quantity
+        const tdQty = document.createElement('td');
+        const qtyInput = document.createElement('input');
+        qtyInput.type = 'number';
+        qtyInput.className = 'qty-input';
+        qtyInput.min = '1';
+        qtyInput.step = '1';
+        qtyInput.value = String(Math.max(1, Number(primary.qty) || 1));
+        qtyInput.onchange = () => {
+          primary.qty = Math.max(1, Math.floor(Number(qtyInput.value) || 1));
+          updateMetrics();
+        };
+        tdQty.append(qtyInput);
 
-        tdPrice.append(compWrap);
+        // 11. Condition
+        const tdCond = document.createElement('td');
+        const condSelect = document.createElement('select');
+        condSelect.className = 'cond-select';
+        ['Near Mint', 'Lightly Played', 'Moderately Played', 'Heavily Played', 'Damaged'].forEach(optText => {
+          const opt = document.createElement('option');
+          opt.value = optText;
+          opt.textContent = optText;
+          if (primary.condition === optText) opt.selected = true;
+          condSelect.append(opt);
+        });
+        condSelect.onchange = () => {
+          primary.condition = condSelect.value;
+        };
+        tdCond.append(condSelect);
 
-        // Status
-        const tdSt = document.createElement('td');
-        const badge = document.createElement('span');
-        if (primary.deleted) {
-          badge.className = 'status-badge deleted';
-          badge.textContent = 'Deleted';
-        } else if (primary.listed) {
-          badge.className = 'status-badge listed';
-          badge.textContent = 'Listed';
-        } else if (primary.scanState === 'error') {
-          badge.className = 'status-badge error';
-          badge.textContent = 'Error';
-        } else if (primary.scanState === 'scanned') {
-          badge.className = 'status-badge scanned';
-          badge.textContent = 'Scanned';
-        } else {
-          badge.className = 'status-badge unlisted';
-          badge.textContent = 'Not listed';
-        }
-        tdSt.append(badge);
-
-        tr.append(tdCb, tdAct, tdRow, tdSku, tdFront, tdBack, tdInfo, tdPrice, tdSt);
+        tr.append(tdSelect, tdEdit, tdDelete, tdSku, tdFront, tdBack, tdTitle, tdPrice, tdMarket, tdQty, tdCond);
         tbody.append(tr);
       });
 
-      updateCountsAndTotal();
-      refreshEbayDescription();
-      syncDefaultLotTitle();
-      if (typeof syncEbayUi === 'function') syncEbayUi();
+      updateMetrics();
 
+      if (!$('listPanel').hidden) {
+        if (!getActivePairs().length) $('listPanel').hidden = true;
+        else updateEbayListText();
+      }
+
+      const activeCount = photos.filter(p => !p.deleted).length;
       if (!photos.length) {
         say('');
-      } else if (mode === 'alt' && photos.length % 2 !== 0) {
-        say(`${photos.length} photos loaded (odd count: last card has no back scan).`, 'warn');
+      } else if (isCombined) {
+        say(`${activeCount} active card${activeCount === 1 ? '' : 's'} (1 photo/card).${photos.some(p => p.sample) ? ' Sample cards loaded.' : ''}`);
+      } else if (photos.length % 2 !== 0) {
+        say(`${photos.length} photos (odd count: last card has no back photo).`, true);
       } else {
-        const activeLen = getActiveCards().length;
-        say(`${activeLen} active card${activeLen === 1 ? '' : 's'} ready.${photos.some(p => p.sample) ? ' Sample cards loaded.' : ''}`);
+        say(`${photos.length} photos, ${idxList.length} card rows.${photos.some(p => p.sample) ? ' Sample cards loaded.' : ''}`);
       }
     }
 
-    /* ---------- Batched 5-Card Gemini Vision Scanner ---------- */
-    function canvasToJpegBase64(src, maxDim = 860, q = 0.82) {
-      if (!src) return null;
-      const scale = Math.min(1, maxDim / Math.max(src.width, src.height));
-      const c = createCanvas(src.width * scale, src.height * scale);
-      c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
-      return c.toDataURL('image/jpeg', q).split(',')[1];
+    /* ---------- Collage Canvas Rendering ---------- */
+    function drawContain(ctx, img, x, y, w, h) {
+      const scale = Math.min(w / img.width, h / img.height);
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
     }
 
-    function normalizeScannedItem(raw = {}) {
-      const name = String(raw.name || raw.playerName || raw.cardName || '').trim();
-      let num = String(raw.cardNumber || raw.number || '').trim();
-      if (num && !num.startsWith('#')) num = `#${num}`;
-      const set = String(raw.setName || raw.set || '').trim();
-      const recentSales = Array.isArray(raw.recentSoldCad)
-        ? raw.recentSoldCad.map(v => Number(v)).filter(v => Number.isFinite(v) && v > 0).slice(0, 5)
-        : [];
-      // Only use real sold prices returned by search; never invent ungrounded estimates
-      const priceCad = recentSales.length ? computeAverage(recentSales) : 0;
-      const compSummary = recentSales.length
-        ? `Avg of ${recentSales.length} sold: ${recentSales.map(v => `$${v.toFixed(2)}`).join(', ')} CAD`
-        : 'No verified sold comps found';
+    function contrastTextColor(hex) {
+      const num = parseInt(hex.slice(1), 16);
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+      return (r * 0.3 + g * 0.59 + b * 0.11) > 140 ? '#111111' : '#ffffff';
+    }
 
-      // Strictly Player Name, #Card #, Set — zero finish, centering, or condition text
-      const details = [name, num, set].filter(Boolean).join(', ');
-      const fallbackTitle = [name, num, set, 'Card']
+    function medianAspectRatio(list) {
+      const ratios = list
         .filter(Boolean)
-        .join(' ')
-        .slice(0, MAX_EBAY_TITLE_LEN);
-      const title = (String(raw.title || raw.ebayTitle || '').trim() || fallbackTitle).slice(0, MAX_EBAY_TITLE_LEN);
-
-      return { title, details, priceCad, compSummary };
+        .map(p => p.img.width / p.img.height)
+        .sort((a, b) => a - b);
+      return ratios.length ? ratios[Math.floor(ratios.length / 2)] : 2.5 / 3.5;
     }
 
-    function computeAverage(nums) {
-      if (!nums.length) return 0;
-      const sum = nums.reduce((acc, v) => acc + v, 0);
-      return Math.round((sum / nums.length) * 100) / 100;
-    }
+    function renderSheet(items, ratio, cols, heading, showNumbers) {
+      const gap = Number($('gap').value);
+      const bg = $('bg').value;
+      const widths = items.filter(Boolean).map(p => p.img.width).sort((a, b) => a - b);
+      const heights = items.filter(Boolean).map(p => p.img.height).sort((a, b) => a - b);
+      const cw = widths.length ? widths[Math.floor(widths.length / 2)] : 1200;
+      const ch = heights.length ? Math.round(cw / ratio) : Math.round(cw / 2.5 * 3.5);
+      const rows = Math.ceil(items.length / cols);
+      const titleHeight = heading ? Math.max(110, Math.round(ch * 0.08)) : 0;
+      const numHeight = showNumbers ? Math.max(56, Math.round(ch * 0.04)) : 0;
 
-    function buildCardCompQuery(primary) {
-      const baseQuery = ((primary?.details || primary?.title || '').trim() || cleanNameFallback(primary?.name || ''));
-      const variant = normalizeVariantChoice(primary?.variant || 'Normal');
-      const variantTerm = variant === 'Normal' ? '' : ` ${variant}`;
-      return `${baseQuery}${variantTerm}`.replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
-    }
+      const W = cols * cw + (cols + 1) * gap;
+      const H = titleHeight + rows * (ch + numHeight) + (rows + 1) * gap;
 
-    async function scanBatch(batchItems, onOneScanned = null) {
-      if (!batchItems.length) return [];
+      // Preserve full/native resolution unless user selects a smaller max side cap
+      const maxSideCap = Number($('size').value) || 0;
+      const scale = maxSideCap > 0 ? Math.min(1, maxSideCap / Math.max(W, H)) : 1;
 
-      const compHost = compMarketplace === 'com' ? 'ebay.com' : 'ebay.ca';
-      const prompt = [
-        `Identify each of the ${batchItems.length} trading cards in exact order (1-based index).`,
-        `For EACH card, search ${compHost} completed/sold listings using Google Search to find 3 to 5 REAL recent sold prices in CAD.`,
-        'Strict real-data rules:',
-        '- ONLY include actual sold/completed raw ungraded single card prices found in search results (exclude active unsold listings, PSA/BGS/CGC/TAG graded slabs, and multi-card lots).',
-        '- NEVER guess or make up prices. If no real sold prices are found in search results, return recentSoldCad: [] and compSummary: "No verified sold comps found".',
-        '- Put up to 5 real sold prices (converted to CAD if needed) in recentSoldCad; the app averages them directly.',
-        'Return ONLY three card identification fields plus recentSoldCad, compSummary, and title:',
-        '- index: 1-based card number in this batch',
-        '- name: Player name (or character name) only',
-        '- cardNumber: Card number as printed (e.g., "#52" or "#39/123")',
-        '- setName: Set/year/brand name only (e.g., "2026 Bowman" or "2007 Diamond & Pearl Mysterious Treasures")',
-        '- recentSoldCad: Array of 3-5 real sold prices in CAD (numbers; empty array [] if none found)',
-        '- compSummary: Short note listing the real sold prices found',
-        '- title: Short listing title under 80 characters using only player name, card #, and set',
-        'Do NOT include finish, parallel, base/foil labels, centering, or condition notes in name, cardNumber, setName, or details.'
-      ].join(' ');
+      const c = createCanvas(W * scale, H * scale);
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.scale(scale, scale);
 
-      const parts = [{ text: prompt }];
-      batchItems.forEach((item, idx) => {
-        const n = idx + 1;
-        const variant = normalizeVariantChoice(item.primary.variant || 'Normal');
-        parts.push({ text: `Card ${n} (SKU ${item.primary.sku}, Variant for ${compHost} sold search: ${variant}):` });
-        if (item.frontImg) {
-          parts.push({ text: `Card ${n} FRONT:` });
-          parts.push({ inlineData: { mimeType: 'image/jpeg', data: canvasToJpegBase64(item.frontImg, 860, 0.82) } });
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = contrastTextColor(bg);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      if (heading) {
+        ctx.font = '700 64px "Barlow Condensed", sans-serif';
+        ctx.fillText(heading, W / 2, gap + titleHeight / 2, W - 20);
+      }
+
+      items.forEach((p, i) => {
+        const row = Math.floor(i / cols);
+        const col = i % cols;
+        const inRow = Math.min(cols, items.length - row * cols);
+        const px = (W - inRow * cw - (inRow - 1) * gap) / 2 + col * (cw + gap);
+        const py = titleHeight + gap + row * (ch + numHeight + gap);
+
+        if (p) {
+          drawContain(ctx, p.img, px, py, cw, ch);
         }
-        if (item.backImg) {
-          parts.push({ text: `Card ${n} BACK:` });
-          parts.push({ inlineData: { mimeType: 'image/jpeg', data: canvasToJpegBase64(item.backImg, 720, 0.78) } });
+        if (showNumbers) {
+          ctx.fillStyle = contrastTextColor(bg);
+          ctx.font = '600 38px Inter, sans-serif';
+          ctx.fillText(`#${i + 1}`, px + cw / 2, py + ch + numHeight / 2);
         }
       });
 
-      const { json } = await invokeGeminiWithFallback(modelName => {
-        const genConfig = {
+      return c;
+    }
+
+    function renderPairedOutput(pairGroup) {
+      const gap = Number($('gap').value);
+      const bg = $('bg').value;
+      const heights = pairGroup
+        .flat()
+        .filter(Boolean)
+        .map(item => item.img.height)
+        .sort((a, b) => a - b);
+      const targetH = heights.length ? heights[Math.floor(heights.length / 2)] : 1600;
+
+      const pairBlocks = pairGroup.map(([front, back]) => {
+        const items = [front, back].filter(Boolean);
+        const widths = items.map(item => targetH * (item.img.width / item.img.height));
+        const innerGap = items.length > 1 ? gap : 0;
+        const totalW = widths.reduce((sum, w) => sum + w, 0) + innerGap;
+        return { items, widths, innerGap, totalW };
+      });
+
+      const groupGap = pairBlocks.length > 1 ? Math.max(gap * 2, 24) : 0;
+      const W = pairBlocks.reduce((sum, b) => sum + b.totalW, 0) + groupGap + gap * 2;
+      const H = targetH + gap * 2;
+
+      const maxSideCap = Number($('size').value) || 0;
+      const scale = maxSideCap > 0 ? Math.min(1, maxSideCap / Math.max(W, H)) : 1;
+
+      const c = createCanvas(W * scale, H * scale);
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      let cursorX = gap;
+      pairBlocks.forEach((block, idx) => {
+        block.items.forEach((item, j) => {
+          const w = block.widths[j];
+          drawContain(ctx, item.img, cursorX, gap, w, targetH);
+          cursorX += w + (j < block.items.length - 1 ? block.innerGap : 0);
+        });
+
+        if (idx < pairBlocks.length - 1) {
+          const dividerX = cursorX + groupGap / 2;
+          ctx.save();
+          ctx.strokeStyle = contrastTextColor(bg);
+          ctx.globalAlpha = 0.18;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(dividerX, gap);
+          ctx.lineTo(dividerX, gap + targetH);
+          ctx.stroke();
+          ctx.restore();
+          cursorX += groupGap;
+        }
+      });
+
+      return c;
+    }
+
+    function getOutputSpec() {
+      const mimeType = $('outputFormat')?.value === 'image/jpeg' ? 'image/jpeg' : 'image/png';
+      const ext = mimeType === 'image/png' ? 'png' : 'jpg';
+      const quality = Number($('quality').value) / 100;
+      return { mimeType, ext, quality };
+    }
+
+    const canvasToOutputBlob = c => new Promise((resolve, reject) => {
+      const { mimeType, quality } = getOutputSpec();
+      c.toBlob(
+        blob => (blob ? resolve(blob) : reject(new Error('Image too large'))),
+        mimeType,
+        mimeType === 'image/jpeg' ? quality : undefined
+      );
+    });
+
+    function clearResults() {
+      urls.forEach(URL.revokeObjectURL);
+      urls = [];
+      outputs = [];
+      $('results').hidden = true;
+      ['frontOut', 'backOut', 'pairOut'].forEach(id => $(id).replaceChildren());
+    }
+
+    /* ---------- Gemini Vision Batched Pokémon Card Scanner ---------- */
+    // Temporary offscreen scan crop only: never mutates stored card photos or output images
+    function canvasToScanJpegBase64(srcCanvas, maxDim = SCAN_CROP_MAX_DIM, quality = SCAN_CROP_QUALITY) {
+      if (!srcCanvas) return null;
+      const scale = Math.min(1, maxDim / Math.max(srcCanvas.width, srcCanvas.height));
+      const c = createCanvas(srcCanvas.width * scale, srcCanvas.height * scale);
+      c.getContext('2d').drawImage(srcCanvas, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', quality).split(',')[1];
+    }
+
+    async function fetchWithBackoff(url, options, maxRetries = 3) {
+      let delay = 1200;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        const res = await fetch(url, options);
+        if (res.ok) return res.json();
+        if (attempt === maxRetries || (res.status !== 429 && res.status < 500)) {
+          let errDetail = `HTTP ${res.status}`;
+          try {
+            const errJson = await res.json();
+            if (errJson?.error?.message) errDetail = errJson.error.message;
+          } catch (_) {
+            // Keep HTTP status fallback
+          }
+          throw new Error(errDetail);
+        }
+        await new Promise(r => setTimeout(r, delay));
+        delay *= 2;
+      }
+    }
+
+    function normalizeScannedCard(raw = {}) {
+      const name = (raw.name || raw.pokemonName || '').trim();
+      const set = (raw.set || raw.setName || '').trim();
+      let number = (raw.number || raw.cardNumber || '').trim();
+      if (number && !number.startsWith('#')) number = `#${number}`;
+
+      const line = (raw.line || '').trim() || [name, set, number].filter(Boolean).join(' - ');
+      const fallbackTitle = [name, set, number, 'Pokemon Card']
+        .filter(Boolean)
+        .join(' ')
+        .slice(0, MAX_EBAY_TITLE_LEN);
+      const title = ((raw.title || raw.ebayTitle || '').trim() || fallbackTitle).slice(0, MAX_EBAY_TITLE_LEN);
+
+      return { name, set, number, title, line };
+    }
+
+    // Extract up to 5 Pokémon cards in a single Gemini 2.5 Flash request with thinkingBudget: 0
+    async function scrapePokemonCardBatch(batchItems) {
+      if (!batchItems.length) return [];
+
+      const promptText = [
+        `You are a Pokémon TCG specialist. Inspect the ${batchItems.length} card entries below in order (1-based index).`,
+        'Each card may include a FRONT image and optionally a BACK image.',
+        'For each card return an object with:',
+        '- index: 1-based card number in this batch',
+        '- name: Pokémon name plus stage/variant if visible (e.g., "Gardevoir ex", "Gastly", "Dark Magnemite")',
+        '- set: Pokémon expansion/set name (e.g., "Paldean Fates", "Temporal Forces", "Team Rocket")',
+        '- number: Collector number as printed (e.g., "233/091", "177/162", "26/82")',
+        '- title: SEO eBay listing title under 80 characters',
+        '- line: Compact summary in "Name - Set - #Number" format',
+        'Return a JSON array of objects, one per card.'
+      ].join(' ');
+
+      const parts = [{ text: promptText }];
+      batchItems.forEach((item, idx) => {
+        const cardNum = idx + 1;
+        parts.push({ text: `Card ${cardNum} (SKU ${item.primary.sku}):` });
+        if (item.frontImg) {
+          parts.push({ text: `Card ${cardNum} FRONT:` });
+          parts.push({
+            inlineData: {
+              mimeType: 'image/jpeg',
+              data: canvasToScanJpegBase64(item.frontImg, SCAN_CROP_MAX_DIM, SCAN_CROP_QUALITY)
+            }
+          });
+        }
+        if (item.backImg) {
+          parts.push({ text: `Card ${cardNum} BACK:` });
+          parts.push({
+            inlineData: {
+              mimeType: 'image/jpeg',
+              data: canvasToScanJpegBase64(item.backImg, 720, 0.78)
+            }
+          });
+        }
+      });
+
+      const apiKey = getApiKey();
+      const apiUrl = apiKey
+        ? `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`
+        : `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+
+      const payload = {
+        contents: [{ role: 'user', parts }],
+        generationConfig: {
           responseMimeType: 'application/json',
+          thinkingConfig: {
+            thinkingBudget: 0
+          },
           responseSchema: {
             type: 'ARRAY',
             items: {
@@ -2133,491 +1974,48 @@
               properties: {
                 index: { type: 'INTEGER' },
                 name: { type: 'STRING' },
-                cardNumber: { type: 'STRING' },
-                setName: { type: 'STRING' },
-                recentSoldCad: { type: 'ARRAY', items: { type: 'NUMBER' } },
-                compSummary: { type: 'STRING' },
-                title: { type: 'STRING' }
+                set: { type: 'STRING' },
+                number: { type: 'STRING' },
+                title: { type: 'STRING' },
+                line: { type: 'STRING' }
               },
-              required: ['index', 'name', 'cardNumber', 'setName', 'recentSoldCad', 'compSummary', 'title']
+              required: ['index', 'name', 'set', 'number', 'title', 'line']
             }
           }
-        };
-        if (supportsZeroThinking(modelName)) {
-          genConfig.thinkingConfig = { thinkingBudget: 0 };
         }
-        return {
-          contents: [{ role: 'user', parts }],
-          tools: [{ google_search: {} }],
-          generationConfig: genConfig
-        };
-      });
-
-      const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-      let arr;
-      try {
-        arr = JSON.parse(rawText);
-      } catch (_) {
-        arr = JSON.parse(rawText.replace(/^```json\s*|\s*```$/g, '').trim());
-      }
-
-      const items = Array.isArray(arr) ? arr : [];
-      const out = [];
-
-      items.forEach((entry, idx) => {
-        const matchIdx = Number(entry?.index) || (idx + 1);
-        const target = batchItems.find((_, bIdx) => bIdx + 1 === matchIdx) || batchItems[idx];
-        const norm = normalizeScannedItem(entry);
-        if (target) {
-          target.primary.title = applyVariantToTitle(norm.title, target.primary.variant || 'Normal');
-          target.primary.details = norm.details;
-          target.primary.priceCad = norm.priceCad;
-          target.primary.compSummary = norm.compSummary;
-          target.primary.scanState = 'scanned';
-          if (typeof onOneScanned === 'function') {
-            onOneScanned(target.primary, norm);
-          }
-        }
-        out.push(norm);
-      });
-
-      return out;
-    }
-
-    async function runBatchScan({ selectedOnly = false } = {}) {
-      if (adding || !photos.length) return;
-
-      if (busy) {
-        scanCancelRequested = true;
-        $('scanAllBtn').textContent = 'Stopping…';
-        return;
-      }
-
-      const targets = getActiveCards()
-        .filter(c => !selectedOnly || c.primary.selected)
-        .map(c => ({
-          primary: c.primary,
-          frontImg: c.front?.img || null,
-          backImg: c.back?.img || null
-        }));
-
-      if (!targets.length) {
-        say(selectedOnly ? 'Check at least one card first.' : 'No active cards available to scan.', 'warn');
-        return;
-      }
-
-      busy = true;
-      scanCancelRequested = false;
-      $('scanAllBtn').textContent = 'Stop scan';
-      $('scanSelectedBtn').disabled = true;
-      $('buildCollagesBtn').disabled = true;
-
-      let done = 0;
-      const totalBatches = Math.ceil(targets.length / SCAN_BATCH_SIZE);
-
-      try {
-        for (let b = 0; b < totalBatches; b++) {
-          if (scanCancelRequested) break;
-          const chunk = targets.slice(b * SCAN_BATCH_SIZE, (b + 1) * SCAN_BATCH_SIZE);
-          say(`Scanning batch ${b + 1}/${totalBatches} (cards ${done + 1}–${done + chunk.length} of ${targets.length})…`);
-
-          await scanBatch(chunk, (_card, item) => {
-            done++;
-            updateCountsAndTotal();
-            refreshEbayDescription({ scrollToBottom: true });
-            syncDefaultLotTitle();
-            say(`Scanned ${done}/${targets.length}: ${item.details} (${formatCad(item.priceCad)} CAD)`);
-          });
-
-          if (!scanCancelRequested && b < totalBatches - 1) {
-            await new Promise(r => setTimeout(r, 250));
-          }
-        }
-
-        renderWorkspace();
-        say(
-          scanCancelRequested
-            ? `Scan stopped after ${done} of ${targets.length} cards.`
-            : `Scanned ${done} card${done === 1 ? '' : 's'} across ${totalBatches} batch${totalBatches === 1 ? '' : 'es'}.`,
-          scanCancelRequested ? 'warn' : 'ok'
-        );
-      } catch (err) {
-        targets.forEach(t => {
-          if (t.primary.scanState !== 'scanned') t.primary.scanState = 'error';
-        });
-        renderWorkspace();
-        say(formatGeminiDiagnostic(err), 'err');
-      } finally {
-        busy = false;
-        scanCancelRequested = false;
-        $('scanAllBtn').textContent = 'Scan all';
-        $('scanSelectedBtn').disabled = false;
-        $('buildCollagesBtn').disabled = false;
-      }
-    }
-
-    $('scanAllBtn').onclick = () => runBatchScan({ selectedOnly: false });
-    $('scanSelectedBtn').onclick = () => runBatchScan({ selectedOnly: true });
-
-    async function refreshGroundedComps() {
-      if (busy || adding || !photos.length) return;
-      const active = getActiveCards();
-      const anySelected = active.some(c => c.primary.selected);
-      const targets = anySelected ? active.filter(c => c.primary.selected) : active;
-
-      if (!targets.length) {
-        say('No active cards available to price.', 'warn');
-        return;
-      }
-
-      busy = true;
-      $('refreshCompsBtn').disabled = true;
-      $('scanAllBtn').disabled = true;
-      $('scanSelectedBtn').disabled = true;
-      $('buildCollagesBtn').disabled = true;
-
-      const compHost = compMarketplace === 'com' ? 'ebay.com' : 'ebay.ca';
-      const totalBatches = Math.ceil(targets.length / SCAN_BATCH_SIZE);
-      let updated = 0;
-
-      try {
-        for (let b = 0; b < totalBatches; b++) {
-          const chunk = targets.slice(b * SCAN_BATCH_SIZE, (b + 1) * SCAN_BATCH_SIZE);
-          say(`Fetching last sold ${compHost} comps (${b + 1}/${totalBatches})…`);
-
-          const prompt = [
-            `Use Google Search to find 3 to 5 REAL completed/sold listings on ${compHost} for each of the ${chunk.length} raw ungraded trading cards below.`,
-            'Strict real-data rules:',
-            '- ONLY include actual sold/completed raw ungraded single card prices from search results (exclude active unsold listings, PSA/BGS/CGC/TAG graded slabs, and multi-card lots).',
-            '- Match the exact Finish/Variant specified (Normal non-holo vs Holo vs Reverse Holo).',
-            '- NEVER guess or make up prices. If no real sold prices are found, return recentSoldCad: [] and compSummary: "No verified sold comps found".',
-            '- Put up to 5 real sold prices in CAD in recentSoldCad; the app averages them directly.'
-          ].join(' ');
-
-          const cardLines = chunk.map((c, idx) => {
-            const desc = (c.primary.details || c.primary.title || '').trim() || cleanNameFallback(c.primary.name);
-            const variant = normalizeVariantChoice(c.primary.variant || 'Normal');
-            return `${idx + 1}. Search query: site:${compHost} "${desc}" ${variant === 'Normal' ? '' : `"${variant}"`} sold | Variant: ${variant}`;
-          }).join('\n');
-
-          const { json } = await invokeGeminiWithFallback(modelName => {
-            const genConfig = {
-              responseMimeType: 'application/json',
-              responseSchema: {
-                type: 'ARRAY',
-                items: {
-                  type: 'OBJECT',
-                  properties: {
-                    index: { type: 'INTEGER' },
-                    recentSoldCad: { type: 'ARRAY', items: { type: 'NUMBER' } },
-                    compSummary: { type: 'STRING' }
-                  },
-                  required: ['index', 'recentSoldCad', 'compSummary']
-                }
-              }
-            };
-            if (supportsZeroThinking(modelName)) {
-              genConfig.thinkingConfig = { thinkingBudget: 0 };
-            }
-            return {
-              contents: [{ role: 'user', parts: [{ text: `${prompt}\n\n${cardLines}` }] }],
-              tools: [{ google_search: {} }],
-              generationConfig: genConfig
-            };
-          });
-
-          const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-          let arr;
-          try {
-            arr = JSON.parse(rawText);
-          } catch (_) {
-            arr = JSON.parse(rawText.replace(/^```json\s*|\s*```$/g, '').trim());
-          }
-
-          (Array.isArray(arr) ? arr : []).forEach((entry, idx) => {
-            const matchIdx = Number(entry?.index) || (idx + 1);
-            const target = chunk[matchIdx - 1] || chunk[idx];
-            if (target) {
-              const recentSales = Array.isArray(entry?.recentSoldCad)
-                ? entry.recentSoldCad.map(v => Number(v)).filter(v => Number.isFinite(v) && v > 0).slice(0, 5)
-                : [];
-              target.primary.priceCad = recentSales.length ? computeAverage(recentSales) : 0;
-              target.primary.compSummary = recentSales.length
-                ? `Avg of ${recentSales.length} sold: ${recentSales.map(v => `$${v.toFixed(2)}`).join(', ')} CAD`
-                : 'No verified sold comps found';
-              updated++;
-            }
-          });
-
-          updateCountsAndTotal();
-          if (b < totalBatches - 1) {
-            await new Promise(r => setTimeout(r, 250));
-          }
-        }
-
-        renderWorkspace();
-        say(`Updated last-sold ${compHost} comps for ${updated} card${updated === 1 ? '' : 's'}.`, 'ok');
-      } catch (err) {
-        say(formatGeminiDiagnostic(err), 'err');
-      } finally {
-        busy = false;
-        $('refreshCompsBtn').disabled = false;
-        $('scanAllBtn').disabled = false;
-        $('scanSelectedBtn').disabled = false;
-        $('buildCollagesBtn').disabled = false;
-      }
-    }
-
-    $('refreshCompsBtn').onclick = refreshGroundedComps;
-
-    $('applyVariantBtn').onclick = () => {
-      if (busy || adding) return;
-      const variant = normalizeVariantChoice($('bulkVariantSelect').value);
-      const selectedCards = getActiveCards().filter(c => c.primary.selected);
-      if (!selectedCards.length) {
-        say(`Select at least one card checkbox first to apply ${variant}.`, 'warn');
-        return;
-      }
-
-      selectedCards.forEach(c => {
-        c.primary.variant = variant;
-        const baseTitle = (c.primary.title || '').trim()
-          || (c.primary.details || '').trim()
-          || cleanNameFallback(c.primary.name);
-        c.primary.title = applyVariantToTitle(baseTitle, variant);
-      });
-
-      renderWorkspace();
-      say(`Applied "${variant}" to ${selectedCards.length} selected card${selectedCards.length === 1 ? '' : 's'} for comps & titles.`, 'ok');
-    };
-
-    /* ---------- Full-Resolution Lossless Collage Rendering ---------- */
-    function drawFit(ctx, img, x, y, w, h) {
-      const scale = Math.min(w / img.width, h / img.height);
-      const dw = img.width * scale;
-      const dh = img.height * scale;
-      ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
-    }
-
-    function renderPairPngCanvas(frontItem, backItem) {
-      const gap = 20;
-      const sides = [frontItem, backItem].filter(Boolean);
-      const maxH = Math.max(...sides.map(s => s.img.height), 1000);
-      const widths = sides.map(s => Math.round(maxH * (s.img.width / s.img.height)));
-      const W = widths.reduce((sum, w) => sum + w, 0) + gap * (sides.length + 1);
-      const H = maxH + gap * 2;
-
-      const c = createCanvas(W, H);
-      const ctx = c.getContext('2d');
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, W, H);
-
-      let x = gap;
-      sides.forEach((s, i) => {
-        drawFit(ctx, s.img, x, gap, widths[i], maxH);
-        x += widths[i] + gap;
-      });
-      return c;
-    }
-
-    function renderGridSheetPngCanvas(items) {
-      const valid = items.filter(Boolean);
-      if (!valid.length) return null;
-
-      const gap = 24;
-      const cols = Math.min(valid.length, Math.ceil(Math.sqrt(valid.length * 1.35)));
-      const rows = Math.ceil(valid.length / cols);
-
-      const ws = valid.map(v => v.img.width).sort((a, b) => a - b);
-      const hs = valid.map(v => v.img.height).sort((a, b) => a - b);
-      const cellW = ws[Math.floor(ws.length / 2)];
-      const cellH = hs[Math.floor(hs.length / 2)];
-
-      const W = cols * cellW + (cols + 1) * gap;
-      const H = rows * cellH + (rows + 1) * gap;
-
-      const c = createCanvas(W, H);
-      const ctx = c.getContext('2d');
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, W, H);
-
-      valid.forEach((item, idx) => {
-        const r = Math.floor(idx / cols);
-        const col = idx % cols;
-        const inRow = Math.min(cols, valid.length - r * cols);
-        const startX = (W - inRow * cellW - (inRow - 1) * gap) / 2;
-        const px = startX + col * (cellW + gap);
-        const py = gap + r * (cellH + gap);
-        drawFit(ctx, item.img, px, py, cellW, cellH);
-      });
-
-      return c;
-    }
-
-    const canvasToLosslessBlob = c => new Promise((resolve, reject) => {
-      c.toBlob(blob => (blob ? resolve(blob) : reject(new Error('PNG export failed'))), 'image/png');
-    });
-
-    async function buildAllLosslessCollages() {
-      const cards = getActiveCards();
-      if (!cards.length) return [];
-
-      const out = [];
-      for (let i = 0; i < cards.length; i++) {
-        const num = String(i + 1).padStart(2, '0');
-        const name = `pair_${num}.png`;
-        const canvas = renderPairPngCanvas(cards[i].front, cards[i].back);
-        const blob = await canvasToLosslessBlob(canvas);
-        out.push({
-          name,
-          group: 'pair',
-          title: `Pair ${num} (${name})`,
-          canvas,
-          blob,
-          url: URL.createObjectURL(blob)
-        });
-      }
-
-      const frontsC = renderGridSheetPngCanvas(cards.map(c => c.front));
-      if (frontsC) {
-        const blob = await canvasToLosslessBlob(frontsC);
-        out.push({
-          name: 'fronts_sheet.png',
-          group: 'fronts_sheet.png',
-          title: 'Fronts Sheet (fronts_sheet.png)',
-          canvas: frontsC,
-          blob,
-          url: URL.createObjectURL(blob)
-        });
-      }
-
-      const backsC = renderGridSheetPngCanvas(cards.map(c => c.back));
-      if (backsC) {
-        const blob = await canvasToLosslessBlob(backsC);
-        out.push({
-          name: 'backs_sheet.png',
-          group: 'backs_sheet.png',
-          title: 'Backs Sheet (backs_sheet.png)',
-          canvas: backsC,
-          blob,
-          url: URL.createObjectURL(blob)
-        });
-      }
-
-      return out;
-    }
-
-    function getCurrentCollageItem() {
-      if (!collages.length) return null;
-      if (activeCollageTab === 'pairs') {
-        const pairs = collages.filter(c => c.group === 'pair');
-        return pairs[Math.min(selectedPairIdx, Math.max(0, pairs.length - 1))] || collages[0];
-      }
-      return collages.find(c => c.name === activeCollageTab) || collages[0];
-    }
-
-    function updateCollageViewer() {
-      const pairs = collages.filter(c => c.group === 'pair');
-      $('pairTabCount').textContent = String(pairs.length);
-
-      document.querySelectorAll('.collage-tab').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.ctab === activeCollageTab);
-      });
-
-      const select = $('pairSelect');
-      select.replaceChildren();
-      pairs.forEach((p, idx) => {
-        const opt = document.createElement('option');
-        opt.value = String(idx);
-        opt.textContent = p.name;
-        if (idx === selectedPairIdx) opt.selected = true;
-        select.append(opt);
-      });
-
-      $('pairSubBar').hidden = activeCollageTab !== 'pairs' || !pairs.length;
-
-      const current = getCurrentCollageItem();
-      if (current) {
-        $('collagePreviewImg').src = current.url;
-        $('collagePreviewImg').alt = current.name;
-        const sizeMb = (current.blob.size / (1024 * 1024)).toFixed(2);
-        $('collageMeta').textContent = `${current.name} • ${current.canvas.width} × ${current.canvas.height} px • Lossless PNG (${sizeMb} MB)`;
-      }
-    }
-
-    $('buildCollagesBtn').onclick = async () => {
-      if (busy || adding) return;
-      const cards = getActiveCards();
-      if (!cards.length) {
-        say('Add at least one active card before building collages.', 'warn');
-        return;
-      }
-
-      busy = true;
-      $('buildCollagesBtn').disabled = true;
-      clearGeneratedCollages();
-
-      try {
-        say('Rendering full-resolution lossless PNG collages…');
-        collages = await buildAllLosslessCollages();
-        activeCollageTab = 'pairs';
-        selectedPairIdx = 0;
-        $('collageStats').textContent = `${collages.length} lossless PNG files ready (${getActiveCards().length} paired cards + sheets).`;
-        $('collageSection').hidden = false;
-        updateCollageViewer();
-        say(`Generated ${collages.length} full-resolution lossless PNG collages.`, 'ok');
-      } catch (err) {
-        say(`Collage error: ${err.message}`, 'err');
-      } finally {
-        busy = false;
-        $('buildCollagesBtn').disabled = false;
-      }
-    };
-
-    document.querySelectorAll('.collage-tab').forEach(btn => {
-      btn.onclick = () => {
-        activeCollageTab = btn.dataset.ctab || 'pairs';
-        updateCollageViewer();
       };
-    });
 
-    $('pairSelect').onchange = e => {
-      selectedPairIdx = Math.max(0, Number(e.target.value) || 0);
-      updateCollageViewer();
-    };
+      const data = await fetchWithBackoff(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
 
-    $('downloadCurrentCollageBtn').onclick = () => {
-      const current = getCurrentCollageItem();
-      if (current) triggerDownload(current.name, current.blob);
-    };
+      const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawJson) return [];
 
-    $('saveZipBtn').onclick = async () => {
-      if (!collages.length) {
-        say('Build collages first before downloading ZIP.', 'warn');
-        return;
-      }
-      const btn = $('saveZipBtn');
-      btn.disabled = true;
-      btn.textContent = 'Packaging ZIP…';
+      let parsed;
       try {
-        const slug = sanitizeSegment($('batchName').value, 'pkmn-batch-01');
-        const zipBlob = await buildStoreZipBlob(collages);
-        triggerDownload(`${slug}-lossless-collages.zip`, zipBlob);
-        say(`Downloaded ${slug}-lossless-collages.zip (${collages.length} PNGs).`, 'ok');
-      } catch (err) {
-        say(`ZIP error: ${err.message}`, 'err');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Download All (ZIP)';
+        parsed = JSON.parse(rawJson);
+      } catch (_) {
+        const cleaned = rawJson.replace(/^```json\s*|\s*```$/g, '').trim();
+        parsed = JSON.parse(cleaned);
       }
-    };
 
-    /* ---------- Mobile-Safe eBay Description Builder ---------- */
-    function escapeHtml(str) {
+      const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.cards) ? parsed.cards : []);
+      return list.map((entry, idx) => ({
+        index: Number(entry?.index) || (idx + 1),
+        ...normalizeScannedCard(entry)
+      }));
+    }
+
+    function applyScanResultToCard(targetPhoto, info) {
+      if (!info) return;
+      if (info.line) targetPhoto.compactInfo = info.line;
+      if (info.title) targetPhoto.title = info.title;
+    }
+
+    function escapeHtmlText(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
@@ -2625,310 +2023,254 @@
         .replace(/"/g, '&quot;');
     }
 
-    function cleanNameFallback(filename) {
-      return String(filename || '')
-        .replace(/\.[^.]+$/, '')
-        .replace(/[_-]+/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
+    async function scanSingleCard(targetPhoto, frontCanvas, backCanvas, onCardScanned = null) {
+      const results = await scrapePokemonCardBatch(
+        [{ primary: targetPhoto, frontImg: frontCanvas, backImg: backCanvas }],
+        (_batchIndex, parsedCard) => {
+          applyScanResultToCard(targetPhoto, parsedCard);
+          if (typeof onCardScanned === 'function') onCardScanned(targetPhoto, parsedCard);
+        }
+      );
+      const info = results[0] || null;
+      applyScanResultToCard(targetPhoto, info);
+      if (info && typeof onCardScanned === 'function') onCardScanned(targetPhoto, info);
+      return info;
     }
 
-    function buildEbayDescriptions() {
-      const cards = getActiveCards();
-      const lines = cards.map((c, idx) => {
-        const chosen = (c.primary.details || '').trim() || (c.primary.title || '').trim();
-        return chosen || cleanNameFallback(c.primary.name) || `Card ${idx + 1}`;
+    /* ---------- Compact eBay Description List Builder ---------- */
+    function buildEbayDescriptionHtml() {
+      const idxList = pairIndexes();
+      const style = $('listStyle').value;
+      const lotTitle = $('title').value.trim();
+
+      const activeEntries = [];
+      idxList.forEach(([f, b], i) => {
+        const primary = photos[f];
+        if (!primary || primary.deleted) return;
+        const secondary = b !== null ? photos[b] : null;
+        const explicit = (primary.compactInfo || '').trim() || (primary.title || '').trim();
+        const label = explicit || cleanFilenameLabel(primary.name) || cleanFilenameLabel(secondary?.name) || `Card ${i + 1}`;
+        activeEntries.push(label);
       });
 
-      const listBlockHtml = lines.length
-        ? `<p><b>Included Cards (${lines.length}):</b></p><ul>${lines.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`
+      const titleHtml = lotTitle
+        ? `<p><b>${escapeHtmlText(lotTitle)} (${activeEntries.length} Cards):</b></p>`
         : '';
 
-      const disclaimerHtml = `<p><br></p><p>${escapeHtml(AI_DISCLAIMER)}</p>`;
-      const html = `${EBAY_HEADER_HTML}${listBlockHtml}${disclaimerHtml}`;
+      let cardsHtml = '';
+      if (activeEntries.length) {
+        if (style === 'bullet') {
+          cardsHtml = `<ul>${activeEntries.map(label => `<li>${escapeHtmlText(label)}</li>`).join('')}</ul>`;
+        } else if (style === 'num') {
+          cardsHtml = activeEntries.map((label, idx) => `<p>${idx + 1}. ${escapeHtmlText(label)}</p>`).join('');
+        } else {
+          cardsHtml = activeEntries.map(label => `<p>- ${escapeHtmlText(label)}</p>`).join('');
+        }
+      }
 
-      const plainText = [
-        '⭐ 100% Positive Feedback - Selling on eBay Since 2007\' ⭐',
-        '--------------------------------------------------',
-        'PLEASE LOOK AT PHOTOS FOR EXACT CONDITION & Type',
-        'Assorted Cards',
-        '((All Cards are Scanned & Delivered in Penny Sleeves))',
-        '- No Returns or Refunds on Lots',
-        '- AS-IS Sale - Cards can range from NM LP, MP, HP, Damaged.',
-        '- HI-Resolution Scans taken at time of listings.',
-        '- Combine Shipping on Lots - Calculated at checkout - Shipping to Canada & US !!',
-        '--------------------------------------------------',
-        ...(lines.length ? [`Included Cards (${lines.length}):`, ...lines.map(l => `• ${l}`), ''] : []),
-        AI_DISCLAIMER
-      ].join('\n');
-
-      return { html, plainText };
+      const footerHtml = `<p><br></p><p>${escapeHtmlText(AI_DISCLAIMER)}</p>`;
+      return {
+        fullHtml: `${EBAY_HEADER_HTML}${titleHtml}${cardsHtml}${footerHtml}`,
+        activeEntries,
+        lotTitle
+      };
     }
 
-    function refreshEbayDescription({ scrollToBottom = false } = {}) {
-      const { html } = buildEbayDescriptions();
-      const box = $('ebayHtmlBox');
-      const prev = $('ebayPreviewBox');
-      box.value = html;
-      prev.innerHTML = html;
+    function updateEbayListText({ scrollToBottom = false } = {}) {
+      const style = $('listStyle').value;
+      const formatMode = $('descFormat').value;
+      const { fullHtml, activeEntries, lotTitle } = buildEbayDescriptionHtml();
+
+      $('copyList').textContent = formatMode === 'html' ? 'Copy HTML' : 'Copy Text';
+
+      const textarea = $('ebayList');
+      if (formatMode === 'html') {
+        textarea.value = fullHtml;
+      } else {
+        const lines = activeEntries.map((label, idx) => {
+          if (style === 'num') return `${idx + 1}. ${label}`;
+          if (style === 'dash') return `- ${label}`;
+          return `• ${label}`;
+        });
+        const titleText = lotTitle ? `${lotTitle} (${lines.length} Cards):\n` : '';
+        const cardsText = lines.length ? `${lines.join('\n')}\n\n` : '\n';
+        textarea.value = `${EBAY_HEADER_TEXT}\n${titleText}${cardsText}${AI_DISCLAIMER}`;
+      }
+
+      const previewBox = $('ebayPreviewBox');
+      previewBox.innerHTML = fullHtml;
+
       if (scrollToBottom) {
-        box.scrollTop = box.scrollHeight;
-        prev.scrollTop = prev.scrollHeight;
+        textarea.scrollTop = textarea.scrollHeight;
+        previewBox.scrollTop = previewBox.scrollHeight;
       }
     }
 
-    function copyString(str, statusMessage) {
-      const ta = document.createElement('textarea');
-      ta.value = str;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.append(ta);
-      ta.focus();
-      ta.select();
-      ta.setSelectionRange(0, ta.value.length);
+    async function runBatchScan({ onlySelected = false, forceRescan = true, revealListPanel = true } = {}) {
+      if (adding || !photos.length) return;
+
+      // Clicking "Scan all" while already scanning requests cancellation
+      if (busy) {
+        scanCancelRequested = true;
+        $('scanAll').textContent = 'Stopping…';
+        return;
+      }
+
+      const mode = $('mode').value;
+      const isCombined = mode === 'combined';
+      const idxList = pairIndexes();
+
+      const targets = [];
+      idxList.forEach(([f, b], i) => {
+        const primary = photos[f];
+        if (!primary || primary.deleted) return;
+        if (onlySelected && !primary.selected) return;
+        if (!forceRescan && (primary.compactInfo || '').trim() && (primary.title || '').trim()) return;
+
+        let frontImg = null;
+        let backImg = null;
+        if (isCombined) {
+          const split = splitCombinedPhoto(primary);
+          frontImg = split.front.img;
+          backImg = split.back.img;
+        } else {
+          frontImg = primary.img;
+          backImg = b !== null ? photos[b]?.img : null;
+        }
+
+        targets.push({ rowIndex: i, primary, frontImg, backImg });
+      });
+
+      if (!targets.length) {
+        if (revealListPanel) {
+          $('listPanel').hidden = false;
+          updateEbayListText();
+        }
+        $('copyStatus').textContent = onlySelected
+          ? 'No selected active cards to scan.'
+          : 'No active cards to scan.';
+        return;
+      }
+
+      busy = true;
+      scanCancelRequested = false;
+      $('scanAll').textContent = 'Stop scan';
+      $('buildList').disabled = true;
+      $('scanSelected').disabled = true;
+
+      if (revealListPanel) {
+        $('listPanel').hidden = false;
+        updateEbayListText();
+      }
+
+      let scannedCount = 0;
+      const totalBatches = Math.ceil(targets.length / SCAN_BATCH_SIZE);
+
+      try {
+        for (let bIdx = 0; bIdx < totalBatches; bIdx++) {
+          if (scanCancelRequested) break;
+          const batch = targets.slice(bIdx * SCAN_BATCH_SIZE, (bIdx + 1) * SCAN_BATCH_SIZE);
+          const msg = `Scanning batch ${bIdx + 1}/${totalBatches} (cards ${scannedCount + 1}–${scannedCount + batch.length} of ${targets.length})…`;
+          say(msg);
+          if (!$('listPanel').hidden) $('copyStatus').textContent = msg;
+
+          const batchResults = await scrapePokemonCardBatch(
+            batch,
+            (_localIdx, parsedCard, matchedItem) => {
+              if (!matchedItem || !parsedCard) return;
+              applyScanResultToCard(matchedItem.primary, parsedCard);
+              scannedCount += 1;
+              updateMetrics();
+              if (!$('listPanel').hidden) {
+                updateEbayListText({ scrollToBottom: true });
+                $('copyStatus').textContent = `Live stream: ${scannedCount}/${targets.length} scanned — latest: ${parsedCard.line}`;
+              }
+            }
+          );
+
+          // Ensure any card not caught by per-card callback is still applied cleanly
+          batch.forEach((item, localIdx) => {
+            if (!item.primary.compactInfo && !item.primary.title) {
+              const matched = batchResults.find(r => r.index === localIdx + 1) || batchResults[localIdx] || null;
+              if (matched) {
+                applyScanResultToCard(item.primary, matched);
+                scannedCount += 1;
+              }
+            }
+          });
+
+          updateMetrics();
+          if (!$('listPanel').hidden) updateEbayListText({ scrollToBottom: true });
+
+          if (!scanCancelRequested && bIdx < totalBatches - 1) {
+            await new Promise(r => setTimeout(r, BATCH_PACE_MS));
+          }
+        }
+
+        refresh();
+        if (revealListPanel) {
+          $('listPanel').hidden = false;
+          updateEbayListText({ scrollToBottom: true });
+        }
+
+        if (scanCancelRequested) {
+          const stopMsg = `Scan stopped after ${scannedCount} of ${targets.length} card${scannedCount === 1 ? '' : 's'}.`;
+          say(stopMsg, true);
+          if (!$('listPanel').hidden) $('copyStatus').textContent = stopMsg;
+        } else {
+          const doneMsg = `Scanned ${scannedCount} card${scannedCount === 1 ? '' : 's'} in ${totalBatches} batch${totalBatches === 1 ? '' : 'es'}.`;
+          say(doneMsg);
+          if (!$('listPanel').hidden) $('copyStatus').textContent = `${doneMsg} Ready to copy.`;
+        }
+      } catch (err) {
+        const errMsg = `Scanner error: ${err.message}. Check your Gemini API key or edit rows manually.`;
+        say(errMsg, true);
+        if (!$('listPanel').hidden) $('copyStatus').textContent = errMsg;
+      } finally {
+        busy = false;
+        scanCancelRequested = false;
+        $('scanAll').textContent = 'Scan all';
+        $('buildList').disabled = false;
+        $('scanSelected').disabled = false;
+      }
+    }
+
+    $('scanAll').onclick = () => runBatchScan({ onlySelected: false, forceRescan: true, revealListPanel: true });
+    $('scanSelected').onclick = () => runBatchScan({ onlySelected: true, forceRescan: true, revealListPanel: true });
+    $('buildList').onclick = () => {
+      if (busy || adding) return;
+      $('listPanel').hidden = false;
+      updateEbayListText();
+      $('listPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+
+    $('listStyle').onchange = updateEbayListText;
+    $('descFormat').onchange = updateEbayListText;
+
+    $('togglePreview').onclick = () => {
+      const wrap = $('ebayPreviewWrap');
+      wrap.hidden = !wrap.hidden;
+      $('togglePreview').textContent = wrap.hidden ? 'Show preview' : 'Hide preview';
+    };
+
+    $('copyList').onclick = () => {
+      const textarea = $('ebayList');
+      const isHtml = $('descFormat').value === 'html';
+      textarea.focus();
+      textarea.select();
+      textarea.setSelectionRange(0, textarea.value.length);
       try {
         document.execCommand('copy');
-        $('descCopyStatus').textContent = statusMessage;
+        $('copyStatus').textContent = isHtml
+          ? 'Copied eBay HTML source to clipboard! Paste into eBay\'s HTML editor.'
+          : 'Copied plain-text eBay description to clipboard!';
       } catch (_) {
-        $('descCopyStatus').textContent = 'Select the text and press Ctrl+C (or Cmd+C) to copy.';
-      } finally {
-        ta.remove();
+        $('copyStatus').textContent = 'Press Ctrl+C (or Cmd+C) to copy the selected description.';
       }
-    }
-
-    $('copyHtmlBtn').onclick = () => {
-      const { html } = buildEbayDescriptions();
-      copyString(html, 'Copied mobile-safe HTML description to clipboard.');
     };
 
-    $('copyPlainBtn').onclick = () => {
-      const { plainText } = buildEbayDescriptions();
-      copyString(plainText, 'Copied plain-text description to clipboard.');
-    };
-
-    /* ---------- Configurable eBay.ca Seller Hub CSV + GitHub Auto-Host ---------- */
-    function syncDefaultLotTitle() {
-      if (userEditedLotTitle) return;
-      const cards = getActiveCards();
-      if (!cards.length) {
-        $('ebayLotTitle').value = '';
-        $('lotTitleCounter').textContent = `0/${MAX_EBAY_TITLE_LEN}`;
-        return;
-      }
-
-      const topNames = cards
-        .map(c => (c.primary.details || c.primary.title || '').split(',')[0].trim())
-        .filter(Boolean)
-        .slice(0, 4);
-
-      const lotPart = `${cards.length} Card Lot`;
-      const autoTitle = topNames.length
-        ? `Pokemon TCG ${lotPart} ${topNames.join(', ')}`.slice(0, MAX_EBAY_TITLE_LEN)
-        : `Pokemon TCG ${lotPart} Assorted Cards`.slice(0, MAX_EBAY_TITLE_LEN);
-
-      $('ebayLotTitle').value = autoTitle;
-      $('lotTitleCounter').textContent = `${autoTitle.length}/${MAX_EBAY_TITLE_LEN}`;
-    }
-
-    function syncEbayUi({ formatSwitched = false } = {}) {
-      const format = $('ebayFormat').value;
-      const isAuction = format === 'Chinese';
-
-      if (formatSwitched) {
-        if (isAuction) {
-          savedBinPrice = $('ebayStartPrice').value || savedBinPrice;
-          $('ebayStartPrice').value = savedAuctionStart || '0.99';
-          if ($('ebayDuration').value === 'GTC') $('ebayDuration').value = 'Days_7';
-        } else {
-          savedAuctionStart = $('ebayStartPrice').value || savedAuctionStart;
-          $('ebayStartPrice').value = savedBinPrice || '19.99';
-          $('ebayDuration').value = 'GTC';
-        }
-      }
-
-      $('startPriceLabel').textContent = isAuction ? 'Start Price (CAD)' : 'Buy It Now Price (CAD)';
-      $('binPriceWrap').hidden = !isAuction;
-
-      const titleVal = $('ebayLotTitle').value || '';
-      $('lotTitleCounter').textContent = `${titleVal.length}/${MAX_EBAY_TITLE_LEN}`;
-
-      const action = $('ebayAction').value || 'Draft';
-      const duration = $('ebayDuration').value || 'Days_7';
-      const priceNum = Math.max(0.01, Number($('ebayStartPrice').value) || 0.99).toFixed(2);
-      const binRaw = ($('ebayBinPrice').value || '').trim();
-      const binPart = isAuction && binRaw && Number(binRaw) > 0
-        ? ` • BIN $${Number(binRaw).toFixed(2)}`
-        : '';
-      const category = ($('ebayCategory').value || '183456').trim() || '183456';
-      const formatLabel = isAuction ? 'Auction (Chinese)' : 'Buy It Now (FixedPrice)';
-
-      $('ebaySummaryBadge').textContent =
-        `eBay.ca • ${action} • ${formatLabel} • ${duration} • $${priceNum} CAD${binPart} • Category ${category}`;
-    }
-
-    function syncCompMarketplaceUi() {
-      const isCom = compMarketplace === 'com';
-      const sw = $('compSiteSwitch');
-      if (sw) sw.checked = isCom;
-      if ($('compLabelCa')) $('compLabelCa').classList.toggle('active', !isCom);
-      if ($('compLabelCom')) $('compLabelCom').classList.toggle('active', isCom);
-    }
-
-    function pullCompsForSelectedOrFirstCard() {
-      const activeCards = getActiveCards();
-      const target = activeCards.find(c => c.primary.selected) || activeCards[0];
-      const variant = normalizeVariantChoice(target?.primary?.variant || $('bulkVariantSelect')?.value || 'Normal');
-      const query = target ? buildCardCompQuery(target) : '';
-      if (!query) {
-        say('Add or scan a card first to pull sold comps.', 'warn');
-        return;
-      }
-
-      const host = compMarketplace === 'com' ? 'www.ebay.com' : 'www.ebay.ca';
-      // LH_Sold=1 + LH_Complete=1 + _sop=13 sorts by Ended Recently (Last Sold) on eBay.ca / eBay.com
-      const url = `https://${host}/sch/i.html?_nkw=${encodeURIComponent(query)}&LH_Sold=1&LH_Complete=1&_sop=13`;
-      window.open(url, '_blank', 'noopener,noreferrer');
-      say(`Opened ${host} last-sold comps (${variant}) for "${query}".`, 'ok');
-    }
-
-    $('compSiteSwitch').onchange = e => {
-      compMarketplace = e.target.checked ? 'com' : 'ca';
-      syncCompMarketplaceUi();
-      saveEbaySettings();
-      renderWorkspace();
-      const domain = compMarketplace === 'com' ? 'ebay.com' : 'ebay.ca';
-      say(`Sales comps switch set to ${domain} (3-5 sold average).`, 'ok');
-    };
-
-    $('pullCompsBtn').onclick = pullCompsForSelectedOrFirstCard;
-
-    function saveEbaySettings() {
-      const format = $('ebayFormat').value;
-      if (format === 'Chinese') savedAuctionStart = $('ebayStartPrice').value || '0.99';
-      else savedBinPrice = $('ebayStartPrice').value || '19.99';
-
-      const cfg = {
-        action: $('ebayAction').value,
-        format,
-        auctionStart: savedAuctionStart,
-        binPrice: savedBinPrice,
-        binOptional: $('ebayBinPrice').value,
-        duration: $('ebayDuration').value,
-        condition: $('ebayCondition').value,
-        category: $('ebayCategory').value.trim() || '183456',
-        location: $('ebayLocation').value,
-        shippingPolicy: $('ebayShippingPolicy').value.trim(),
-        paymentPolicy: $('ebayPaymentPolicy').value.trim(),
-        returnPolicy: $('ebayReturnPolicy').value.trim(),
-        compMarketplace,
-        ghRepo: $('ghRepo').value.trim(),
-        ghToken: $('ghToken').value.trim()
-      };
-
-      try {
-        localStorage.setItem(STORAGE_KEYS.EBAY_CFG, JSON.stringify(cfg));
-      } catch (_) {}
-    }
-
-    function restoreEbaySettings() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.EBAY_CFG);
-        if (raw) {
-          const cfg = JSON.parse(raw);
-          if (cfg.action) $('ebayAction').value = cfg.action;
-          const format = cfg.format === 'FixedPrice' ? 'FixedPrice' : 'Chinese';
-          $('ebayFormat').value = format;
-          if (cfg.auctionStart) savedAuctionStart = String(cfg.auctionStart);
-          if (cfg.binPrice) savedBinPrice = String(cfg.binPrice);
-          $('ebayStartPrice').value = format === 'Chinese' ? savedAuctionStart : savedBinPrice;
-          if (typeof cfg.binOptional === 'string') $('ebayBinPrice').value = cfg.binOptional;
-          if (cfg.duration) $('ebayDuration').value = cfg.duration;
-          if (cfg.condition) $('ebayCondition').value = cfg.condition;
-          if (cfg.category) $('ebayCategory').value = cfg.category;
-          if (cfg.location) $('ebayLocation').value = cfg.location;
-          if (typeof cfg.shippingPolicy === 'string') $('ebayShippingPolicy').value = cfg.shippingPolicy;
-          if (typeof cfg.paymentPolicy === 'string') $('ebayPaymentPolicy').value = cfg.paymentPolicy;
-          if (typeof cfg.returnPolicy === 'string') $('ebayReturnPolicy').value = cfg.returnPolicy;
-          if (cfg.compMarketplace === 'com' || cfg.compMarketplace === 'ca') compMarketplace = cfg.compMarketplace;
-          if (cfg.ghRepo) $('ghRepo').value = cfg.ghRepo;
-          if (cfg.ghToken) $('ghToken').value = cfg.ghToken;
-        }
-      } catch (_) {}
-      syncCompMarketplaceUi();
-      syncEbayUi();
-    }
-
-    restoreEbaySettings();
-
-    function blobToBase64Data(blob) {
-      return new Promise((resolve, reject) => {
-        const fr = new FileReader();
-        fr.onload = () => {
-          const s = String(fr.result || '');
-          const idx = s.indexOf(',');
-          resolve(idx >= 0 ? s.slice(idx + 1) : s);
-        };
-        fr.onerror = () => reject(new Error('Could not encode PNG blob to base64'));
-        fr.readAsDataURL(blob);
-      });
-    }
-
-    async function uploadCollageToGitHub({ repo, path, blob, token }) {
-      const cleanRepo = String(repo || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\/+$/, '');
-      if (!/^[^/\s]+\/[^/\s]+$/.test(cleanRepo)) {
-        throw new Error('GitHub Repo must follow "owner/repo" format (e.g., nntn71-cell/card-images).');
-      }
-
-      const encodedPath = path.split('/').map(encodeURIComponent).join('/');
-      const apiUrl = `https://api.github.com/repos/${cleanRepo}/contents/${encodedPath}`;
-      const headers = {
-        Accept: 'application/vnd.github+json',
-        Authorization: `Bearer ${token}`,
-        'X-GitHub-Api-Version': '2022-11-28',
-        'Content-Type': 'application/json'
-      };
-
-      let existingSha = null;
-      const headRes = await fetch(`${apiUrl}?ref=main`, { headers });
-      if (headRes.ok) {
-        const existing = await headRes.json();
-        if (existing?.sha) existingSha = existing.sha;
-      } else if (headRes.status !== 404) {
-        let detail = `GitHub lookup failed (HTTP ${headRes.status})`;
-        try {
-          const j = await headRes.json();
-          if (j?.message) detail = `GitHub: ${j.message}`;
-        } catch (_) {}
-        throw new Error(detail);
-      }
-
-      const base64Content = await blobToBase64Data(blob);
-      const putPayload = {
-        message: `Upload ${path} via Card Collage Pro`,
-        content: base64Content,
-        branch: 'main'
-      };
-      if (existingSha) putPayload.sha = existingSha;
-
-      const putRes = await fetch(apiUrl, {
-        method: 'PUT',
-        headers,
-        body: JSON.stringify(putPayload)
-      });
-
-      if (!putRes.ok) {
-        let detail = `GitHub upload failed (HTTP ${putRes.status})`;
-        try {
-          const j = await putRes.json();
-          if (j?.message) detail = `GitHub: ${j.message}`;
-        } catch (_) {}
-        throw new Error(detail);
-      }
-
-      return `https://raw.githubusercontent.com/${cleanRepo}/main/${encodedPath}`;
-    }
-
-    function escapeCsvCell(val) {
+    /* ---------- CSV Export ---------- */
+    function escapeCsvField(val) {
       const str = String(val ?? '');
       if (/[",\n\r]/.test(str)) {
         return `"${str.replace(/"/g, '""')}"`;
@@ -2936,50 +2278,298 @@
       return str;
     }
 
-    $('exportEbayCsvBtn').onclick = async () => {
+    $('exportCsv').onclick = () => {
+      const activePhotos = photos.filter(p => !p.deleted);
+      if (!activePhotos.length) {
+        say('No active cards to export to CSV.', true);
+        return;
+      }
+      const batch = ($('batchName').value || 'pkmn-batch-01').trim() || 'pkmn-batch-01';
+      const headers = ['Batch', 'SKU', 'Title', 'Card Details', 'Listing Price', 'Market Price', 'Qty', 'Condition', 'Status'];
+      const rows = activePhotos.map(p => [
+        batch,
+        p.sku,
+        p.title || '',
+        p.compactInfo || '',
+        Number(p.price || 0).toFixed(2),
+        Number(p.marketPrice || 0).toFixed(2),
+        Math.max(1, Number(p.qty) || 1),
+        p.condition || 'Near Mint',
+        p.listed ? 'Listed' : 'Not listed'
+      ]);
+
+      const csvContent = [headers, ...rows]
+        .map(r => r.map(escapeCsvField).join(','))
+        .join('\r\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      triggerDownload(`${batch}.csv`, blob);
+      say(`Exported ${activePhotos.length} rows to ${batch}.csv.`);
+    };
+
+    /* ---------- Collage Generation & Downloads ---------- */
+    async function buildCollageArtifacts(photoSetFilter = 'all') {
+      const list = getActivePairs();
+      if (!list.length) return [];
+
+      const { ext } = getOutputSpec();
+      const fronts = list.map(p => p[0]);
+      const backs = list.map(p => p[1]);
+      const cols = Math.min(list.length, Number($('cols').value) || Math.ceil(Math.sqrt(list.length * 1.4)));
+      const title = $('title').value.trim();
+      const showNums = $('nums').value === '1';
+
+      const built = [];
+
+      if (photoSetFilter === 'all' || photoSetFilter === 'paired') {
+        const perPairImage = Number($('pairCount').value) || 1;
+        const groupedPairs = [];
+        for (let i = 0; i < list.length; i += perPairImage) {
+          groupedPairs.push(list.slice(i, i + perPairImage));
+        }
+
+        for (let i = 0; i < groupedPairs.length; i++) {
+          const group = groupedPairs[i];
+          const firstCardNum = i * perPairImage + 1;
+          const lastCardNum = firstCardNum + group.length - 1;
+          const paddedNum = String(i + 1).padStart(2, '0');
+          const label = group.length === 2
+            ? `Paired Collage ${i + 1} (Cards ${firstCardNum} & ${lastCardNum})`
+            : `Paired Collage ${i + 1} (Card ${firstCardNum})`;
+
+          const canvas = renderPairedOutput(group);
+          const blob = await canvasToOutputBlob(canvas);
+          built.push({
+            kind: 'pair',
+            name: `paired-collage-${paddedNum}.${ext}`,
+            canvas,
+            blob,
+            label
+          });
+        }
+      }
+
+      if (photoSetFilter === 'all' || photoSetFilter === 'sheets') {
+        const frontCanvas = renderSheet(fronts, medianAspectRatio(fronts), cols, title, showNums);
+        const frontBlob = await canvasToOutputBlob(frontCanvas);
+        built.push({
+          kind: 'front',
+          name: `fronts.${ext}`,
+          canvas: frontCanvas,
+          blob: frontBlob,
+          label: 'All fronts'
+        });
+
+        const backCanvas = renderSheet(backs, medianAspectRatio(backs), cols, title, showNums);
+        const backBlob = await canvasToOutputBlob(backCanvas);
+        built.push({
+          kind: 'back',
+          name: `backs.${ext}`,
+          canvas: backCanvas,
+          blob: backBlob,
+          label: 'All backs'
+        });
+      }
+
+      return built;
+    }
+
+    async function appendOutputCard(targetId, filename, c, label = '', prebuiltBlob = null) {
+      const blob = prebuiltBlob || await canvasToOutputBlob(c);
+      const url = URL.createObjectURL(blob);
+      urls.push(url);
+      outputs.push({ name: filename, blob });
+
+      const fig = document.createElement('figure');
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = filename;
+
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.textContent = `Save ${filename}`;
+      saveBtn.onclick = () => triggerDownload(filename, blob);
+
+      const info = document.createElement('figcaption');
+      info.className = 'muted';
+      const kb = blob.size / 1024;
+      const sizeStr = kb < 1024 ? `${Math.round(kb)} KB` : `${(kb / 1024).toFixed(1)} MB`;
+      const dims = `${c.width} × ${c.height} px, ${sizeStr}`;
+      info.textContent = label ? `${label}: ${dims}` : dims;
+
+      fig.append(img, info, saveBtn);
+      $(targetId).append(fig);
+    }
+
+    async function makeCollages() {
+      if (busy || adding || !photos.length) return;
+      const list = getActivePairs();
+      if (!list.length) {
+        say('All cards are marked Deleted. Restore at least one card to build collages.', true);
+        return;
+      }
+
+      busy = true;
+      $('make').disabled = true;
+      clearResults();
+
+      try {
+        say('Making collages…');
+        const built = await buildCollageArtifacts('all');
+        for (const item of built) {
+          const targetId = item.kind === 'front' ? 'frontOut' : item.kind === 'back' ? 'backOut' : 'pairOut';
+          await appendOutputCard(targetId, item.name, item.canvas, item.kind === 'pair' ? item.label : '', item.blob);
+        }
+
+        $('results').hidden = false;
+        say(`Done. ${outputs.length} images ready.`);
+        $('results').scrollIntoView({ behavior: 'smooth' });
+      } catch (err) {
+        say(`Couldn't finish: ${err.message}. Try fewer cards at once.`, true);
+      } finally {
+        busy = false;
+        $('make').disabled = false;
+      }
+    }
+
+    /* ---------- GitHub Image Auto-Hosting & eBay.ca Seller Hub CSV Exporter ---------- */
+    function blobToBase64Content(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const idx = result.indexOf(',');
+          resolve(idx >= 0 ? result.slice(idx + 1) : result);
+        };
+        reader.onerror = () => reject(new Error('Failed reading collage image data'));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function sanitizeRepoSegment(raw, fallback = 'pkmn-batch-01') {
+      const cleaned = String(raw || '')
+        .trim()
+        .replace(/[^a-zA-Z0-9._-]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+      return cleaned || fallback;
+    }
+
+    async function uploadBlobToGitHub({ repo, branch = 'main', path, blob, token, message }) {
+      const cleanRepo = String(repo || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\/+$/, '');
+      if (!/^[^/\s]+\/[^/\s]+$/.test(cleanRepo)) {
+        throw new Error('GitHub repo must be in "owner/repo" format (e.g. nntn71-cell/card-images).');
+      }
+
+      const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+      const apiBase = `https://api.github.com/repos/${cleanRepo}/contents/${encodedPath}`;
+      const headers = {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${token}`,
+        'X-GitHub-Api-Version': '2022-11-28',
+        'Content-Type': 'application/json'
+      };
+
+      // Look up existing file SHA if re-exporting the same batch folder
+      let existingSha = null;
+      const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}`, { headers });
+      if (getRes.ok) {
+        const existingJson = await getRes.json();
+        if (existingJson?.sha) existingSha = existingJson.sha;
+      } else if (getRes.status !== 404) {
+        let detail = `GitHub lookup failed (HTTP ${getRes.status})`;
+        try {
+          const errJson = await getRes.json();
+          if (errJson?.message) detail = `GitHub: ${errJson.message}`;
+        } catch (_) {
+          // Ignore JSON parse errors
+        }
+        throw new Error(detail);
+      }
+
+      const contentBase64 = await blobToBase64Content(blob);
+      const putBody = {
+        message: message || `Upload ${path}`,
+        content: contentBase64,
+        branch
+      };
+      if (existingSha) putBody.sha = existingSha;
+
+      const putRes = await fetch(apiBase, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(putBody)
+      });
+
+      if (!putRes.ok) {
+        let detail = `GitHub upload failed (HTTP ${putRes.status})`;
+        try {
+          const errJson = await putRes.json();
+          if (errJson?.message) detail = `GitHub: ${errJson.message}`;
+        } catch (_) {
+          // Ignore JSON parse errors
+        }
+        throw new Error(detail);
+      }
+
+      return `https://raw.githubusercontent.com/${cleanRepo}/${encodeURIComponent(branch)}/${encodedPath}`;
+    }
+
+    function deriveDefaultLotTitle(activeCards) {
+      const manualLot = ($('ebayLotTitle').value || '').trim();
+      if (manualLot) return manualLot.slice(0, MAX_EBAY_TITLE_LEN);
+
+      const cardNames = activeCards
+        .map(p => (p.compactInfo || p.title || '').split(' - ')[0].trim())
+        .filter(Boolean)
+        .slice(0, 4);
+
+      const countStr = `${activeCards.length} Card Lot`;
+      if (cardNames.length) {
+        return `Pokemon TCG ${countStr} ${cardNames.join(', ')}`.slice(0, MAX_EBAY_TITLE_LEN);
+      }
+      return `Pokemon TCG Assorted ${countStr} Sleeved Cards`.slice(0, MAX_EBAY_TITLE_LEN);
+    }
+
+    async function exportEbayCaLotCsv({ uploadToGitHub = true } = {}) {
       if (busy || adding) return;
-      const cards = getActiveCards();
-      if (!cards.length) {
-        say('Add at least one active card before exporting an eBay.ca CSV.', 'warn');
+      const activeCards = photos.filter(p => !p.deleted);
+      if (!activeCards.length) {
+        say('Add at least one active card before exporting an eBay.ca CSV.', true);
         return;
       }
 
       const token = ($('ghToken').value || '').trim();
       const repo = ($('ghRepo').value || '').trim();
-      const batchSlug = sanitizeSegment($('batchName').value, 'pkmn-batch-01');
+      const shouldUpload = uploadToGitHub && Boolean(token);
 
       busy = true;
-      $('exportEbayCsvBtn').disabled = true;
+      $('exportEbayCsv').disabled = true;
+      $('exportEbayCsvLocal').disabled = true;
 
       try {
+        const batchSlug = sanitizeRepoSegment($('batchName').value, 'pkmn-batch-01');
+        const photoSet = $('ebayPhotoSet').value || 'all';
         const picUrls = [];
 
-        if (token) {
-          $('ebayExportStatus').textContent = 'Preparing full-resolution lossless PNG collages for GitHub upload…';
-          say('Building full-resolution lossless PNG collages…');
+        if (shouldUpload) {
+          $('ebayExportStatus').textContent = 'Building full-resolution collages for GitHub upload…';
+          say('Building collages for eBay.ca auto-host…');
+          const builtArtifacts = await buildCollageArtifacts(photoSet);
+          const cappedArtifacts = builtArtifacts.slice(0, MAX_EBAY_PICS);
 
-          if (!collages.length) {
-            collages = await buildAllLosslessCollages();
-            activeCollageTab = 'pairs';
-            selectedPairIdx = 0;
-            $('collageStats').textContent = `${collages.length} lossless PNG files ready (${cards.length} paired cards + sheets).`;
-            $('collageSection').hidden = false;
-            updateCollageViewer();
-          }
+          for (let i = 0; i < cappedArtifacts.length; i++) {
+            const item = cappedArtifacts[i];
+            const statusMsg = `Uploading collage ${i + 1}/${cappedArtifacts.length} (${item.name}) to ${repo}…`;
+            $('ebayExportStatus').textContent = statusMsg;
+            say(statusMsg);
 
-          const uploadSlice = collages.slice(0, MAX_EBAY_PICS);
-          for (let i = 0; i < uploadSlice.length; i++) {
-            const item = uploadSlice[i];
-            const repoPath = `batches/${batchSlug}/${item.name}`;
-            const msg = `Uploading ${i + 1}/${uploadSlice.length} (${repoPath}) to ${repo}…`;
-            $('ebayExportStatus').textContent = msg;
-            say(msg);
-
-            const rawUrl = await uploadCollageToGitHub({
+            const rawUrl = await uploadBlobToGitHub({
               repo,
-              path: repoPath,
+              branch: 'main',
+              path: `batches/${batchSlug}/${item.name}`,
               blob: item.blob,
-              token
+              token,
+              message: `Upload ${batchSlug}/${item.name} via Card Collage Pro`
             });
             picUrls.push(rawUrl);
           }
@@ -2988,22 +2578,20 @@
         const action = $('ebayAction').value || 'Draft';
         const format = $('ebayFormat').value || 'Chinese';
         const duration = $('ebayDuration').value || (format === 'Chinese' ? 'Days_7' : 'GTC');
-        const startPrice = Math.max(0.01, Number($('ebayStartPrice').value) || 0.99).toFixed(2);
+        const startPriceNum = Math.max(0.01, Number($('ebayStartPrice').value) || 0.99);
+        const startPrice = startPriceNum.toFixed(2);
+
         const binRaw = ($('ebayBinPrice').value || '').trim();
         const binPrice = format === 'Chinese' && binRaw && Number(binRaw) > 0
           ? Number(binRaw).toFixed(2)
           : '';
-        const conditionId = $('ebayCondition').value || '3000';
-        const categoryId = ($('ebayCategory').value || '183456').trim() || '183456';
-        const location = ($('ebayLocation').value || 'Chatsworth, ON, Canada').trim();
-        const shippingProfile = ($('ebayShippingPolicy').value || '').trim();
-        const paymentProfile = ($('ebayPaymentPolicy').value || '').trim();
-        const returnProfile = ($('ebayReturnPolicy').value || '').trim();
-        const lotTitle = ($('ebayLotTitle').value || '').trim().slice(0, MAX_EBAY_TITLE_LEN)
-          || `Pokemon TCG ${cards.length} Card Lot Assorted Singles`;
-        const { html } = buildEbayDescriptions();
 
-        const csvHeader = [
+        const conditionId = $('ebayCondition').value || '3000';
+        const lotTitle = deriveDefaultLotTitle(activeCards);
+        const { fullHtml } = buildEbayDescriptionHtml();
+        const location = ($('ebayLocation').value || 'Ontario, Canada').trim();
+
+        const headers = [
           '*Action(SiteID=Canada|Country=CA|Currency=CAD|Version=1193)',
           'CustomLabel',
           '*Category',
@@ -3018,18 +2606,20 @@
           'BuyItNowPrice',
           '*Duration',
           '*Location',
-          'ShippingProfileName',
-          'PaymentProfileName',
-          'ReturnProfileName'
+          'ShippingType',
+          'ShippingService-1:Option',
+          'ShippingService-1:Cost',
+          'DispatchTimeMax',
+          'ReturnsAcceptedOption'
         ];
 
-        const csvRow = [
+        const row = [
           action,
           batchSlug,
-          categoryId,
+          '183456',
           lotTitle,
           '',
-          html,
+          fullHtml,
           conditionId,
           picUrls.join('|'),
           '1',
@@ -3038,148 +2628,151 @@
           binPrice,
           duration,
           location,
-          shippingProfile,
-          paymentProfile,
-          returnProfile
+          'Flat',
+          'CA_PostLettermail',
+          '3.50',
+          '2',
+          'ReturnsNotAccepted'
         ];
 
-        const csvText = '\uFEFF' + [csvHeader, csvRow]
-          .map(cols => cols.map(escapeCsvCell).join(','))
+        const csvContent = '\uFEFF' + [headers, row]
+          .map(r => r.map(escapeCsvField).join(','))
           .join('\r\n');
 
         const csvFilename = `${batchSlug}-ebay-ca-${format === 'Chinese' ? 'auction' : 'bin'}.csv`;
-        const csvBlob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
-        triggerDownload(csvFilename, csvBlob);
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        triggerDownload(csvFilename, blob);
 
-        const doneMsg = token
-          ? `Exported ${csvFilename} with ${picUrls.length} hosted GitHub image URL${picUrls.length === 1 ? '' : 's'} for eBay.ca Seller Hub.`
-          : `Exported ${csvFilename} with blank PicURL (enter a GitHub token to auto-host images or attach collages manually).`;
+        const summary = shouldUpload
+          ? `Exported ${csvFilename} with ${picUrls.length} auto-hosted GitHub image URL${picUrls.length === 1 ? '' : 's'} ready for eBay.ca Seller Hub.`
+          : `Exported ${csvFilename} (blank PicURL — add a GitHub token to auto-host images or drag collages into your eBay.ca draft).`;
 
-        $('ebayExportStatus').textContent = doneMsg;
-        say(doneMsg, 'ok');
+        $('ebayExportStatus').textContent = summary;
+        say(summary);
       } catch (err) {
-        const errMsg = `eBay.ca CSV export failed: ${err.message}`;
+        const errMsg = `eBay.ca CSV export error: ${err.message}`;
         $('ebayExportStatus').textContent = errMsg;
-        say(errMsg, 'err');
+        say(errMsg, true);
       } finally {
         busy = false;
-        $('exportEbayCsvBtn').disabled = false;
+        $('exportEbayCsv').disabled = false;
+        $('exportEbayCsvLocal').disabled = false;
       }
-    };
+    }
 
     $('ebayFormat').onchange = () => {
-      syncEbayUi({ formatSwitched: true });
+      syncEbayExportUi({ formatChanged: true });
       saveEbaySettings();
     };
 
-    ['ebayAction', 'ebayDuration', 'ebayCondition'].forEach(id => {
+    ['ebayDuration', 'ebayAction', 'ebayCondition', 'ebayPhotoSet'].forEach(id => {
       $(id).onchange = () => {
-        syncEbayUi();
+        syncEbayExportUi();
         saveEbaySettings();
       };
     });
 
-    $('ebayLotTitle').oninput = () => {
-      userEditedLotTitle = true;
-      syncEbayUi();
-    };
-
-    ['ebayStartPrice', 'ebayBinPrice', 'ebayCategory', 'ebayLocation', 'ebayShippingPolicy', 'ebayPaymentPolicy', 'ebayReturnPolicy', 'ghRepo', 'ghToken'].forEach(id => {
+    ['ebayLotTitle', 'ebayStartPrice', 'ebayBinPrice', 'ebayLocation', 'ghRepo', 'ghToken'].forEach(id => {
       $(id).oninput = () => {
-        syncEbayUi();
+        syncEbayExportUi();
         saveEbaySettings();
       };
     });
 
-    /* ---------- Synthetic Sample Pokémon Card Generator ---------- */
-    function makeSampleCard(idx, isBack) {
-      const c = createCanvas(750, 1050);
+    $('exportEbayCsv').onclick = () => exportEbayCaLotCsv({ uploadToGitHub: true });
+    $('exportEbayCsvLocal').onclick = () => exportEbayCaLotCsv({ uploadToGitHub: false });
+
+    /* ---------- Sample Cards Generator ---------- */
+    function buildSampleCard(num, isBack) {
+      const c = createCanvas(500, 700);
       const ctx = c.getContext('2d');
-      const hue = (idx * 72) % 360;
+      const hue = (num * 67) % 360;
 
-      ctx.fillStyle = isBack ? '#1d4ed8' : `hsl(${hue} 66% 42%)`;
-      ctx.fillRect(0, 0, 750, 1050);
+      ctx.fillStyle = `hsl(${hue} 60% ${isBack ? 85 : 40}%)`;
+      ctx.fillRect(0, 0, 500, 700);
 
-      ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 32;
-      ctx.strokeRect(16, 16, 718, 1018);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 28;
+      ctx.strokeRect(14, 14, 472, 672);
 
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = isBack ? '#17202e' : '#ffffff';
       ctx.textAlign = 'center';
-      ctx.font = '700 104px sans-serif';
-      ctx.fillText(`CARD #${idx}`, 375, 470);
-      ctx.font = '600 56px sans-serif';
-      ctx.fillText(isBack ? 'CARD BACK' : 'CARD FRONT', 375, 565);
-      ctx.font = '500 40px sans-serif';
-      ctx.fillText('SAMPLE SCAN', 375, 920);
+      ctx.font = '700 90px sans-serif';
+      ctx.fillText(`CARD ${num}`, 250, 340);
+      ctx.font = '600 50px sans-serif';
+      ctx.fillText(isBack ? 'BACK' : 'FRONT', 250, 430);
+      ctx.fillText('SAMPLE', 250, 620);
 
-      return c;
+      return {
+        name: `sample-${num}-${isBack ? 'back' : 'front'}.jpg`,
+        img: c
+      };
     }
 
+    /* ---------- Event Listeners ---------- */
+    $('file').onchange = e => {
+      addFiles(e.target.files).then(() => {
+        e.target.value = '';
+      });
+    };
+
+    // Sample cards start with blank title/compactInfo fields until scanned or typed
     $('sample').onclick = () => {
       if (busy || adding) return;
       if (photos.some(p => !p.sample)) {
-        say('Click "Remove all" first before loading sample cards.', 'warn');
+        say('Remove uploaded photos first to load samples.', true);
         return;
       }
-
       $('mode').value = 'alt';
-      userEditedLotTitle = false;
-      photos = [];
+      const samplePrices = [
+        { price: 226, market: 145.59, qty: 2, listed: true },
+        { price: 161, market: 79.56, qty: 1, listed: true },
+        { price: 108, market: 52.89, qty: 5, listed: false },
+        { price: 108, market: 50.45, qty: 5, listed: true },
+        { price: 82, market: 40.5, qty: 3, listed: false },
+        { price: 24, market: 18.2, qty: 1, listed: false }
+      ];
 
-      for (let i = 1; i <= 4; i++) {
-        photos.push(createCardItem({
-          name: `sample_${i}_front.png`,
-          img: makeSampleCard(i, false),
+      photos = samplePrices.map((preset, idx) => {
+        const front = buildSampleCard(idx + 1, false);
+        const rec = makeCardRecord({
+          name: front.name,
+          img: front.img,
           sample: true,
-          indexHint: i - 1
-        }));
-        photos.push(createCardItem({
-          name: `sample_${i}_back.png`,
-          img: makeSampleCard(i, true),
-          sample: true,
-          indexHint: i - 1
-        }));
-      }
-
-      renderWorkspace();
-    };
-
-    /* ---------- Global Controls & Drag-and-Drop ---------- */
-    $('file').onchange = e => {
-      handleFilesAdded(e.target.files).then(() => {
-        e.target.value = '';
+          indexHint: idx
+        });
+        rec.price = preset.price;
+        rec.marketPrice = preset.market;
+        rec.qty = preset.qty;
+        rec.listed = preset.listed;
+        return rec;
       });
+      refresh();
     };
 
     $('clear').onclick = () => {
       if (busy || adding) return;
       photos = [];
-      userEditedLotTitle = false;
-      renderWorkspace();
+      orderChosen = false;
+      refresh();
     };
 
-    $('mode').onchange = renderWorkspace;
+    $('mode').onchange = () => {
+      orderChosen = true;
+      refresh();
+    };
 
-    $('batchName').oninput = e => {
-      try {
-        localStorage.setItem(STORAGE_KEYS.BATCH_NAME, e.target.value.trim());
-      } catch (_) {}
+    $('batchName').oninput = () => {
       reindexSkus();
-      renderWorkspace();
-    };
-
-    $('split').oninput = e => {
-      $('splitOut').textContent = e.target.value;
-      renderWorkspace();
+      refresh();
     };
 
     $('selectAllRows').onchange = e => {
       const checked = e.target.checked;
       photos.forEach(p => {
-        if (matchesFilter(p)) p.selected = checked;
+        if (rowMatchesFilter(p)) p.selected = checked;
       });
-      renderWorkspace();
+      refresh();
     };
 
     document.querySelectorAll('.filter-tab').forEach(tab => {
@@ -3188,20 +2781,35 @@
         document.querySelectorAll('.filter-tab').forEach(t => {
           t.classList.toggle('active', t === tab);
         });
-        renderWorkspace();
+        refresh();
       };
     });
 
-    const drop = $('drop');
-    drop.ondragover = e => {
-      e.preventDefault();
-      drop.classList.add('over');
+    ['pairCount', 'cols', 'gap', 'bg', 'title', 'nums', 'size', 'outputFormat', 'quality'].forEach(id => {
+      $(id).onchange = clearResults;
+    });
+
+    $('split').oninput = e => {
+      $('splitOut').textContent = e.target.value;
+      refresh();
     };
-    drop.ondragleave = () => drop.classList.remove('over');
-    drop.ondrop = e => {
+
+    $('quality').oninput = e => {
+      $('qOut').textContent = e.target.value;
+    };
+
+    $('make').onclick = makeCollages;
+
+    const dropzone = $('drop');
+    dropzone.ondragover = e => {
       e.preventDefault();
-      drop.classList.remove('over');
-      handleFilesAdded(e.dataTransfer.files);
+      dropzone.classList.add('over');
+    };
+    dropzone.ondragleave = () => dropzone.classList.remove('over');
+    dropzone.ondrop = e => {
+      e.preventDefault();
+      dropzone.classList.remove('over');
+      addFiles(e.dataTransfer.files);
     };
   </script>
 </body>
