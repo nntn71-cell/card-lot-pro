@@ -520,6 +520,32 @@
       padding: 5px 7px !important;
     }
 
+    .comp-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 118px;
+    }
+
+    .comp-meta {
+      font-size: 10.5px;
+      line-height: 1.25;
+      color: var(--muted);
+      max-width: 155px;
+      word-break: break-word;
+    }
+
+    .comp-link {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .comp-link:hover {
+      text-decoration: underline;
+    }
+
     .status-badge {
       display: inline-block;
       font-size: 11px;
@@ -746,6 +772,7 @@
             </select>
           </label>
           <button id="applyVariantBtn" type="button" title="Apply Normal, Holo, or Reverse Holo to selected cards for accurate comps">Apply to selected</button>
+          <button id="refreshCompsBtn" type="button" title="Re-fetch live eBay sold comps in CAD using Google Search for selected (or all) cards">Refresh Comps</button>
           <button id="buildCollagesBtn" type="button">Build Lossless Collages</button>
         </div>
       </div>
@@ -1422,7 +1449,8 @@
         variant: 'Normal',
         title: '',
         details: '',
-        priceCad: 0
+        priceCad: 0,
+        compSummary: ''
       };
     }
 
@@ -1692,16 +1720,20 @@
         scanOneBtn.textContent = 'Scan';
         scanOneBtn.onclick = async () => {
           if (busy || adding) return;
+          busy = true;
           scanOneBtn.disabled = true;
           scanOneBtn.textContent = '…';
+          say(`Scanning ${primary.sku}…`);
           try {
             await scanBatch([{ primary, frontImg: frontItem?.img, backImg: backItem?.img }]);
             renderWorkspace();
+            say(`Scanned ${primary.sku}: ${primary.details || primary.title || 'Done'} (${formatCad(primary.priceCad)} CAD)`, 'ok');
           } catch (err) {
             primary.scanState = 'error';
             say(formatGeminiDiagnostic(err), 'err');
             renderWorkspace();
           } finally {
+            busy = false;
             scanOneBtn.disabled = false;
             scanOneBtn.textContent = 'Scan';
           }
@@ -1826,32 +1858,11 @@
           countBadge.textContent = `${len}/${MAX_EBAY_TITLE_LEN}`;
           countBadge.classList.toggle('over', len > MAX_EBAY_TITLE_LEN);
         };
-        syncLen();
-
-        titleInput.oninput = () => {
-          primary.title = titleInput.value;
-          syncLen();
-          refreshEbayDescription();
-          syncDefaultLotTitle();
-        };
-        topRow.append(titleInput, countBadge);
-
-        const detInput = document.createElement('input');
-        detInput.type = 'text';
-        detInput.className = 'details-input';
-        detInput.placeholder = 'Player Name, #Card #, Set';
-        detInput.value = primary.details || '';
-        detInput.oninput = () => {
-          primary.details = detInput.value;
-          refreshEbayDescription();
-          syncDefaultLotTitle();
-        };
-
-        infoBox.append(topRow, detInput);
-        tdInfo.append(infoBox);
-
-        // Est. CAD Price
+        // Est. CAD Price + Last Sold eBay.ca Comps
         const tdPrice = document.createElement('td');
+        const compWrap = document.createElement('div');
+        compWrap.className = 'comp-cell';
+
         const pInput = document.createElement('input');
         pInput.type = 'number';
         pInput.className = 'price-input';
@@ -1863,7 +1874,28 @@
           pInput.value = primary.priceCad.toFixed(2);
           updateCountsAndTotal();
         };
-        tdPrice.append(pInput);
+        compWrap.append(pInput);
+
+        if (primary.compSummary) {
+          const metaEl = document.createElement('span');
+          metaEl.className = 'comp-meta';
+          metaEl.textContent = primary.compSummary;
+          compWrap.append(metaEl);
+        }
+
+        const qText = buildCardCompQuery(primary);
+        if (qText) {
+          const host = compMarketplace === 'com' ? 'www.ebay.com' : 'www.ebay.ca';
+          const soldLink = document.createElement('a');
+          soldLink.className = 'comp-link';
+          soldLink.href = `https://${host}/sch/i.html?_nkw=${encodeURIComponent(qText)}&LH_Sold=1&LH_Complete=1&_sop=13`;
+          soldLink.target = '_blank';
+          soldLink.rel = 'noopener noreferrer';
+          soldLink.textContent = `View ${compMarketplace === 'com' ? 'ebay.com' : 'ebay.ca'} sold ↗`;
+          compWrap.append(soldLink);
+        }
+
+        tdPrice.append(compWrap);
 
         // Status
         const tdSt = document.createElement('td');
@@ -1919,7 +1951,13 @@
       let num = String(raw.cardNumber || raw.number || '').trim();
       if (num && !num.startsWith('#')) num = `#${num}`;
       const set = String(raw.setName || raw.set || '').trim();
-      const priceCad = Math.max(0, Number(raw.estimatedCad ?? raw.priceCad ?? 0) || 0);
+      const recentSales = Array.isArray(raw.recentSoldCad)
+        ? raw.recentSoldCad.map(v => Number(v)).filter(v => Number.isFinite(v) && v > 0)
+        : [];
+      const fallbackEst = Math.max(0, Number(raw.estimatedCad ?? raw.priceCad ?? 0) || 0);
+      const priceCad = recentSales.length ? computeMedian(recentSales) : fallbackEst;
+      const compSummary = String(raw.compSummary || '').trim()
+        || (recentSales.length ? `Sold CAD: ${recentSales.slice(0, 4).map(v => `$${v.toFixed(2)}`).join(', ')}` : '');
 
       // Strictly Player Name, #Card #, Set — zero finish, centering, or condition text
       const details = [name, num, set].filter(Boolean).join(', ');
@@ -1929,7 +1967,22 @@
         .slice(0, MAX_EBAY_TITLE_LEN);
       const title = (String(raw.title || raw.ebayTitle || '').trim() || fallbackTitle).slice(0, MAX_EBAY_TITLE_LEN);
 
-      return { title, details, priceCad };
+      return { title, details, priceCad, compSummary };
+    }
+
+    function computeMedian(nums) {
+      if (!nums.length) return 0;
+      const sorted = [...nums].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      const med = sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+      return Math.round(med * 100) / 100;
+    }
+
+    function buildCardCompQuery(primary) {
+      const baseQuery = ((primary?.details || primary?.title || '').trim() || cleanNameFallback(primary?.name || ''));
+      const variant = normalizeVariantChoice(primary?.variant || 'Normal');
+      const variantTerm = variant === 'Normal' ? '' : ` ${variant}`;
+      return `${baseQuery}${variantTerm}`.replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
     }
 
     async function scanBatch(batchItems, onOneScanned = null) {
@@ -1938,20 +1991,28 @@
       const compHost = compMarketplace === 'com' ? 'ebay.com' : 'ebay.ca';
       const prompt = [
         `Identify each of the ${batchItems.length} trading cards in exact order (1-based index).`,
-        'Return ONLY three card identification fields plus estimatedCad:',
+        `For EACH card, run a targeted Google Search specifically on site:${compHost} for completed/sold listings (query pattern: site:${compHost} "<Player/Pokemon Name>" "<Card #>" "<Set>" "<Variant>" "Sold") to find the LAST SOLD prices in CAD.`,
+        'Rules for last-sold comps:',
+        '- ONLY use completed/sold raw ungraded single card sales (exclude active unsold listings, PSA/BGS/CGC/TAG graded slabs, and multi-card lots).',
+        `- Extract up to 5 of the most recent sold prices in CAD (convert USD sold prices to CAD at ~1.38 if needed) into recentSoldCad, and compute their median in estimatedCad.`,
+        '- In compSummary, list the actual last sold prices/dates found (e.g., "Last sold: $2.50, $3.00, $2.25 CAD"). If no exact sold listing appears on Google, state "Est. raw bulk" and give a realistic raw CAD price.',
+        'Return ONLY three card identification fields plus recentSoldCad, estimatedCad, compSummary, and title:',
         '- index: 1-based card number in this batch',
         '- name: Player name (or character name) only',
-        '- cardNumber: Card number as printed (e.g., "#52")',
-        '- setName: Set/year/brand name only (e.g., "2026 Bowman")',
-        '- estimatedCad: Estimated raw market value in CAD (number)',
+        '- cardNumber: Card number as printed (e.g., "#52" or "#39/123")',
+        '- setName: Set/year/brand name only (e.g., "2026 Bowman" or "2007 Diamond & Pearl Mysterious Treasures")',
+        '- recentSoldCad: Array of recent sold prices in CAD (numbers)',
+        '- estimatedCad: Median of recentSoldCad in CAD (number)',
+        '- compSummary: Short note of the last sold prices in CAD',
         '- title: Short listing title under 80 characters using only player name, card #, and set',
-        `Do NOT include finish, parallel, base/foil labels, centering, or condition notes anywhere. Base valuation context on ${compHost} sold comps converted to CAD.`
+        'Do NOT include finish, parallel, base/foil labels, centering, or condition notes in name, cardNumber, setName, or details.'
       ].join(' ');
 
       const parts = [{ text: prompt }];
       batchItems.forEach((item, idx) => {
         const n = idx + 1;
-        parts.push({ text: `Card ${n} (SKU ${item.primary.sku}):` });
+        const variant = normalizeVariantChoice(item.primary.variant || 'Normal');
+        parts.push({ text: `Card ${n} (SKU ${item.primary.sku}, Variant for ${compHost} sold search: ${variant}):` });
         if (item.frontImg) {
           parts.push({ text: `Card ${n} FRONT:` });
           parts.push({ inlineData: { mimeType: 'image/jpeg', data: canvasToJpegBase64(item.frontImg, 860, 0.82) } });
@@ -1974,10 +2035,12 @@
                 name: { type: 'STRING' },
                 cardNumber: { type: 'STRING' },
                 setName: { type: 'STRING' },
+                recentSoldCad: { type: 'ARRAY', items: { type: 'NUMBER' } },
                 estimatedCad: { type: 'NUMBER' },
+                compSummary: { type: 'STRING' },
                 title: { type: 'STRING' }
               },
-              required: ['index', 'name', 'cardNumber', 'setName', 'estimatedCad', 'title']
+              required: ['index', 'name', 'cardNumber', 'setName', 'recentSoldCad', 'estimatedCad', 'compSummary', 'title']
             }
           }
         };
@@ -1986,6 +2049,7 @@
         }
         return {
           contents: [{ role: 'user', parts }],
+          tools: [{ google_search: {} }],
           generationConfig: genConfig
         };
       });
@@ -2009,6 +2073,7 @@
           target.primary.title = applyVariantToTitle(norm.title, target.primary.variant || 'Normal');
           target.primary.details = norm.details;
           target.primary.priceCad = norm.priceCad;
+          target.primary.compSummary = norm.compSummary;
           target.primary.scanState = 'scanned';
           if (typeof onOneScanned === 'function') {
             onOneScanned(target.primary, norm);
@@ -2094,6 +2159,117 @@
 
     $('scanAllBtn').onclick = () => runBatchScan({ selectedOnly: false });
     $('scanSelectedBtn').onclick = () => runBatchScan({ selectedOnly: true });
+
+    async function refreshGroundedComps() {
+      if (busy || adding || !photos.length) return;
+      const active = getActiveCards();
+      const anySelected = active.some(c => c.primary.selected);
+      const targets = anySelected ? active.filter(c => c.primary.selected) : active;
+
+      if (!targets.length) {
+        say('No active cards available to price.', 'warn');
+        return;
+      }
+
+      busy = true;
+      $('refreshCompsBtn').disabled = true;
+      $('scanAllBtn').disabled = true;
+      $('scanSelectedBtn').disabled = true;
+      $('buildCollagesBtn').disabled = true;
+
+      const compHost = compMarketplace === 'com' ? 'ebay.com' : 'ebay.ca';
+      const totalBatches = Math.ceil(targets.length / SCAN_BATCH_SIZE);
+      let updated = 0;
+
+      try {
+        for (let b = 0; b < totalBatches; b++) {
+          const chunk = targets.slice(b * SCAN_BATCH_SIZE, (b + 1) * SCAN_BATCH_SIZE);
+          say(`Fetching last sold ${compHost} comps (${b + 1}/${totalBatches})…`);
+
+          const prompt = [
+            `Use Google Search with site:${compHost} to find the LAST SOLD completed listings for each of the ${chunk.length} raw ungraded trading cards below.`,
+            'Rules:',
+            '- ONLY include completed/sold raw ungraded single card sales (exclude active unsold listings, PSA/BGS/CGC/TAG graded slabs, and multi-card lots).',
+            '- Match the exact Finish/Variant specified (Normal non-holo vs Holo vs Reverse Holo).',
+            '- Extract up to 5 of the most recent sold prices in CAD (convert USD sold prices to CAD at ~1.38 if needed) in recentSoldCad, return their median in estimatedCad, and list those last sold prices in compSummary (e.g., "Last sold: $2.50, $3.00 CAD").'
+          ].join(' ');
+
+          const cardLines = chunk.map((c, idx) => {
+            const desc = (c.primary.details || c.primary.title || '').trim() || cleanNameFallback(c.primary.name);
+            const variant = normalizeVariantChoice(c.primary.variant || 'Normal');
+            return `${idx + 1}. Search query: site:${compHost} "${desc}" ${variant === 'Normal' ? '' : `"${variant}"`} sold | Variant: ${variant}`;
+          }).join('\n');
+
+          const { json } = await invokeGeminiWithFallback(modelName => {
+            const genConfig = {
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    index: { type: 'INTEGER' },
+                    recentSoldCad: { type: 'ARRAY', items: { type: 'NUMBER' } },
+                    estimatedCad: { type: 'NUMBER' },
+                    compSummary: { type: 'STRING' }
+                  },
+                  required: ['index', 'recentSoldCad', 'estimatedCad', 'compSummary']
+                }
+              }
+            };
+            if (supportsZeroThinking(modelName)) {
+              genConfig.thinkingConfig = { thinkingBudget: 0 };
+            }
+            return {
+              contents: [{ role: 'user', parts: [{ text: `${prompt}\n\n${cardLines}` }] }],
+              tools: [{ google_search: {} }],
+              generationConfig: genConfig
+            };
+          });
+
+          const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+          let arr;
+          try {
+            arr = JSON.parse(rawText);
+          } catch (_) {
+            arr = JSON.parse(rawText.replace(/^```json\s*|\s*```$/g, '').trim());
+          }
+
+          (Array.isArray(arr) ? arr : []).forEach((entry, idx) => {
+            const matchIdx = Number(entry?.index) || (idx + 1);
+            const target = chunk[matchIdx - 1] || chunk[idx];
+            if (target) {
+              const recentSales = Array.isArray(entry?.recentSoldCad)
+                ? entry.recentSoldCad.map(v => Number(v)).filter(v => Number.isFinite(v) && v > 0)
+                : [];
+              const med = recentSales.length ? computeMedian(recentSales) : Math.max(0, Number(entry?.estimatedCad) || 0);
+              target.primary.priceCad = med;
+              target.primary.compSummary = String(entry?.compSummary || '').trim()
+                || (recentSales.length ? `Last sold: ${recentSales.slice(0, 4).map(v => `$${v.toFixed(2)}`).join(', ')} CAD` : '');
+              updated++;
+            }
+          });
+
+          updateCountsAndTotal();
+          if (b < totalBatches - 1) {
+            await new Promise(r => setTimeout(r, 250));
+          }
+        }
+
+        renderWorkspace();
+        say(`Updated last-sold ${compHost} comps for ${updated} card${updated === 1 ? '' : 's'}.`, 'ok');
+      } catch (err) {
+        say(formatGeminiDiagnostic(err), 'err');
+      } finally {
+        busy = false;
+        $('refreshCompsBtn').disabled = false;
+        $('scanAllBtn').disabled = false;
+        $('scanSelectedBtn').disabled = false;
+        $('buildCollagesBtn').disabled = false;
+      }
+    }
+
+    $('refreshCompsBtn').onclick = refreshGroundedComps;
 
     $('applyVariantBtn').onclick = () => {
       if (busy || adding) return;
@@ -2504,30 +2680,27 @@
     function pullCompsForSelectedOrFirstCard() {
       const activeCards = getActiveCards();
       const target = activeCards.find(c => c.primary.selected) || activeCards[0];
-      const baseQuery = target
-        ? ((target.primary.details || target.primary.title || '').trim() || cleanNameFallback(target.primary.name))
-        : '';
       const variant = normalizeVariantChoice(target?.primary?.variant || $('bulkVariantSelect')?.value || 'Normal');
-      const variantTerm = variant === 'Normal' ? '' : ` ${variant}`;
-      const query = `${baseQuery}${variantTerm}`.replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+      const query = target ? buildCardCompQuery(target) : '';
       if (!query) {
         say('Add or scan a card first to pull sold comps.', 'warn');
         return;
       }
 
       const host = compMarketplace === 'com' ? 'www.ebay.com' : 'www.ebay.ca';
-      // LH_Sold=1 + LH_Complete=1 filters for completed/sold sales comps on the selected eBay domain
-      const url = `https://${host}/sch/i.html?_nkw=${encodeURIComponent(query)}&LH_Sold=1&LH_Complete=1`;
+      // LH_Sold=1 + LH_Complete=1 + _sop=13 sorts by Ended Recently (Last Sold) on eBay.ca / eBay.com
+      const url = `https://${host}/sch/i.html?_nkw=${encodeURIComponent(query)}&LH_Sold=1&LH_Complete=1&_sop=13`;
       window.open(url, '_blank', 'noopener,noreferrer');
-      say(`Opened ${host} sold comps (${variant}) for "${query}".`, 'ok');
+      say(`Opened ${host} last-sold comps (${variant}) for "${query}".`, 'ok');
     }
 
     $('compSiteBtn').onclick = () => {
       compMarketplace = compMarketplace === 'ca' ? 'com' : 'ca';
       syncCompMarketplaceUi();
       saveEbaySettings();
+      renderWorkspace();
       const domain = compMarketplace === 'com' ? 'ebay.com' : 'ebay.ca';
-      say(`Sales comps source switched to ${domain}.`, 'ok');
+      say(`Sales comps source switched to ${domain} (last sold).`, 'ok');
     };
 
     $('pullCompsBtn').onclick = pullCompsForSelectedOrFirstCard;
