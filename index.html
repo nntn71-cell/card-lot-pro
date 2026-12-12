@@ -1935,6 +1935,31 @@
           countBadge.textContent = `${len}/${MAX_EBAY_TITLE_LEN}`;
           countBadge.classList.toggle('over', len > MAX_EBAY_TITLE_LEN);
         };
+        syncLen();
+
+        titleInput.oninput = () => {
+          primary.title = titleInput.value;
+          syncLen();
+          syncDefaultLotTitle();
+          refreshEbayDescription();
+        };
+
+        topRow.append(titleInput, countBadge);
+
+        const detailsInput = document.createElement('input');
+        detailsInput.type = 'text';
+        detailsInput.className = 'details-input';
+        detailsInput.placeholder = 'Player Name, #Card #, Set';
+        detailsInput.value = primary.details || '';
+        detailsInput.oninput = () => {
+          primary.details = detailsInput.value;
+          refreshEbayDescription();
+          syncDefaultLotTitle();
+        };
+
+        infoBox.append(topRow, detailsInput);
+        tdInfo.append(infoBox);
+
         // Est. CAD Price + Last Sold eBay.ca Comps
         const tdPrice = document.createElement('td');
         const compWrap = document.createElement('div');
@@ -2002,7 +2027,7 @@
       updateCountsAndTotal();
       refreshEbayDescription();
       syncDefaultLotTitle();
-      syncEbayUi();
+      if (typeof syncEbayUi === 'function') syncEbayUi();
 
       if (!photos.length) {
         say('');
