@@ -145,6 +145,33 @@
             </select>
           </label>
 
+          <label class="field">Export Type
+            <select id="exportType">
+              <option value="active" selected>Scheduled listing (Add + ScheduleTime): fills condition, weight, shipping</option>
+              <option value="draft">Draft (eBay draft template: limited fields)</option>
+            </select>
+          </label>
+
+          <label class="field">Schedule Start (your local time)
+            <input type="datetime-local" id="scheduleAt">
+          </label>
+
+          <label class="field" style="flex:1 1 180px;">Item Location (postal code or city) *
+            <input type="text" id="itemLocation" placeholder="required for scheduled listings" autocomplete="off">
+          </label>
+
+          <label class="field" style="flex:1 1 90px;">Handling (days)
+            <input type="number" id="dispatchDays" min="0" step="1" value="1">
+          </label>
+
+          <label class="field" style="flex:1 1 200px;">Return Policy Name (exact)
+            <input type="text" id="returnPolicy" placeholder="your eBay business policy name" autocomplete="off">
+          </label>
+
+          <label class="field" style="flex:1 1 200px;">Payment Policy Name (exact)
+            <input type="text" id="paymentPolicy" placeholder="your eBay business policy name" autocomplete="off">
+          </label>
+
           <label class="field">CSV Condition Format
             <select id="condFormat">
               <option value="enum" selected>eBay draft style: USED_VERY_GOOD + "Near mint or better - (ID: 400010)"</option>
@@ -288,10 +315,10 @@
 
     // eBay's text for the Card Condition descriptor (ID 40001) on Collectible Card Games (183454)
     const CONDITION_CSV_TEXT = {
-      '400010': 'Near mint or better - (ID: 400010)',
-      '400015': 'Lightly played (Excellent) - (ID: 400015)',
-      '400016': 'Moderately played (Very good) - (ID: 400016)',
-      '400017': 'Heavily played (Poor) - (ID: 400017)'
+      '400010': 'Near Mint or Better - (ID: 400010)',
+      '400015': 'Lightly Played (Excellent) - (ID: 400015)',
+      '400016': 'Moderately Played (Very Good) - (ID: 400016)',
+      '400017': 'Heavily Played (Poor) - (ID: 400017)'
     };
 
     const DEFAULT_DESC_TEXT = [
@@ -1029,6 +1056,89 @@
       }
     }
 
+    const ACTIVE_HEADERS = ["*Action(SiteID=Canada|Country=CA|Currency=CAD|Version=1193|CC=UTF-8)", "CustomLabel", "*Category", "StoreCategory", "*Title", "Subtitle", "Relationship", "RelationshipDetails", "ScheduleTime", "*ConditionID", "CD:Professional Grader - (ID: 27501)", "CD:Grade - (ID: 27502)", "CDA:Certification Number - (ID: 27503)", "CD:Card Condition - (ID: 40001)", "*C:Game", "C:Card Name", "C:Character", "C:Card Type", "C:Age Level", "C:Set", "C:Rarity", "C:Features", "C:Finish", "C:Manufacturer", "C:Attribute/MTG:Color", "C:Creature/Monster Type", "C:Autographed", "C:Card Number", "C:Speciality", "C:Language", "C:Year Manufactured", "C:Card Size", "C:Stage", "C:Country of Origin", "C:Vintage", "C:Signed By", "C:Material", "C:Convention/Event", "C:Franchise", "C:Autograph Authentication", "C:Autograph Format", "C:Illustrator", "C:HP", "C:Attack/Power", "C:Defense/Toughness", "C:Cost", "C:Autograph Authentication Number", "C:Customized", "PicURL", "GalleryType", "VideoID", "*Description", "*Format", "*Duration", "*StartPrice", "BuyItNowPrice", "BestOfferEnabled", "BestOfferAutoAcceptPrice", "MinimumBestOfferPrice", "*Quantity", "ImmediatePayRequired", "*Location", "ShippingType", "ShippingService-1:Option", "ShippingService-1:Cost", "ShippingService-2:Option", "ShippingService-2:Cost", "*DispatchTimeMax", "PromotionalShippingDiscount", "ShippingDiscountProfileID", "DomesticRateTable", "*ReturnsAcceptedOption", "ReturnsWithinOption", "RefundOption", "ShippingCostPaidByOption", "AdditionalDetails", "ShippingProfileName", "ReturnProfileName", "PaymentProfileName", "ProductCompliancePolicyID", "Regional ProductCompliancePolicies", "Product Safety Pictograms", "Product Safety Statements", "Product Safety Component", "Regulatory Document Ids", "Manufacturer Name", "Manufacturer AddressLine1", "Manufacturer AddressLine2", "Manufacturer City", "Manufacturer Country", "Manufacturer PostalCode", "Manufacturer StateOrProvince", "Manufacturer Phone", "Manufacturer Email", "Manufacturer ContactURL", "Responsible Person 1", "Responsible Person 1 Type", "Responsible Person 1 AddressLine1", "Responsible Person 1 AddressLine2", "Responsible Person 1 City", "Responsible Person 1 Country", "Responsible Person 1 PostalCode", "Responsible Person 1 StateOrProvince", "Responsible Person 1 Phone", "Responsible Person 1 Email", "Responsible Person 1 ContactURL"];
+
+    function exportActiveCsv(list, withPhotos) {
+      const when = $('scheduleAt').value ? new Date($('scheduleAt').value) : null;
+      if (!when || isNaN(when) || when.getTime() < Date.now() + 15 * 60e3) {
+        return say('Pick a Schedule Start time in the future (at least 15 minutes ahead).', true);
+      }
+      const location = ($('itemLocation').value || '').trim();
+      const shipPolicy = ($('shipPolicy').value || '').trim();
+      const returnPolicy = ($('returnPolicy').value || '').trim();
+      const paymentPolicy = ($('paymentPolicy').value || '').trim();
+      if (!location) return say('Item Location is required for scheduled listings.', true);
+      if (!shipPolicy) return say('Enter your Shipping Policy Name; scheduled listings need shipping details.', true);
+
+      const headers = ACTIVE_HEADERS.concat(['WeightUnit', 'WeightMajor', 'WeightMinor', 'PackageLength', 'PackageWidth', 'PackageDepth']);
+      const wG = Math.max(0, Math.round(Number($('pkgWeight').value) || 0));
+      const wKg = Math.floor(wG / 1000);
+      const dimVal = id => { const v = Math.ceil(Number($(id).value) || 0); return v > 0 ? String(v) : ''; };
+      const condMode = $('condFormat') ? $('condFormat').value : 'enum';
+      const condValue = code => {
+        const k = CONDITION_CSV_TEXT[code] ? code : '400010';
+        return condMode === 'num' ? k : CONDITION_CSV_TEXT[k];
+      };
+      const sharedDescHtml = plainTextToEbayHtml($('baseDescription').value);
+      const scheduleIso = when.toISOString();
+      const dispatch = String(Math.max(0, Math.round(Number($('dispatchDays').value) || 1)));
+
+      const rows = list.map((c, idx) => {
+        const sku = (c.sku || '').trim() || `SINGLE-${idx + 1}`;
+        const title = (c.title || buildTitleFromFields(c) || `Trading Card #${idx + 1}`).slice(0, MAX_TITLE_LEN);
+        const summary = [c.name, c.set, c.number].filter(Boolean).join(' - ');
+        const prefix = summary ? `<p><b>${escapeHtml(summary)}</b></p>` : '';
+        const auction = c.format === 'Chinese';
+        const v = {
+          '*Action(SiteID=Canada|Country=CA|Currency=CAD|Version=1193|CC=UTF-8)': 'Add',
+          'CustomLabel': sku,
+          '*Category': EBAY_CATEGORY_INDIVIDUAL_CARDS,
+          '*Title': title,
+          'ScheduleTime': scheduleIso,
+          '*ConditionID': '4000',
+          'CD:Card Condition - (ID: 40001)': condValue(c.condCode),
+          '*C:Game': 'Pokémon TCG',
+          'C:Card Name': c.name || '',
+          'C:Set': c.set || '',
+          'C:Card Number': c.number || '',
+          'PicURL': withPhotos && c.hosted ? c.hosted.urls.join('|') : '',
+          '*Description': prefix + sharedDescHtml,
+          '*Format': auction ? 'Chinese' : 'FixedPrice',
+          '*Duration': auction ? '7' : 'GTC',
+          '*StartPrice': Math.max(0.01, Number(c.price) || 4.99).toFixed(2),
+          '*Quantity': '1',
+          '*Location': location,
+          '*DispatchTimeMax': dispatch,
+          '*ReturnsAcceptedOption': returnPolicy ? '' : 'ReturnsNotAccepted',
+          'ShippingProfileName': shipPolicy,
+          'ReturnProfileName': returnPolicy,
+          'PaymentProfileName': paymentPolicy,
+          'WeightUnit': wG > 0 ? 'kg' : '',
+          'WeightMajor': wG > 0 ? String(wKg) : '',
+          'WeightMinor': wG > 0 ? String(wG - wKg * 1000) : '',
+          'PackageLength': dimVal('pkgLength'),
+          'PackageWidth': dimVal('pkgWidth'),
+          'PackageDepth': dimVal('pkgDepth')
+        };
+        return headers.map(h => v[h] ?? '');
+      });
+
+      const info = ['Info', 'Version=1.0.0', 'Template=fx_category_template_EBAY_ENCA'];
+      const top = headers.map((_, i) => info[i] || '');
+      const csv = [top, headers, ...rows].map(r => r.map(escapeCsv).join(',')).join('\r\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ebay-ca-scheduled-183454-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const days = (when.getTime() - Date.now()) / 864e5;
+      say(`Exported ${list.length} scheduled listing${list.length === 1 ? '' : 's'} (start ${when.toLocaleString()}). ` +
+        (withPhotos ? '' : 'NO photos included: fill in both Cloudinary boxes. ') +
+        (days > 21 ? 'Heads up: eBay may reject start times more than about 3 weeks out. ' : '') +
+        'Upload under Seller Hub → Reports → Uploads, then review under Listings → Scheduled.', !withPhotos || days > 21);
+    }
+
     async function exportEbayCaCsv() {
       if (busy || adding) return;
       if (!cards.length) return say('Add photos first.', true);
@@ -1055,6 +1165,8 @@
           renderTable();
         }
       }
+
+      if ($('exportType').value === 'active') return exportActiveCsv(list, withPhotos);
 
       const headers = [
         'Action(SiteID=Canada|Country=CA|Currency=CAD|Version=1193|CC=UTF-8)',
@@ -1118,8 +1230,15 @@
         : 'CSV downloaded WITHOUT photos. Fill in both Cloudinary boxes to include them.', !withPhotos);
     }
 
+    (function setDefaultSchedule() {
+      const el = $('scheduleAt'); if (!el) return;
+      const d = new Date(Date.now() + 14 * 864e5); d.setHours(12, 0, 0, 0);
+      const p = n => String(n).padStart(2, '0');
+      el.value = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+    })();
+
     // Remember the Cloudinary details in this browser
-    ['pkgWeight', 'pkgLength', 'pkgWidth', 'pkgDepth', 'shipPolicy'].forEach(id => {
+    ['pkgWeight', 'pkgLength', 'pkgWidth', 'pkgDepth', 'shipPolicy', 'itemLocation', 'dispatchDays', 'returnPolicy', 'paymentPolicy', 'exportType'].forEach(id => {
       const el = $(id); if (!el) return;
       try { const v = localStorage.getItem(`card_sync_metric2_${id}`); if (v !== null) el.value = v; } catch (e) {}
       el.addEventListener('input', () => { try { localStorage.setItem(`card_sync_metric2_${id}`, el.value); } catch (e) {} });
