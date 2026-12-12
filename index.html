@@ -3,447 +3,103 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>CARD LOT PRO — Individual Cards CSV</title>
+  <title>CARD SYNC — Individual Cards CSV</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
   <style>
-    /* Design Tokens & Theme Adaptation */
-    :root {
-      --bg: #eef1f5;
-      --panel: #ffffff;
-      --panel-alt: #f8fafc;
-      --fg: #17202e;
-      --muted: #5a6678;
-      --line: #d3d9e3;
-      --accent: #1f4fd1;
-      --accent-hover: #183fa8;
-      --on: #ffffff;
-      --warn: #9a5b00;
-      --ok: #157347;
-      --pill-bg: #e4e9f2;
-      --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-      --body: 'Inter', system-ui, -apple-system, sans-serif;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --bg: #10141b;
-        --panel: #1a202b;
-        --panel-alt: #141922;
-        --fg: #e8ecf3;
-        --muted: #9aa6b8;
-        --line: #2d3646;
-        --accent: #7ea2ff;
-        --accent-hover: #9ab7ff;
-        --on: #0b1020;
-        --warn: #f0b455;
-        --ok: #4ade80;
-        --pill-bg: #263042;
-        color-scheme: dark;
-      }
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--fg);
-      font: 14px/1.4 var(--body);
-      padding: 14px max(12px, env(safe-area-inset-left, 0px)) 40px max(12px, env(safe-area-inset-right, 0px));
-      -webkit-font-smoothing: antialiased;
-    }
-
-    main {
-      max-width: 1140px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    h1, h2 {
-      font-family: var(--display);
-      margin: 0;
-      line-height: 1.05;
-    }
-
-    h1 {
-      font-size: 32px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.01em;
-    }
-
-    h2 {
-      font-size: 20px;
-      font-weight: 700;
-    }
-
-    p { margin: 0; }
-    .muted { color: var(--muted); }
-    .warn { color: var(--warn); font-weight: 600; }
-    .ok { color: var(--ok); font-weight: 600; }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px 16px;
-    }
-
-    .header-left {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .mode-switcher {
-      display: inline-flex;
-      background: var(--pill-bg);
-      padding: 4px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      gap: 4px;
-    }
-
-    .mode-tab {
-      font: 700 13px var(--body);
-      padding: 7px 14px;
-      border-radius: 6px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--muted);
-      cursor: pointer;
-    }
-
-    .mode-tab:hover {
-      color: var(--fg);
-      border-color: transparent;
-    }
-
-    .mode-tab.active {
-      background: var(--panel);
-      color: var(--accent);
-      border-color: var(--line);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-    }
-
-    .mode-view {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .mode-view[hidden] {
-      display: none;
-    }
-
-    .slabs-placeholder {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 36px 20px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .badge-pill {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--pill-bg);
-      color: var(--accent);
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    #drop {
-      background: var(--panel);
-      border: 2px dashed var(--line);
-      border-radius: 8px;
-      padding: 16px 14px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 7px;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
-    }
-
-    #drop.over {
-      border-color: var(--accent);
-      background: color-mix(in srgb, var(--accent) 6%, var(--panel));
-    }
-
-    button, .btn {
-      font: 600 12.5px var(--body);
-      border: 1px solid var(--line);
-      background: var(--panel);
-      color: var(--fg);
-      border-radius: 6px;
-      padding: 6px 11px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      user-select: none;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
-    }
-
-    button:hover:not(:disabled), .btn:hover { border-color: var(--muted); }
-
-    button.primary, .btn.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--on);
-    }
-
-    button.primary:hover:not(:disabled), .btn.primary:hover {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-    }
-
-    button.danger:hover:not(:disabled) {
-      border-color: #c92a2a;
-      color: #c92a2a;
-    }
-
-    button:disabled { opacity: 0.42; cursor: default; }
-
-    :focus-visible {
-      outline: 3px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    #file {
-      position: fixed;
-      top: -9999px;
-      left: -9999px;
-      width: 1px;
-      height: 1px;
-      opacity: 0;
-    }
-
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: flex-end;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    select, input[type="text"], input[type="password"], input[type="number"], textarea {
-      font: 13px var(--body);
-      padding: 6px 8px;
-      border-radius: 6px;
-      border: 1px solid var(--line);
-      background: var(--panel);
-      color: var(--fg);
-      max-width: 100%;
-    }
-
-    textarea.desc-box {
-      width: 100%;
-      min-height: 82px;
-      font: 12.5px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      resize: vertical;
-    }
-
-    input[type="range"] {
-      accent-color: var(--accent);
-      height: 30px;
-      cursor: pointer;
-    }
-
-    .price-input { width: 92px; }
-    .api-key-input { min-width: 225px; }
-
-    .api-key-box {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .api-key-meta {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .api-key-meta.saved {
-      color: var(--ok);
-      font-weight: 600;
-    }
-
-    .settings-footer-card {
-      background: var(--panel-alt);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 10px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .settings-footer-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      background: var(--panel);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 860px;
-      font-size: 13px;
-    }
-
-    th {
-      text-align: left;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      color: var(--muted);
-      background: var(--panel-alt);
-      padding: 7px 8px;
-      border-bottom: 1px solid var(--line);
-      white-space: nowrap;
-    }
-
-    td {
-      padding: 6px 8px;
-      border-bottom: 1px solid var(--line);
-      vertical-align: middle;
-    }
-
-    tr:last-child td { border-bottom: 0; }
-
-    tr.scanning-row {
-      background: color-mix(in srgb, var(--accent) 8%, var(--panel));
-    }
-
-    .thumb-cell {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .thumb-box {
-      width: 42px;
-      height: 56px;
-      border-radius: 4px;
-      border: 1px solid var(--line);
-      background: var(--panel-alt);
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .thumb-box canvas {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-    }
-
-    .mini-btn {
-      font-size: 11px;
-      padding: 3px 6px;
-    }
-
-    .title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .title-wrap input {
-      width: 100%;
-      min-width: 215px;
-    }
-
-    .char-badge {
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 2px 5px;
-      border-radius: 4px;
-      background: var(--pill-bg);
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
-    .char-badge.over {
-      background: color-mix(in srgb, #c92a2a 18%, var(--panel));
-      color: #c92a2a;
-    }
-
-    .meta-inputs {
-      display: flex;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
-
-    .meta-inputs input.name-in { width: 120px; }
-    .meta-inputs input.set-in { width: 125px; }
-    .meta-inputs input.num-in { width: 72px; }
-
-    .cond-select {
-      min-width: 175px;
-      font-size: 12.5px;
-    }
-
-    #status {
-      min-height: 1.2em;
-      font-size: 13px;
-    }
+    :root{color-scheme:dark;--bg:#000;--panel:#0b0c10;--panel-alt:#12141a;--fg:#f2f4f8;--muted:#8b93a5;--line:#1f222c;--accent:#4f8cff;--accent2:#8b5cf6;--warn:#f5b84c;--ok:#3ddc84;--pill-bg:#161922;--body:'Inter',system-ui,-apple-system,sans-serif;--display:'Barlow Condensed','Arial Narrow',sans-serif}
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{margin:0;min-height:100vh;background:radial-gradient(900px 420px at 50% -120px,rgba(79,140,255,.17),transparent 70%),var(--bg);color:var(--fg);font:14px/1.45 var(--body);padding:22px 14px 56px;-webkit-font-smoothing:antialiased}
+    main{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+    h1,h2{font-family:var(--display);margin:0;line-height:1.05}
+    h2{font-size:23px;letter-spacing:.02em}
+    p{margin:0}
+    .muted{color:var(--muted)}
+    .warn{color:var(--warn);font-weight:600}
+    header,.header-left{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+    .brand-logo-svg{height:92px;max-width:100%;display:block}
+    .mode-switcher{display:inline-flex;gap:4px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:999px}
+    .mode-view{display:flex;flex-direction:column;gap:16px}
+    .card,.settings-footer-card,.slabs-placeholder{background:linear-gradient(180deg,#0e1015,var(--panel));border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+    .slabs-placeholder{align-items:center;text-align:center;padding:44px 20px}
+    .badge-pill{font-size:11px;font-weight:700;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:var(--pill-bg);color:var(--accent)}
+    #drop{border:1.5px dashed #2c3242;border-radius:22px;background:var(--panel);padding:38px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;transition:.25s}
+    #drop:hover,#drop.over{border-color:var(--accent);box-shadow:0 0 0 4px rgba(79,140,255,.12),0 0 44px rgba(79,140,255,.18)}
+    .drop-icon{width:62px;height:62px;border-radius:18px;display:grid;place-items:center;font-size:28px;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+    button,.btn{font:600 13px var(--body);border:1px solid var(--line);background:var(--panel-alt);color:var(--fg);border-radius:10px;padding:9px 15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .15s,border-color .2s,box-shadow .2s,filter .2s}
+    button:hover:not(:disabled){border-color:#3a4256;transform:translateY(-1px)}
+    button.primary{border-color:transparent;color:#fff;background:linear-gradient(135deg,#2f6bff,#7c4dff)}
+    button.primary:hover:not(:disabled){filter:brightness(1.12);box-shadow:0 6px 22px rgba(79,100,255,.4)}
+    button.danger:hover:not(:disabled){border-color:#ff5c6c;color:#ff5c6c}
+    button:disabled{opacity:.4;cursor:default}
+    .mode-tab{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:8px 18px}
+    .mode-tab.active{background:linear-gradient(135deg,#2f6bff,#7c4dff);color:#fff}
+    :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    #file{position:fixed;left:-9999px;opacity:0}
+    .row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+    .field{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;min-width:0}
+    select,input[type=text],input[type=password],input[type=number],textarea{font:13px var(--body);text-transform:none;letter-spacing:0;color:var(--fg);background:#050608;border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;min-width:0;transition:border-color .2s,box-shadow .2s}
+    select:focus,input:focus,textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,140,255,.18)}
+    input[type=range]{accent-color:var(--accent)}
+    textarea{min-height:120px;resize:vertical}
+    .desc-preview-box{background:#050608;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+    .desc-preview-box p{margin:0 0 6px}
+    .desc-preview-box hr{border:0;border-top:1px solid var(--line)}
+    .api-key-box{display:flex;flex-direction:column;gap:4px;min-width:250px}
+    .api-key-meta{font-size:11px;color:var(--muted)}
+    .api-key-meta.saved{color:var(--ok)}
+    .settings-footer-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:600}
+    #status{min-height:1.3em}
+    .gallery{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
+    .tile{background:var(--panel-alt);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;transition:transform .2s,border-color .2s,box-shadow .2s;animation:rise .35s ease both}
+    .tile:hover{border-color:#333b50;transform:translateY(-2px);box-shadow:0 14px 34px rgba(0,0,0,.7)}
+    .tile.scanning-row{border-color:var(--accent);animation:pulse 1.2s ease-in-out infinite}
+    .tile-head{display:flex;justify-content:space-between;align-items:center;font:700 18px var(--display)}
+    .tile-photos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .thumb-cell{position:relative}
+    .thumb-box{aspect-ratio:5/7;border-radius:10px;background:#000;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;color:var(--muted)}
+    .thumb-box canvas{width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+    .thumb-cell button{position:absolute;right:6px;bottom:6px;padding:3px 8px;background:rgba(0,0,0,.75)}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .title-wrap{display:flex;flex-direction:column;gap:3px}
+    .char-badge{align-self:flex-end;font-size:11px;color:var(--muted)}
+    .char-badge.over{color:#ff5c6c}
+    .mini-btn{font-size:12px;padding:6px 10px;flex:1}
+    #zoom{position:fixed;inset:0;background:rgba(0,0,0,.93);display:grid;place-items:center;padding:20px;z-index:9;cursor:zoom-out}
+    #zoom canvas{max-width:100%;max-height:92vh;border-radius:12px}
+    @keyframes rise{from{opacity:0;transform:translateY(10px)}}
+    @keyframes pulse{50%{box-shadow:0 0 26px rgba(79,140,255,.45)}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   </style>
 </head>
 <body>
   <main>
     <header>
+      <div class="brand-logo" aria-label="CARD SYNC">
+        <svg class="brand-logo-svg" viewBox="0 0 420 155" role="img" aria-label="CARD SYNC logo">
+          <g transform="translate(210, 46)">
+            <g transform="translate(-14, 2) rotate(-14)">
+              <rect x="-24" y="-34" width="48" height="68" rx="7" fill="#334155" />
+            </g>
+            <g transform="translate(14, 2) rotate(12)">
+              <rect x="-24" y="-34" width="48" height="68" rx="7" fill="#2563eb" />
+              <rect x="-18" y="-28" width="36" height="56" rx="4" fill="none" stroke="#60a5fa" stroke-width="2" />
+            </g>
+            <circle cx="2" cy="3" r="23" fill="#ffffff" />
+            <path d="M -8 -5 A 11 11 0 0 1 8 -5" fill="none" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round" />
+            <polygon points="12,-10 11,1 3,-3" fill="#f59e0b" />
+            <path d="M 12 11 A 11 11 0 0 1 -4 11" fill="none" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round" />
+            <polygon points="-8,16 -7,5 1,9" fill="#f59e0b" />
+          </g>
+          <text x="210" y="132" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="34" font-weight="800" letter-spacing="4">
+            <tspan fill="#f2f4f8">CARD </tspan><tspan fill="#4f8cff">SYNC</tspan>
+          </text>
+        </svg>
+      </div>
       <div class="header-left">
-        <h1>CARD LOT PRO</h1>
-        <p class="muted">eBay.ca Seller Hub Draft CSV (Category 183454 • C:Game = Pokémon TCG)</p>
+        <p class="muted">eBay.ca Seller Hub Draft CSV (Category 183454 • C:Game = Pokémon TCG) • <b>Version 4</b></p>
       </div>
       <nav class="mode-switcher" role="tablist" aria-label="Listing Mode">
         <button type="button" class="mode-tab active" id="tabSingles" role="tab" aria-selected="true">Singles (Ungraded)</button>
@@ -455,6 +111,7 @@
     <div id="singlesView" class="mode-view">
       <!-- Step 1: Upload & Defaults -->
       <div id="drop">
+        <div class="drop-icon" aria-hidden="true">📷</div>
         <h2>1. Upload Ungraded Single Photos</h2>
         <p class="muted">Drop front/back photos or wide side-by-side scans. Each card becomes an ungraded draft row (ConditionID 4000) for Category 183454.</p>
         <div class="row" style="justify-content:center;">
@@ -470,8 +127,9 @@
           <label class="field">Default Format
             <select id="defaultFormat">
               <option value="FixedPrice" selected>Buy It Now (FixedPrice)</option>
-              <option value="Chinese">Auction (Chinese)</option>
+              <option value="Chinese">Auction</option>
             </select>
+            <span class="muted" style="font-size:10.5px; font-weight:400;">eBay's CSV code for Auction is <code>Chinese</code> (not card language).</span>
           </label>
 
           <label class="field">Default Starting Price (CAD)
@@ -479,112 +137,136 @@
           </label>
 
           <label class="field">Default Ungraded Condition
-            <select id="defaultCondition">
-              <option value="400010" selected>Near Mint or Better (400010)</option>
-              <option value="400015">Lightly Played - Excellent (400015)</option>
-              <option value="400016">Moderately Played - Very Good (400016)</option>
-              <option value="400017">Heavily Played - Poor (400017)</option>
+            <select id="defaultCondition" class="cond-select">
+              <option value="400010" selected>NM (400010)</option>
+              <option value="400015">LP (400015)</option>
+              <option value="400016">MP (400016)</option>
+              <option value="400017">HP (400017)</option>
             </select>
+          </label>
+
+          <label class="field" style="flex:1 1 220px;">Cloudinary Cloud Name (photo hosting)
+            <input type="text" id="cloudName" placeholder="e.g. dxyz123ab" autocomplete="off">
+          </label>
+
+          <label class="field" style="flex:1 1 220px;">Cloudinary Unsigned Upload Preset
+            <input type="text" id="uploadPreset" placeholder="e.g. card_sync" autocomplete="off">
           </label>
         </div>
 
-        <div class="field" style="margin-top:2px;">
-          <div class="row" style="justify-content:space-between; align-items:center;">
-            <label for="baseDescription">eBay Listing Description Template (HTML prepended with each scanned card's Name - Set - #)</label>
-            <button type="button" class="mini-btn" id="resetDescBtn">Reset Default HTML</button>
-          </div>
-          <textarea id="baseDescription" class="desc-box" aria-label="eBay Listing Description Template"></textarea>
-        </div>
-
-        <p id="status" role="status"></p>
+        <p id="status"></p>
       </div>
 
-      <!-- Step 2: Scan & Export -->
-      <div class="card" id="workbench" hidden>
+      <!-- Step 2: Scan, Edit SKU/Details & Export CSV -->
+      <div id="workbench" class="card" hidden>
         <div class="row" style="justify-content:space-between; align-items:center;">
           <div>
             <h2>2. Scan &amp; Export eBay.ca Singles CSV (<span id="cardCount">0</span> Cards)</h2>
-            <p class="muted" style="font-size:12px;">Exports <strong>Draft</strong> rows for <strong>Category 183454</strong> with <strong>C:Game = Pokémon TCG</strong>, <strong>ConditionID = 4000</strong>, and <strong>CD:Card Condition - (ID: 40001)</strong>.</p>
+            <p class="muted">Exports <strong>Draft</strong> rows for <strong>Category ID 183454</strong> with <strong>Custom label</strong> SKU.</p>
           </div>
           <div class="row">
-            <button id="applyDefaultsBtn" type="button" title="Apply Default Format, Price & Condition to all rows">Apply Defaults to All</button>
-            <button class="primary" id="scanAll" type="button">Scan All Cards</button>
-            <button class="primary" id="exportCsv" type="button">Download eBay.ca CSV</button>
+            <button type="button" id="applyDefaultsBtn">Apply Defaults to All</button>
+            <button type="button" id="swapAllBtn">Swap All</button>
+            <button type="button" class="primary" id="scanAll">Scan All Cards</button>
+            <button type="button" class="primary" id="exportCsv">Download eBay.ca CSV</button>
           </div>
         </div>
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Front</th>
-                <th>Back</th>
-                <th>Card Details (Name / Set / #)</th>
-                <th>eBay Title (Max 80)</th>
-                <th>Condition (40001)</th>
-                <th>Format</th>
-                <th>Start Price</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="rows"></tbody>
-          </table>
+        <div id="rows" class="gallery"></div>
+      </div>
+
+      <!-- Shared Listing Description at Bottom -->
+      <div id="descSection" class="card">
+        <div class="row" style="justify-content:space-between; align-items:center;">
+          <div>
+            <h2>Shared Listing Description</h2>
+            <p class="muted">Shown on each listing (with that card's Name - Set - # at the top). Switch to Edit only when updating text.</p>
+          </div>
+          <div class="row">
+            <button type="button" id="toggleEditDescBtn">Edit text</button>
+            <button type="button" id="resetDescBtn" hidden>Reset default</button>
+            <button type="button" id="toggleDescPreviewBtn">Hide preview</button>
+          </div>
+        </div>
+
+        <div id="descEditorWrap" hidden>
+          <textarea id="baseDescription" class="desc-box" aria-label="Shared Listing Description Text"></textarea>
+        </div>
+
+        <div id="descPreviewWrap">
+          <div id="descPreview" class="desc-preview-box"></div>
         </div>
       </div>
     </div>
 
-    <!-- SLABS WORKFLOW PLACEHOLDER -->
+    <!-- SLABS WORKFLOW -->
     <div id="slabsView" class="mode-view" hidden>
       <div class="slabs-placeholder">
-        <span class="badge-pill">Graded Slabs (ConditionID 2750)</span>
-        <h2>Slabs Mode Coming Soon</h2>
-        <p class="muted" style="max-width: 460px;">Focused on perfecting <strong>Singles (Ungraded)</strong> first. Switch back anytime to scan singles and export your eBay.ca CSV.</p>
-        <button type="button" class="primary" id="backToSinglesBtn">Back to Singles (Ungraded)</button>
+        <span class="badge-pill">Coming Soon</span>
+        <h2>Slabs (Graded) Mode</h2>
+        <p class="muted">Dedicated graded slab workflows (PSA, BGS, CGC) are not enabled yet. Use Singles (Ungraded) to scan and export ungraded cards.</p>
+        <button type="button" id="backToSinglesBtn">Back to Singles (Ungraded)</button>
       </div>
     </div>
 
-    <!-- Discreet Bottom Settings -->
-    <section class="settings-footer-card" aria-label="Scanner and Photo Settings">
+    <!-- DISCREET SETTINGS FOOTER -->
+    <section class="settings-footer-card" aria-label="Settings">
       <div class="settings-footer-head">
         <span>Settings</span>
-        <span class="muted" style="font-weight:400;">Saved locally in your browser</span>
+        <span class="muted">Photo sequence, split position, and Gemini API key</span>
       </div>
+
       <div class="row">
         <label class="field">Photo Order
           <select id="mode">
-            <option value="combined">1 photo per card (Front &amp; back side-by-side)</option>
-            <option value="alt">2 photos per card (Front, back, front, back)</option>
-            <option value="half">2 photos per card (All fronts, then all backs)</option>
-            <option value="rev">2 photos per card (All fronts, then backs in reverse)</option>
+            <option value="alt" selected>Alternating (F1, B1, F2, B2…)</option>
+            <option value="half">First Half Fronts, Second Half Backs</option>
+            <option value="book">Booklet / Outer-to-Inner</option>
+            <option value="combined">Side-by-Side Single Image (Split)</option>
           </select>
         </label>
 
-        <label class="field" id="splitWrap" hidden>
-          <span>Center Split: <output id="splitOut">50</output>%</span>
+        <label class="field" id="splitWrap" hidden>Center Split (<span id="splitOut">50</span>%)
           <input type="range" id="split" min="35" max="65" step="1" value="50">
         </label>
 
         <div class="api-key-box">
           <label class="field" for="apiKeyInput">Gemini API Key (for scanning)</label>
-          <input type="password" id="apiKeyInput" class="api-key-input" placeholder="Paste AIza... key here" autocomplete="off">
+          <input type="password" id="apiKeyInput" class="api-key-input" placeholder="Paste your Gemini key here" autocomplete="off">
           <span id="apiKeyStatus" class="api-key-meta">Not set</span>
         </div>
       </div>
     </section>
   </main>
 
+
   <script>
     const $ = id => document.getElementById(id);
 
+    // Temporary, for building only. Clear this before sharing or uploading the file.
+    const DEFAULT_API_KEY = 'AQ.Ab8RN6JjMFp7tv7uOxW6mIqkGCRl4icUXuAXSjPTnZe3ew78Hw';
     const API_KEY_STORAGE = 'card_lot_pro_gemini_key_v2';
-    const DESC_STORAGE = 'card_lot_pro_ebay_desc_v1';
-    const GEMINI_MODEL = 'gemini-2.5-flash';
+    const DESC_PREVIEW_OPEN_STORAGE = 'card_lot_pro_desc_preview_open_v1';
+    const GEMINI_MODEL = 'gemini-3.6-flash';
     const EBAY_CATEGORY_INDIVIDUAL_CARDS = '183454';
     const MAX_TITLE_LEN = 80;
     const BATCH_SIZE = 5;
+    const DESC_STORAGE = 'card_lot_pro_shared_desc_text_v1';
 
-    const DEFAULT_DESC_HTML = '<p><b>⭐ 100% Positive Feedback - Selling on eBay Since 2007 ⭐</b></p><p>Please inspect the high-resolution photos for exact card condition. All cards ship safely in penny sleeves.</p><p><i>AI Description tools can occasionally get details wrong, so please rely on the photos solely for condition and exact details.</i></p>';
+    const CONDITION_OPTIONS = [
+      { code: '400010', label: 'NM (400010)' },
+      { code: '400015', label: 'LP (400015)' },
+      { code: '400016', label: 'MP (400016)' },
+      { code: '400017', label: 'HP (400017)' }
+    ];
+
+    const DEFAULT_DESC_TEXT = [
+      '⭐ 100% Positive Feedback - Selling on eBay Since 2007 ⭐',
+      'Please inspect the high-resolution photos for exact card condition. All cards ship safely in penny sleeves.',
+      '- No Returns or Refunds on Singles',
+      '- Shipped securely in sleeve & top-loader / rigid mailer',
+      'AI Description tools can occasionally get details wrong, so please rely on the photos solely for condition and exact details.'
+    ].join('\n');
 
     // Application state
     let photos = [];
@@ -595,29 +277,130 @@
     let cancelScan = false;
     let scanningIndices = new Set();
 
-    // Initialize editable eBay description box
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function plainTextToEbayHtml(text) {
+      const lines = String(text ?? '')
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean);
+
+      if (!lines.length) return '';
+
+      const htmlParts = [];
+      let listItems = [];
+
+      const flushList = () => {
+        if (listItems.length) {
+          htmlParts.push(`<ul>${listItems.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`);
+          listItems = [];
+        }
+      };
+
+      lines.forEach((line, idx) => {
+        const bulletMatch = line.match(/^(?:[-•*]+|\d+[.)])\s+(.*)$/);
+        if (bulletMatch) {
+          listItems.push(bulletMatch[1]);
+          return;
+        }
+        flushList();
+        if (idx === 0) {
+          htmlParts.push(`<p><b>${escapeHtml(line)}</b></p><hr>`);
+        } else {
+          htmlParts.push(`<p>${escapeHtml(line)}</p>`);
+        }
+      });
+
+      flushList();
+      return htmlParts.join('');
+    }
+
+    function syncDescriptionPreview() {
+      const descEl = $('baseDescription');
+      const previewEl = $('descPreview');
+      if (!descEl || !previewEl) return;
+      const html = plainTextToEbayHtml(descEl.value);
+      previewEl.innerHTML = html || '<span class="muted">No shared description text entered.</span>';
+    }
+
+    let isEditingDesc = false;
+    let isPreviewVisible = true;
+
+    function syncDescPanelState() {
+      const editorWrap = $('descEditorWrap');
+      const previewWrap = $('descPreviewWrap');
+      const editBtn = $('toggleEditDescBtn');
+      const resetBtn = $('resetDescBtn');
+      const previewBtn = $('toggleDescPreviewBtn');
+
+      if (editorWrap) editorWrap.hidden = !isEditingDesc;
+      if (resetBtn) resetBtn.hidden = !isEditingDesc;
+      if (editBtn) {
+        editBtn.textContent = isEditingDesc ? 'Done editing' : 'Edit text';
+        editBtn.classList.toggle('primary', isEditingDesc);
+      }
+
+      const showPreviewBox = isPreviewVisible && !isEditingDesc;
+      if (previewWrap) previewWrap.hidden = !showPreviewBox;
+      if (previewBtn) {
+        previewBtn.disabled = isEditingDesc;
+        previewBtn.textContent = isPreviewVisible ? 'Hide preview' : 'Show preview';
+      }
+    }
+
+    // Initialize editable shared description box & live preview
     try {
       const savedDesc = localStorage.getItem(DESC_STORAGE);
       if ($('baseDescription')) {
-        $('baseDescription').value = savedDesc !== null ? savedDesc : DEFAULT_DESC_HTML;
+        $('baseDescription').value = savedDesc !== null ? savedDesc : DEFAULT_DESC_TEXT;
+      }
+      const savedPreviewOpen = localStorage.getItem(DESC_PREVIEW_OPEN_STORAGE);
+      if (savedPreviewOpen !== null) {
+        isPreviewVisible = savedPreviewOpen !== 'false';
       }
     } catch (_) {
-      if ($('baseDescription')) $('baseDescription').value = DEFAULT_DESC_HTML;
+      if ($('baseDescription')) $('baseDescription').value = DEFAULT_DESC_TEXT;
     }
 
     if ($('baseDescription')) {
       $('baseDescription').oninput = e => {
         try { localStorage.setItem(DESC_STORAGE, e.target.value); } catch (_) {}
+        syncDescriptionPreview();
+      };
+    }
+
+    if ($('toggleEditDescBtn')) {
+      $('toggleEditDescBtn').onclick = () => {
+        isEditingDesc = !isEditingDesc;
+        if (!isEditingDesc) syncDescriptionPreview();
+        syncDescPanelState();
+      };
+    }
+
+    if ($('toggleDescPreviewBtn')) {
+      $('toggleDescPreviewBtn').onclick = () => {
+        isPreviewVisible = !isPreviewVisible;
+        try { localStorage.setItem(DESC_PREVIEW_OPEN_STORAGE, String(isPreviewVisible)); } catch (_) {}
+        syncDescPanelState();
       };
     }
 
     if ($('resetDescBtn')) {
       $('resetDescBtn').onclick = () => {
-        if ($('baseDescription')) $('baseDescription').value = DEFAULT_DESC_HTML;
-        try { localStorage.setItem(DESC_STORAGE, DEFAULT_DESC_HTML); } catch (_) {}
-        say('Reset eBay listing description template to default.');
+        if ($('baseDescription')) $('baseDescription').value = DEFAULT_DESC_TEXT;
+        try { localStorage.setItem(DESC_STORAGE, DEFAULT_DESC_TEXT); } catch (_) {}
+        syncDescriptionPreview();
+        say('Reset shared listing description text to default.');
       };
     }
+
+    syncDescriptionPreview();
+    syncDescPanelState();
 
     // Load saved Gemini API key from localStorage if available
     function syncApiKeyStatus() {
@@ -626,7 +409,7 @@
       if (!apiKeyEl || !statusEl) return;
       const val = (apiKeyEl.value || '').trim();
       if (val) {
-        statusEl.textContent = 'Saved locally in browser';
+        statusEl.textContent = 'Key loaded';
         statusEl.className = 'api-key-meta saved';
       } else {
         statusEl.textContent = 'Required for card scanning';
@@ -636,8 +419,10 @@
 
     try {
       const saved = localStorage.getItem(API_KEY_STORAGE);
-      if (saved && $('apiKeyInput')) $('apiKeyInput').value = saved;
-    } catch (_) {}
+      if ($('apiKeyInput')) $('apiKeyInput').value = DEFAULT_API_KEY || saved || '';
+    } catch (_) {
+      if ($('apiKeyInput')) $('apiKeyInput').value = DEFAULT_API_KEY;
+    }
     syncApiKeyStatus();
 
     if ($('apiKeyInput')) {
@@ -844,6 +629,7 @@
           rotF: prev ? prev.rotF : 0,
           rotB: prev ? prev.rotB : 0,
           swapped: prev ? prev.swapped : false,
+          sku: prev ? prev.sku : `SINGLE-${idx + 1}`,
           name: prev ? prev.name : '',
           set: prev ? prev.set : '',
           number: prev ? prev.number : '',
@@ -901,6 +687,7 @@
       if ($('workbench')) $('workbench').hidden = !hasPhotos;
       if ($('splitWrap')) $('splitWrap').hidden = !photos.length || ($('mode') && $('mode').value !== 'combined');
       if ($('cardCount')) $('cardCount').textContent = String(cards.length);
+      syncDescriptionPreview();
 
       const tbody = $('rows');
       if (!tbody) return;
@@ -908,77 +695,61 @@
 
       cards.forEach((card, idx) => {
         const { front, back } = getCardImages(card);
-        const tr = document.createElement('tr');
+        const tr = document.createElement('article');
+        tr.className = 'tile';
         if (scanningIndices.has(idx)) tr.classList.add('scanning-row');
+        const el = (tag, cls, props) => Object.assign(document.createElement(tag), { className: cls || '' }, props || {});
+        const field = (label, control) => {
+          const wrap = el('label', 'field', { textContent: label });
+          wrap.append(control);
+          return wrap;
+        };
+        const options = (list, current, onChange) => {
+          const sel = el('select');
+          list.forEach(([v, t]) => sel.append(new Option(t, v, false, v === current)));
+          sel.onchange = () => onChange(sel.value);
+          return sel;
+        };
+        const button = (text, cls, onClick) => el('button', cls, { type: 'button', textContent: text, onclick: onClick });
 
-        const tdNum = document.createElement('td');
-        tdNum.textContent = String(idx + 1);
+        const thumb = (canvas, side, rotate) => {
+          const cell = el('div', 'thumb-cell');
+          const box = el('div', 'thumb-box');
+          if (canvas) {
+            const scale = Math.min(1, 480 / canvas.width);
+            const t = createCanvas(canvas.width * scale, canvas.height * scale);
+            t.getContext('2d').drawImage(canvas, 0, 0, t.width, t.height);
+            t.title = `Enlarge ${side}`;
+            t.onclick = () => showZoom(canvas);
+            const rot = button('↻', 'mini-btn', rotate);
+            rot.title = `Rotate ${side} 90°`;
+            box.append(t);
+            cell.append(box, rot);
+          } else {
+            box.textContent = `No ${side}`;
+            cell.append(box);
+          }
+          return cell;
+        };
+        const photosRow = el('div', 'tile-photos');
+        photosRow.append(
+          thumb(front, 'front', () => { card.rotF = (card.rotF + 1) % 4; renderTable(); }),
+          thumb(back, 'back', () => { card.rotB = (card.rotB + 1) % 4; renderTable(); })
+        );
 
-        const tdFront = document.createElement('td');
-        const fCell = document.createElement('div');
-        fCell.className = 'thumb-cell';
-        const fBox = document.createElement('div');
-        fBox.className = 'thumb-box';
-        if (front) {
-          const t = createCanvas(front.width / 3, front.height / 3);
-          t.getContext('2d').drawImage(front, 0, 0, t.width, t.height);
-          fBox.append(t);
-        }
-        const fRot = document.createElement('button');
-        fRot.type = 'button';
-        fRot.className = 'mini-btn';
-        fRot.textContent = '↻';
-        fRot.title = 'Rotate front 90°';
-        fRot.onclick = () => { card.rotF = (card.rotF + 1) % 4; renderTable(); };
-        fCell.append(fBox, fRot);
-        tdFront.append(fCell);
-
-        const tdBack = document.createElement('td');
-        const bCell = document.createElement('div');
-        bCell.className = 'thumb-cell';
-        const bBox = document.createElement('div');
-        bBox.className = 'thumb-box';
-        if (back) {
-          const t = createCanvas(back.width / 3, back.height / 3);
-          t.getContext('2d').drawImage(back, 0, 0, t.width, t.height);
-          bBox.append(t);
-        } else {
-          bBox.textContent = '—';
-        }
-        bCell.append(bBox);
-        if (back) {
-          const bRot = document.createElement('button');
-          bRot.type = 'button';
-          bRot.className = 'mini-btn';
-          bRot.textContent = '↻';
-          bRot.title = 'Rotate back 90°';
-          bRot.onclick = () => { card.rotB = (card.rotB + 1) % 4; renderTable(); };
-          bCell.append(bRot);
-        }
-        tdBack.append(bCell);
-
-        const tdMeta = document.createElement('td');
-        const metaWrap = document.createElement('div');
-        metaWrap.className = 'meta-inputs';
-
-        const nameIn = document.createElement('input');
-        nameIn.type = 'text';
-        nameIn.className = 'name-in';
-        nameIn.placeholder = 'Name';
-        nameIn.value = card.name;
-
-        const setIn = document.createElement('input');
-        setIn.type = 'text';
-        setIn.className = 'set-in';
-        setIn.placeholder = 'Set';
-        setIn.value = card.set;
-
-        const numIn = document.createElement('input');
-        numIn.type = 'text';
-        numIn.className = 'num-in';
-        numIn.placeholder = '#';
-        numIn.value = card.number;
-
+        const skuIn = el('input', '', { type: 'text', value: card.sku || `SINGLE-${idx + 1}` });
+        skuIn.oninput = () => { card.sku = skuIn.value; };
+        const nameIn = el('input', '', { type: 'text', value: card.name });
+        const setIn = el('input', '', { type: 'text', value: card.set });
+        const numIn = el('input', '', { type: 'text', value: card.number });
+        const titleIn = el('input', '', { type: 'text', value: card.title });
+        const badge = el('span', 'char-badge');
+        const updateBadge = () => {
+          badge.textContent = `${titleIn.value.length}/${MAX_TITLE_LEN}`;
+          badge.classList.toggle('over', titleIn.value.length > MAX_TITLE_LEN);
+        };
+        updateBadge();
+        titleIn.oninput = () => { card.title = titleIn.value; updateBadge(); };
         const syncAutoTitle = () => {
           card.name = nameIn.value;
           card.set = setIn.value;
@@ -987,123 +758,51 @@
           titleIn.value = card.title;
           updateBadge();
         };
+        nameIn.oninput = setIn.oninput = numIn.oninput = syncAutoTitle;
 
-        nameIn.oninput = syncAutoTitle;
-        setIn.oninput = syncAutoTitle;
-        numIn.oninput = syncAutoTitle;
+        const meta = el('div', 'grid2');
+        meta.append(field('Name', nameIn), field('Set', setIn), field('Card #', numIn), field('SKU', skuIn));
+        const titleWrap = el('div', 'title-wrap');
+        titleWrap.append(field('eBay title', titleIn), badge);
 
-        metaWrap.append(nameIn, setIn, numIn);
-        tdMeta.append(metaWrap);
-
-        const tdTitle = document.createElement('td');
-        const titleWrap = document.createElement('div');
-        titleWrap.className = 'title-wrap';
-        const titleIn = document.createElement('input');
-        titleIn.type = 'text';
-        titleIn.placeholder = 'eBay Listing Title';
-        titleIn.value = card.title;
-
-        const badge = document.createElement('span');
-        badge.className = 'char-badge';
-        const updateBadge = () => {
-          const len = titleIn.value.length;
-          badge.textContent = `${len}/${MAX_TITLE_LEN}`;
-          badge.classList.toggle('over', len > MAX_TITLE_LEN);
-        };
-        updateBadge();
-
-        titleIn.oninput = () => {
-          card.title = titleIn.value;
-          updateBadge();
-        };
-        titleWrap.append(titleIn, badge);
-        tdTitle.append(titleWrap);
-
-        const tdCond = document.createElement('td');
-        const condSel = document.createElement('select');
-        condSel.className = 'cond-select';
-        [
-          { code: '400010', label: 'Near Mint or Better (400010)' },
-          { code: '400015', label: 'Lightly Played - Excellent (400015)' },
-          { code: '400016', label: 'Moderately Played - Very Good (400016)' },
-          { code: '400017', label: 'Heavily Played - Poor (400017)' }
-        ].forEach(cOpt => {
-          const opt = document.createElement('option');
-          opt.value = cOpt.code;
-          opt.textContent = cOpt.label;
-          if (card.condCode === cOpt.code) opt.selected = true;
-          condSel.append(opt);
-        });
-        condSel.onchange = () => { card.condCode = condSel.value; };
-        tdCond.append(condSel);
-
-        const tdFormat = document.createElement('td');
-        const fmtSel = document.createElement('select');
-        [
-          { v: 'FixedPrice', t: 'Buy It Now' },
-          { v: 'Chinese', t: 'Auction' }
-        ].forEach(o => {
-          const opt = document.createElement('option');
-          opt.value = o.v;
-          opt.textContent = o.t;
-          if (card.format === o.v) opt.selected = true;
-          fmtSel.append(opt);
-        });
-        fmtSel.onchange = () => { card.format = fmtSel.value; };
-        tdFormat.append(fmtSel);
-
-        const tdPrice = document.createElement('td');
-        const priceIn = document.createElement('input');
-        priceIn.type = 'number';
-        priceIn.className = 'price-input';
-        priceIn.min = '0.01';
-        priceIn.step = '0.01';
-        priceIn.value = Number(card.price || 4.99).toFixed(2);
+        const priceIn = el('input', '', { type: 'number', min: '0.01', step: '0.01', value: Number(card.price || 4.99).toFixed(2) });
         priceIn.onchange = () => {
           card.price = Math.max(0.01, Number(priceIn.value) || 4.99);
           priceIn.value = card.price.toFixed(2);
         };
-        tdPrice.append(priceIn);
+        const sale = el('div', 'grid2');
+        sale.append(
+          field('Condition', options(CONDITION_OPTIONS.map(o => [o.code, o.label]), card.condCode, v => { card.condCode = v; })),
+          field('Price (CAD)', priceIn),
+          field('Format', options([['FixedPrice', 'Buy It Now'], ['Chinese', 'Auction']], card.format, v => { card.format = v; }))
+        );
 
-        const tdAct = document.createElement('td');
-        const actRow = document.createElement('div');
-        actRow.className = 'row';
-        actRow.style.gap = '4px';
-
-        const swapBtn = document.createElement('button');
-        swapBtn.type = 'button';
-        swapBtn.className = 'mini-btn';
-        swapBtn.textContent = 'Swap';
-        swapBtn.title = 'Swap Front & Back';
-        swapBtn.onclick = () => { card.swapped = !card.swapped; renderTable(); };
-
-        const scanBtn = document.createElement('button');
-        scanBtn.type = 'button';
-        scanBtn.className = 'mini-btn';
-        scanBtn.textContent = scanningIndices.has(idx) ? '…' : 'Scan';
+        const actions = el('div', 'row');
+        const scanBtn = button(scanningIndices.has(idx) ? 'Scanning…' : 'Scan', 'mini-btn primary', () => scanCards([idx]));
         scanBtn.disabled = busy;
-        scanBtn.onclick = () => scanCards([idx]);
+        actions.append(
+          scanBtn,
+          button('Swap', 'mini-btn', () => { card.swapped = !card.swapped; renderTable(); }),
+          button('Delete', 'mini-btn danger', () => {
+            cards.splice(idx, 1);
+            if (!cards.length) { photos = []; orderChosen = false; say(''); }
+            renderTable();
+          })
+        );
 
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'mini-btn danger';
-        delBtn.textContent = 'Del';
-        delBtn.onclick = () => {
-          cards.splice(idx, 1);
-          if (!cards.length) {
-            photos = [];
-            orderChosen = false;
-            say('');
-          }
-          renderTable();
-        };
-
-        actRow.append(swapBtn, scanBtn, delBtn);
-        tdAct.append(actRow);
-
-        tr.append(tdNum, tdFront, tdBack, tdMeta, tdTitle, tdCond, tdFormat, tdPrice, tdAct);
+        const tileHead = el('div', 'tile-head', { textContent: `Card ${idx + 1}` });
+        tr.append(tileHead, photosRow, meta, titleWrap, sale, actions);
         tbody.append(tr);
       });
+    }
+
+    function showZoom(source) {
+      const overlay = Object.assign(document.createElement('div'), { id: 'zoom' });
+      const c = createCanvas(source.width, source.height);
+      c.getContext('2d').drawImage(source, 0, 0);
+      overlay.append(c);
+      overlay.onclick = () => overlay.remove();
+      document.body.append(overlay);
     }
 
     /* ---------- Gemini 2.5 Flash Card Scanner (Name, #, Title, Set only) ---------- */
@@ -1159,16 +858,15 @@
         }
       });
 
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
       const data = await fetchWithBackoff(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         body: JSON.stringify({
           contents: [{ role: 'user', parts }],
           generationConfig: {
             responseMimeType: 'application/json',
-            thinkingConfig: { thinkingBudget: 0 },
             responseSchema: {
               type: 'ARRAY',
               items: {
@@ -1187,7 +885,7 @@
         })
       });
 
-      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+      const raw = (data?.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('') || '[]';
       const parsed = JSON.parse(raw.replace(/^```json\s*|\s*```$/g, '').trim());
       return Array.isArray(parsed) ? parsed : [];
     }
@@ -1231,7 +929,9 @@
         }
         say(cancelScan ? 'Scan stopped.' : `Done scanning ${indices.length} card${indices.length === 1 ? '' : 's'}. Review details above before exporting.`);
       } catch (err) {
-        say(`Scan error: ${err.message}`, true);
+        say(err instanceof TypeError && /fetch|load failed|network/i.test(err.message)
+          ? 'Could not reach Google. Previews often block this: download the file and open it in Chrome or Edge. Also check your connection or ad blocker.'
+          : `Scan error: ${err.message}`, true);
       } finally {
         scanningIndices.clear();
         busy = false;
@@ -1241,81 +941,122 @@
       }
     }
 
-    /* ---------- eBay.ca CSV Compilation (Ungraded Singles, Category 183454) ---------- */
-    function escapeCsv(val) {
-      const str = String(val ?? '');
-      return /[",\n\r]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+    /* ---------- eBay.ca Draft CSV Export ---------- */
+    function escapeCsv(value) {
+      const s = String(value ?? '');
+      return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     }
 
-    function escapeHtml(val) {
-      return String(val ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
+    /* ---------- Photo Hosting (Cloudinary unsigned upload) ---------- */
+    async function uploadPhoto(canvas, cloud, preset) {
+      const scale = Math.min(1, 1600 / Math.max(canvas.width, canvas.height));
+      const c = createCanvas(canvas.width * scale, canvas.height * scale);
+      c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height);
+      const blob = await new Promise(resolve => c.toBlob(resolve, 'image/jpeg', 0.9));
+      const form = new FormData();
+      // Every photo needs its own name, or some presets hand back an earlier picture.
+      const fileName = `card-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}.jpg`;
+      form.append('file', blob, fileName);
+      form.append('upload_preset', preset);
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloud)}/image/upload`, { method: 'POST', body: form });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.secure_url) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+      return data.secure_url;
     }
 
-    function exportEbayCaCsv() {
-      if (!cards.length) {
-        say('Add at least one card before exporting CSV.', true);
-        return;
+    // Uploads each card's photos once; re-uploads only if the picture changed.
+    async function hostCardPhotos(list, cloud, preset) {
+      for (let i = 0; i < list.length; i++) {
+        const c = list[i];
+        const signature = [cloud, preset, c.fIdx, c.bIdx, c.rotF, c.rotB, c.swapped, $('mode').value, $('split').value].join('|');
+        if (c.hosted && c.hosted.signature === signature) continue;
+        say(`Uploading photos for card ${i + 1} of ${list.length}…`);
+        const { front, back } = getCardImages(c);
+        const urls = [];
+        for (const side of [front, back]) {
+          if (side) urls.push(await uploadPhoto(side, cloud, preset));
+        }
+        c.hosted = { signature, urls };
+      }
+    }
+
+    async function exportEbayCaCsv() {
+      if (busy || adding) return;
+      if (!cards.length) return say('Add photos first.', true);
+
+      const list = cards.slice();
+      const cloud = $('cloudName').value.trim();
+      const preset = $('uploadPreset').value.trim();
+      const withPhotos = Boolean(cloud && preset);
+
+      if (withPhotos) {
+        const locked = ['exportCsv', 'scanAll', 'swapAllBtn', 'applyDefaultsBtn', 'clear'].map($);
+        busy = true;
+        locked.forEach(b => { b.disabled = true; });
+        $('rows').inert = true;
+        try {
+          await hostCardPhotos(list, cloud, preset);
+        } catch (err) {
+          say(`Photo upload failed, so no CSV was downloaded: ${err.message}`, true);
+          return;
+        } finally {
+          busy = false;
+          locked.forEach(b => { b.disabled = false; });
+          $('rows').inert = false;
+          renderTable();
+        }
       }
 
-      const descTemplate = ($('baseDescription') ? $('baseDescription').value : DEFAULT_DESC_HTML).trim();
-
       const headers = [
-        '*Action(SiteID=Canada|Country=CA|Currency=CAD|Version=1193)',
-        '*Category',
-        '*Title',
-        '*Description',
-        '*ConditionID',
-        '*Quantity',
-        '*Format',
-        '*StartPrice',
-        '*Duration',
-        'C:Game',
-        'CD:Card Condition - (ID: 40001)'
+        'Action(SiteID=Canada|Country=CA|Currency=CAD|Version=1193)',
+        'Custom label (SKU)', 'Category ID', 'Title', 'UPC', 'Price', 'Quantity',
+        'Item photo URL', 'Condition ID', 'Description', 'Format',
+        'C:Game', 'CD:Card Condition - (ID: 40001)'
       ];
+      const topLines = [
+        ['#INFO', 'Version=0.0.2', 'Template= eBay-draft-listings-template_CA'],
+        ['#INFO Action and Category ID are required fields. 1) Set Action to Draft 2) Please find the category ID for your listings here: https://pages.ebay.com/sellerinformation/news/categorychanges.html'],
+        ["#INFO After you've successfully uploaded your draft from the Seller Hub Reports tab, complete your drafts to active listings here: https://www.ebay.ca/sh/lst/drafts"],
+        ['#INFO']
+      ].map(line => headers.map((_, i) => line[i] || ''));
 
-      const rows = cards.map((c, idx) => {
+      const sharedDescHtml = plainTextToEbayHtml($('baseDescription').value);
+
+      const rows = list.map((c, idx) => {
+        const sku = (c.sku || '').trim() || `SINGLE-${idx + 1}`;
         const title = (c.title || buildTitleFromFields(c) || `Trading Card #${idx + 1}`).slice(0, MAX_TITLE_LEN);
-        const format = c.format === 'Chinese' ? 'Chinese' : 'FixedPrice';
-        const duration = format === 'Chinese' ? 'Days_7' : 'GTC';
-        const price = Math.max(0.01, Number(c.price) || 4.99).toFixed(2);
-        const condCode = c.condCode || '400010';
-
-        const cardSummaryLine = [c.name, c.set, c.number].filter(Boolean).join(' - ');
-        const prefixHtml = cardSummaryLine ? `<p><b>${escapeHtml(cardSummaryLine)}</b></p>` : '';
-        const descHtml = `${prefixHtml}${descTemplate}`;
-
+        const summary = [c.name, c.set, c.number].filter(Boolean).join(' - ');
+        const prefix = summary ? `<p><b>${escapeHtml(summary)}</b></p>` : '';
+        const photoUrls = withPhotos && c.hosted ? c.hosted.urls.join('|') : '';
         return [
-          'Draft',
-          EBAY_CATEGORY_INDIVIDUAL_CARDS,
-          title,
-          descHtml,
-          '4000',
-          '1',
-          format,
-          price,
-          duration,
-          'Pokémon TCG',
-          condCode
+          'Draft', sku, EBAY_CATEGORY_INDIVIDUAL_CARDS, title, '',
+          Math.max(0.01, Number(c.price) || 4.99).toFixed(2), '1', photoUrls,
+          '4000', prefix + sharedDescHtml,
+          c.format === 'Chinese' ? 'Chinese' : 'FixedPrice',
+          'Pokémon TCG', c.condCode || '400010'
         ];
       });
 
-      const csv = '\uFEFF' + [headers, ...rows]
-        .map(r => r.map(escapeCsv).join(','))
-        .join('\r\n');
-
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
+      const csv = [...topLines, headers, ...rows].map(r => r.map(escapeCsv).join(',')).join('\r\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
       const a = document.createElement('a');
       a.href = url;
       a.download = `ebay-ca-singles-183454-${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-      say(`Exported ${cards.length} ungraded single draft row${cards.length === 1 ? '' : 's'} for eBay.ca (Category 183454).`);
+      say(withPhotos
+        ? `Exported ${list.length} draft row${list.length === 1 ? '' : 's'} with photo links.`
+        : 'CSV downloaded WITHOUT photos. Fill in both Cloudinary boxes to include them.', !withPhotos);
     }
+
+    // Remember the Cloudinary details in this browser
+    ['cloudName', 'uploadPreset'].forEach(id => {
+      const key = `card_sync_${id}`;
+      const fallback = { cloudName: 'ns6qtkmf', uploadPreset: 'ml_default' }[id];
+      $(id).value = fallback;
+      try { $(id).value = localStorage.getItem(key) || fallback; } catch (_) {}
+      $(id).oninput = () => { try { localStorage.setItem(key, $(id).value.trim()); } catch (_) {} };
+    });
 
     /* ---------- Mode Switcher & Events ---------- */
     function setActiveAppMode(modeName) {
@@ -1384,6 +1125,15 @@
         });
         renderTable();
         say(`Applied ${defFormat === 'FixedPrice' ? 'Buy It Now' : 'Auction'} @ ${defPrice.toFixed(2)} (${defCondCode}) to all ${cards.length} singles.`);
+      };
+    }
+
+    if ($('swapAllBtn')) {
+      $('swapAllBtn').onclick = () => {
+        if (!cards.length) return;
+        cards.forEach(c => { c.swapped = !c.swapped; });
+        renderTable();
+        say(`Swapped front and back on all ${cards.length} card${cards.length === 1 ? '' : 's'}.`);
       };
     }
 
