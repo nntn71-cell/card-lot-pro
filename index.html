@@ -172,6 +172,14 @@
             <input type="text" id="paymentPolicy" placeholder="your eBay business policy name" autocomplete="off">
           </label>
 
+          <label class="field" style="flex:0 1 90px;">Title Emoji
+            <input type="text" id="titleEmoji" value="🔥" maxlength="4" autocomplete="off">
+          </label>
+
+          <label class="field" style="flex:1 1 200px;">Put Emoji Before This Text
+            <input type="text" id="titleEmojiBefore" value="Black Star Promo" autocomplete="off">
+          </label>
+
           <label class="field">CSV Condition Format
             <select id="condFormat">
               <option value="enum" selected>eBay draft style: USED_VERY_GOOD + "Near mint or better - (ID: 400010)"</option>
@@ -737,9 +745,20 @@
       say(`Loaded ${photos.length} photo${photos.length === 1 ? '' : 's'} (${cards.length} card${cards.length === 1 ? '' : 's'}).`);
     }
 
+    // Puts the title emoji right before a chosen phrase, e.g. "SWSH 🔥Black Star Promo". Safe to run twice.
+    function clipTitle(t) { return Array.from(t).slice(0, MAX_TITLE_LEN).join(''); }
+    function decorateTitle(t) {
+      t = String(t || '');
+      const emoji = ($('titleEmoji') ? $('titleEmoji').value : '').trim();
+      const phrase = ($('titleEmojiBefore') ? $('titleEmojiBefore').value : '').trim();
+      if (!emoji || !phrase || t.includes(emoji)) return clipTitle(t);
+      const at = t.toLowerCase().indexOf(phrase.toLowerCase());
+      return clipTitle(at < 0 ? t : t.slice(0, at) + emoji + t.slice(at));
+    }
+
     function buildTitleFromFields(card) {
       const parts = [card.name, card.set, card.number].map(s => (s || '').trim()).filter(Boolean);
-      return parts.join(' ').slice(0, MAX_TITLE_LEN);
+      return decorateTitle(parts.join(' '));
     }
 
     function renderTable() {
@@ -982,7 +1001,7 @@
             let num = (item.number || '').trim();
             if (num && !num.startsWith('#')) num = `#${num}`;
             c.number = num;
-            c.title = ((item.title || '').trim() || buildTitleFromFields(c)).slice(0, MAX_TITLE_LEN);
+            c.title = decorateTitle((item.title || '').trim() || buildTitleFromFields(c));
           });
 
           scanningIndices.clear();
@@ -1085,7 +1104,7 @@
 
       const rows = list.map((c, idx) => {
         const sku = (c.sku || '').trim() || `SINGLE-${idx + 1}`;
-        const title = (c.title || buildTitleFromFields(c) || `Trading Card #${idx + 1}`).slice(0, MAX_TITLE_LEN);
+        const title = decorateTitle(c.title || buildTitleFromFields(c) || `Trading Card #${idx + 1}`);
         const summary = [c.name, c.set, c.number].filter(Boolean).join(' - ');
         const prefix = summary ? `<p><b>${escapeHtml(summary)}</b></p>` : '';
         const auction = c.format === 'Chinese';
@@ -1201,7 +1220,7 @@
 
       const rows = list.map((c, idx) => {
         const sku = (c.sku || '').trim() || `SINGLE-${idx + 1}`;
-        const title = (c.title || buildTitleFromFields(c) || `Trading Card #${idx + 1}`).slice(0, MAX_TITLE_LEN);
+        const title = decorateTitle(c.title || buildTitleFromFields(c) || `Trading Card #${idx + 1}`);
         const summary = [c.name, c.set, c.number].filter(Boolean).join(' - ');
         const prefix = summary ? `<p><b>${escapeHtml(summary)}</b></p>` : '';
         const photoUrls = withPhotos && c.hosted ? c.hosted.urls.join('|') : '';
@@ -1238,7 +1257,7 @@
     })();
 
     // Remember the Cloudinary details in this browser
-    ['pkgWeight', 'pkgLength', 'pkgWidth', 'pkgDepth', 'shipPolicy', 'itemLocation', 'dispatchDays', 'returnPolicy', 'paymentPolicy', 'exportType'].forEach(id => {
+    ['pkgWeight', 'pkgLength', 'pkgWidth', 'pkgDepth', 'shipPolicy', 'itemLocation', 'dispatchDays', 'returnPolicy', 'paymentPolicy', 'exportType', 'titleEmoji', 'titleEmojiBefore'].forEach(id => {
       const el = $(id); if (!el) return;
       try { const v = localStorage.getItem(`card_sync_metric2_${id}`); if (v !== null) el.value = v; } catch (e) {}
       el.addEventListener('input', () => { try { localStorage.setItem(`card_sync_metric2_${id}`, el.value); } catch (e) {} });
