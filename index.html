@@ -147,7 +147,8 @@
 
           <label class="field">CSV Condition Format
             <select id="condFormat">
-              <option value="long" selected>Full text: 4000-Ungraded + "Near mint or better - (ID: 400010)"</option>
+              <option value="enum" selected>eBay draft style: USED_VERY_GOOD + "Near mint or better - (ID: 400010)"</option>
+              <option value="long">4000-Ungraded + "Near mint or better - (ID: 400010)"</option>
               <option value="num">Numbers only: 4000 + 400010</option>
             </select>
           </label>
@@ -1056,7 +1057,7 @@
       }
 
       const headers = [
-        'Action(SiteID=Canada|Country=CA|Currency=CAD|Version=1193)',
+        'Action(SiteID=Canada|Country=CA|Currency=CAD|Version=1193|CC=UTF-8)',
         'Custom label (SKU)', 'Category ID', 'Title', 'UPC', 'Price', 'Quantity',
         'Item photo URL', 'Condition ID', 'Description', 'Format',
         'C:Game', 'CD:Card Condition - (ID: 40001)',
@@ -1069,13 +1070,15 @@
       const wRemG = wG - wKg * 1000;
       const dimVal = id => { const v = Math.ceil(Number($(id).value) || 0); return v > 0 ? String(v) : ''; };
       const topLines = [
-        ['#INFO', 'Version=0.0.2', 'Template= eBay-draft-listings-template_CA'],
+        ['#INFO', 'Version=0.0.2', 'Template= eBay-draft-listings-template_ENCA'],
         ['#INFO Action and Category ID are required fields. 1) Set Action to Draft 2) Please find the category ID for your listings here: https://pages.ebay.com/sellerinformation/news/categorychanges.html'],
         ["#INFO After you've successfully uploaded your draft from the Seller Hub Reports tab, complete your drafts to active listings here: https://www.ebay.ca/sh/lst/drafts"],
         ['#INFO']
       ].map(line => headers.map((_, i) => line[i] || ''));
 
-      const longCond = $('condFormat') ? $('condFormat').value === 'long' : true;
+      const condMode = $('condFormat') ? $('condFormat').value : 'enum';
+      const longCond = condMode !== 'num';
+      const condIdValue = condMode === 'enum' ? 'USED_VERY_GOOD' : (condMode === 'long' ? '4000-Ungraded' : '4000');
       const condValue = code => {
         const k = CONDITION_CSV_TEXT[code] ? code : '400010';
         return longCond ? CONDITION_CSV_TEXT[k] : k;
@@ -1093,7 +1096,7 @@
         return [
           'Draft', sku, EBAY_CATEGORY_INDIVIDUAL_CARDS, title, '',
           Math.max(0.01, Number(c.price) || 4.99).toFixed(2), '1', photoUrls,
-          longCond ? '4000-Ungraded' : '4000', prefix + sharedDescHtml,
+          condIdValue, prefix + sharedDescHtml,
           c.format === 'Chinese' ? 'Chinese' : 'FixedPrice',
           'Pokémon TCG',
           condValue(c.condCode),
