@@ -176,9 +176,7 @@
             <input type="text" id="titleEmoji" value="🔥" maxlength="4" autocomplete="off">
           </label>
 
-          <label class="field" style="flex:1 1 200px;">Put Emoji Before This Text
-            <input type="text" id="titleEmojiBefore" value="Black Star Promo" autocomplete="off">
-          </label>
+
 
           <label class="field">CSV Condition Format
             <select id="condFormat">
@@ -745,20 +743,25 @@
       say(`Loaded ${photos.length} photo${photos.length === 1 ? '' : 's'} (${cards.length} card${cards.length === 1 ? '' : 's'}).`);
     }
 
-    // Puts the title emoji right before a chosen phrase, e.g. "SWSH 🔥Black Star Promo". Safe to run twice.
+    // Puts the title emoji right after the card name: "Mega Kangaskhan ex 🔥 025 MEP EN Promo ...". Safe to run twice.
     function clipTitle(t) { return Array.from(t).slice(0, MAX_TITLE_LEN).join(''); }
-    function decorateTitle(t) {
+    function decorateTitle(t, card) {
       t = String(t || '');
       const emoji = ($('titleEmoji') ? $('titleEmoji').value : '').trim();
-      const phrase = ($('titleEmojiBefore') ? $('titleEmojiBefore').value : '').trim();
-      if (!emoji || !phrase || t.includes(emoji)) return clipTitle(t);
-      const at = t.toLowerCase().indexOf(phrase.toLowerCase());
-      return clipTitle(at < 0 ? t : t.slice(0, at) + emoji + t.slice(at));
+      if (emoji) t = t.split(emoji).join('');
+      t = t.replace(/\s{2,}/g, ' ').trim();
+      const name = card && card.name ? String(card.name).trim() : '';
+      if (!emoji || !name) return clipTitle(t);
+      const at = t.toLowerCase().indexOf(name.toLowerCase());
+      if (at < 0) return clipTitle(t);
+      const end = at + name.length;
+      const rest = t.slice(end).replace(/^\s+/, '');
+      return clipTitle(t.slice(0, end) + ' ' + emoji + (rest ? ' ' + rest : ''));
     }
 
     function buildTitleFromFields(card) {
       const parts = [card.name, card.set, card.number].map(s => (s || '').trim()).filter(Boolean);
-      return decorateTitle(parts.join(' '));
+      return decorateTitle(parts.join(' '), card);
     }
 
     function renderTable() {
@@ -822,7 +825,7 @@
         const nameIn = el('input', '', { type: 'text', value: card.name });
         const setIn = el('input', '', { type: 'text', value: card.set });
         const numIn = el('input', '', { type: 'text', value: card.number });
-        if (card.title) card.title = decorateTitle(card.title);
+        if (card.title) card.title = decorateTitle(card.title, card);
         const titleIn = el('input', '', { type: 'text', value: card.title });
         const badge = el('span', 'char-badge');
         const updateBadge = () => {
@@ -1002,7 +1005,7 @@
             let num = (item.number || '').trim();
             if (num && !num.startsWith('#')) num = `#${num}`;
             c.number = num;
-            c.title = decorateTitle((item.title || '').trim() || buildTitleFromFields(c));
+            c.title = decorateTitle((item.title || '').trim() || buildTitleFromFields(c), c);
           });
 
           scanningIndices.clear();
@@ -1105,7 +1108,7 @@
 
       const rows = list.map((c, idx) => {
         const sku = (c.sku || '').trim() || `SINGLE-${idx + 1}`;
-        const title = decorateTitle(c.title || buildTitleFromFields(c) || `Trading Card #${idx + 1}`);
+        const title = decorateTitle(c.title || buildTitleFromFields(c) || `Trading Card #${idx + 1}`, c);
         const summary = [c.name, c.set, c.number].filter(Boolean).join(' - ');
         const prefix = summary ? `<p><b>${escapeHtml(summary)}</b></p>` : '';
         const auction = c.format === 'Chinese';
@@ -1221,7 +1224,7 @@
 
       const rows = list.map((c, idx) => {
         const sku = (c.sku || '').trim() || `SINGLE-${idx + 1}`;
-        const title = decorateTitle(c.title || buildTitleFromFields(c) || `Trading Card #${idx + 1}`);
+        const title = decorateTitle(c.title || buildTitleFromFields(c) || `Trading Card #${idx + 1}`, c);
         const summary = [c.name, c.set, c.number].filter(Boolean).join(' - ');
         const prefix = summary ? `<p><b>${escapeHtml(summary)}</b></p>` : '';
         const photoUrls = withPhotos && c.hosted ? c.hosted.urls.join('|') : '';
@@ -1257,17 +1260,24 @@
       el.value = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
     })();
 
-    // Re-apply the emoji to every title right away when either emoji box changes
-    ['titleEmoji', 'titleEmojiBefore'].forEach(id => {
-      const el = $(id); if (!el) return;
+    // Swap the emoji in every title right away when the emoji box changes
+    (function () {
+      const el = $('titleEmoji'); if (!el) return;
+      let last = el.value.trim();
       el.addEventListener('input', () => {
-        cards.forEach(c => { if (c.title) c.title = decorateTitle(c.title); });
+        const next = el.value.trim();
+        cards.forEach(c => {
+          if (!c.title) return;
+          if (last) c.title = c.title.split(last).join('');
+          c.title = decorateTitle(c.title, c);
+        });
+        last = next;
         renderTable();
       });
-    });
+    })();
 
     // Remember the Cloudinary details in this browser
-    ['pkgWeight', 'pkgLength', 'pkgWidth', 'pkgDepth', 'shipPolicy', 'itemLocation', 'dispatchDays', 'returnPolicy', 'paymentPolicy', 'exportType', 'titleEmoji', 'titleEmojiBefore'].forEach(id => {
+    ['pkgWeight', 'pkgLength', 'pkgWidth', 'pkgDepth', 'shipPolicy', 'itemLocation', 'dispatchDays', 'returnPolicy', 'paymentPolicy', 'exportType', 'titleEmoji'].forEach(id => {
       const el = $(id); if (!el) return;
       try { const v = localStorage.getItem(`card_sync_metric2_${id}`); if (v !== null) el.value = v; } catch (e) {}
       el.addEventListener('input', () => { try { localStorage.setItem(`card_sync_metric2_${id}`, el.value); } catch (e) {} });
