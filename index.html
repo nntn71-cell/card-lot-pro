@@ -1013,7 +1013,6 @@
     let savedAuctionStart = '0.99';
     let savedBinPrice = '19.99';
     let compMarketplace = 'ca'; // 'ca' (default: ebay.ca) | 'com' (ebay.com)
-    const CARD_VARIANTS = ['Normal', 'Holo', 'Reverse Holo'];
     const VARIANT_PATTERN = /\b(Reverse\s*Holo|Holo)\b/gi;
 
     function normalizeVariantChoice(raw) {
@@ -1108,13 +1107,12 @@
         const crc = computeCrc32(dataBytes);
         const size = dataBytes.length;
 
-        // Local file header (30 bytes + name)
         const localHdr = new Uint8Array(30 + nameBytes.length);
         const lv = new DataView(localHdr.buffer);
         lv.setUint32(0, 0x04034b50, true);
-        lv.setUint16(4, 20, true);      // Version needed: 2.0
-        lv.setUint16(6, 0x0800, true);  // UTF-8 flag
-        lv.setUint16(8, 0, true);       // Compression method: 0 (Store)
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
         lv.setUint16(10, 0, true);
         lv.setUint16(12, 0x21, true);
         lv.setUint32(14, crc, true);
@@ -1126,7 +1124,6 @@
 
         localParts.push(localHdr, dataBytes);
 
-        // Central directory header (46 bytes + name)
         const cenHdr = new Uint8Array(46 + nameBytes.length);
         const cv = new DataView(cenHdr.buffer);
         cv.setUint32(0, 0x02014b50, true);
@@ -1173,9 +1170,7 @@
       if (savedKey) $('apiKeyInput').value = savedKey;
       const savedBatch = localStorage.getItem(STORAGE_KEYS.BATCH_NAME);
       if (savedBatch) $('batchName').value = savedBatch;
-    } catch (_) {
-      // Ignore storage access restrictions
-    }
+    } catch (_) {}
 
     $('apiKeyInput').oninput = e => {
       cachedModels = { key: '', list: [] };
@@ -1334,7 +1329,6 @@
           err.model = model;
           lastError = err;
 
-          // Non-recoverable auth or referrer restriction errors stop immediately
           if (
             info.reason === 'HTTP_REFERRER_BLOCKED' ||
             info.reason === 'API_KEY_INVALID' ||
@@ -1344,12 +1338,10 @@
             throw err;
           }
 
-          // Model missing/unsupported -> move to next candidate model
           if (info.status === 404 || info.status === 400 || /not found|not supported/i.test(info.message)) {
             break;
           }
 
-          // Rate limit or server error -> retry briefly, then try next model
           if ((info.status === 429 || info.status >= 500) && retry < 2) {
             await new Promise(r => setTimeout(r, backoffMs));
             backoffMs *= 2;
@@ -1426,7 +1418,8 @@
         selected: false,
         listed: false,
         deleted: false,
-        scanState: '', // '' | 'scanned' | 'error'
+        scanState: '',
+        variant: 'Normal',
         title: '',
         details: '',
         priceCad: 0
@@ -1500,7 +1493,6 @@
           const b = 2 * i + 1;
           return [f, b < n ? b : null];
         }
-        // 'half': Fronts then backs
         const f = i;
         const b = half + i;
         return [f, b < n ? b : null];
@@ -2014,7 +2006,7 @@
         const target = batchItems.find((_, bIdx) => bIdx + 1 === matchIdx) || batchItems[idx];
         const norm = normalizeScannedItem(entry);
         if (target) {
-          target.primary.title = norm.title;
+          target.primary.title = applyVariantToTitle(norm.title, target.primary.variant || 'Normal');
           target.primary.details = norm.details;
           target.primary.priceCad = norm.priceCad;
           target.primary.scanState = 'scanned';
@@ -2530,13 +2522,6 @@
       say(`Opened ${host} sold comps (${variant}) for "${query}".`, 'ok');
     }
 
-      const host = compMarketplace === 'com' ? 'www.ebay.com' : 'www.ebay.ca';
-      // LH_Sold=1 + LH_Complete=1 filters for completed/sold sales comps on the selected eBay domain
-      const url = `https://${host}/sch/i.html?_nkw=${encodeURIComponent(query)}&LH_Sold=1&LH_Complete=1`;
-      window.open(url, '_blank', 'noopener,noreferrer');
-      say(`Opened ${host} sold comps for "${query}".`, 'ok');
-    }
-
     $('compSiteBtn').onclick = () => {
       compMarketplace = compMarketplace === 'ca' ? 'com' : 'ca';
       syncCompMarketplaceUi();
@@ -2633,7 +2618,6 @@
         'Content-Type': 'application/json'
       };
 
-      // Fetch existing SHA on main branch if file already exists so re-exports update cleanly
       let existingSha = null;
       const headRes = await fetch(`${apiUrl}?ref=main`, { headers });
       if (headRes.ok) {
