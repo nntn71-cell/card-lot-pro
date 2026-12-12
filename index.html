@@ -375,6 +375,74 @@
       font-weight: 700;
     }
 
+    /* Slider Switch for eBay.ca / eBay.com Comps */
+    .comp-switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .switch-label {
+      color: var(--muted);
+      transition: color 0.15s ease;
+    }
+
+    .switch-label.active {
+      color: var(--fg);
+      font-weight: 700;
+    }
+
+    .switch-control {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch-control input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: var(--on);
+      border-radius: 50%;
+      transition: transform 0.15s ease;
+    }
+
+    .switch-control input:checked + .switch-track {
+      background: #0f766e;
+    }
+
+    .switch-control input:checked + .switch-track::after {
+      transform: translateX(20px);
+    }
+
+    .switch-control input:focus-visible + .switch-track {
+      outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+      outline-offset: 2px;
+    }
+
     /* Inventory Table */
     .table-wrap {
       width: 100%;
@@ -786,9 +854,13 @@
         </div>
 
         <div class="metrics-group">
-          <div class="row" style="gap:6px; align-items:center;">
-            <span class="muted" style="font-size:11.5px; font-weight:600;">Comps Source:</span>
-            <button type="button" id="compSiteBtn" title="Toggle sales comps between eBay.ca and eBay.com">Comps: eBay.ca</button>
+          <div class="comp-switch-wrap">
+            <span class="switch-label active" id="compLabelCa">eBay.ca</span>
+            <label class="switch-control" title="Slide between eBay.ca and eBay.com sold comps">
+              <input type="checkbox" id="compSiteSwitch" aria-label="Fetch prices from eBay.ca or eBay.com">
+              <span class="switch-track"></span>
+            </label>
+            <span class="switch-label" id="compLabelCom">eBay.com</span>
             <button type="button" id="pullCompsBtn" title="Open sold/completed comps search on the selected eBay marketplace">Pull Comps</button>
           </div>
           <span class="stat-pill">ACTIVE CARDS <strong id="metricCards">0</strong></span>
@@ -873,11 +945,11 @@
       <p class="muted" id="descCopyStatus" style="font-size:12px;"></p>
     </section>
 
-    <!-- Configurable eBay.ca Seller Hub Lot CSV & GitHub Image Hosting -->
+    <!-- Configurable eBay.ca Seller Hub Lot CSV & GitHub Image Hosting (Lower Settings) -->
     <section class="card-panel" id="ebayExportSection" hidden>
       <div class="panel-header">
         <div>
-          <h2>eBay.ca Seller Hub Lot CSV &amp; GitHub Image Auto-Host</h2>
+          <h2>eBay.ca Lot CSV &amp; GitHub Export</h2>
           <div style="margin-top:4px;">
             <span class="summary-pill" id="ebaySummaryBadge">eBay.ca • Draft • Auction (Chinese) • Days_7 • $0.99 CAD • Category 183456</span>
           </div>
@@ -930,52 +1002,57 @@
         </label>
       </div>
 
-      <div class="row">
-        <label class="field">Condition (*ConditionID)
-          <select id="ebayCondition">
-            <option value="3000" selected>3000 — Used / Ungraded</option>
-            <option value="1000">1000 — New</option>
-            <option value="2750">2750 — Like New</option>
-            <option value="4000">4000 — Very Good</option>
-            <option value="5000">5000 — Good</option>
-            <option value="6000">6000 — Acceptable</option>
-          </select>
-        </label>
+      <details style="border-top:1px solid var(--line); padding-top:10px;">
+        <summary style="cursor:pointer; font-weight:600; font-size:13px; color:var(--muted);">
+          Policies, Category, Location &amp; GitHub Auto-Host Settings
+        </summary>
+        <div class="row" style="margin-top:10px;">
+          <label class="field">Condition (*ConditionID)
+            <select id="ebayCondition">
+              <option value="3000" selected>3000 — Used / Ungraded</option>
+              <option value="1000">1000 — New</option>
+              <option value="2750">2750 — Like New</option>
+              <option value="4000">4000 — Very Good</option>
+              <option value="5000">5000 — Good</option>
+              <option value="6000">6000 — Acceptable</option>
+            </select>
+          </label>
 
-        <label class="field">Category (*Category)
-          <input type="text" id="ebayCategory" value="183456" style="width:95px;">
-        </label>
+          <label class="field">Category (*Category)
+            <input type="text" id="ebayCategory" value="183456" style="width:95px;">
+          </label>
 
-        <label class="field">Item Location
-          <input type="text" id="ebayLocation" value="Chatsworth, ON, Canada" style="min-width:165px;">
-        </label>
+          <label class="field">Item Location
+            <input type="text" id="ebayLocation" value="Chatsworth, ON, Canada" style="min-width:165px;">
+          </label>
 
-        <label class="field">ShippingProfileName
-          <input type="text" id="ebayShippingPolicy" placeholder="Optional eBay.ca policy" style="min-width:155px;">
-        </label>
+          <label class="field">ShippingProfileName
+            <input type="text" id="ebayShippingPolicy" placeholder="Optional eBay.ca policy" style="min-width:155px;">
+          </label>
 
-        <label class="field">PaymentProfileName
-          <input type="text" id="ebayPaymentPolicy" placeholder="Optional eBay.ca policy" style="min-width:155px;">
-        </label>
+          <label class="field">PaymentProfileName
+            <input type="text" id="ebayPaymentPolicy" placeholder="Optional eBay.ca policy" style="min-width:155px;">
+          </label>
 
-        <label class="field">ReturnProfileName
-          <input type="text" id="ebayReturnPolicy" placeholder="Optional eBay.ca policy" style="min-width:155px;">
-        </label>
-      </div>
+          <label class="field">ReturnProfileName
+            <input type="text" id="ebayReturnPolicy" placeholder="Optional eBay.ca policy" style="min-width:155px;">
+          </label>
+        </div>
 
-      <div class="row">
-        <label class="field">GitHub Repo (owner/repo)
-          <input type="text" id="ghRepo" value="nntn71-cell/card-images" placeholder="owner/repo" style="min-width:190px;">
-        </label>
+        <div class="row" style="margin-top:10px;">
+          <label class="field">GitHub Repo (owner/repo)
+            <input type="text" id="ghRepo" value="nntn71-cell/card-images" placeholder="owner/repo" style="min-width:190px;">
+          </label>
 
-        <div class="field" style="flex:1; min-width:250px;">
-          <label for="ghToken">GitHub Personal Access Token (saved locally)</label>
-          <div class="secret-group">
-            <input type="password" id="ghToken" class="secret-input" placeholder="ghp_... or github_pat_... (blank = CSV only)" autocomplete="off">
-            <button type="button" id="toggleGhTokenBtn">Show</button>
+          <div class="field" style="flex:1; min-width:250px;">
+            <label for="ghToken">GitHub Personal Access Token (saved locally)</label>
+            <div class="secret-group">
+              <input type="password" id="ghToken" class="secret-input" placeholder="ghp_... or github_pat_... (blank = CSV only)" autocomplete="off">
+              <button type="button" id="toggleGhTokenBtn">Show</button>
+            </div>
           </div>
         </div>
-      </div>
+      </details>
 
       <p class="muted" id="ebayExportStatus" style="font-size:12.5px;">
         Uploads up to 24 collage PNGs to <code>batches/&lt;batch-name&gt;/&lt;filename&gt;</code> on GitHub when a token is set, maps raw URLs into <code>PicURL</code>, and downloads an eBay.ca Seller Hub CSV.
@@ -1952,12 +2029,13 @@
       if (num && !num.startsWith('#')) num = `#${num}`;
       const set = String(raw.setName || raw.set || '').trim();
       const recentSales = Array.isArray(raw.recentSoldCad)
-        ? raw.recentSoldCad.map(v => Number(v)).filter(v => Number.isFinite(v) && v > 0)
+        ? raw.recentSoldCad.map(v => Number(v)).filter(v => Number.isFinite(v) && v > 0).slice(0, 5)
         : [];
-      const fallbackEst = Math.max(0, Number(raw.estimatedCad ?? raw.priceCad ?? 0) || 0);
-      const priceCad = recentSales.length ? computeMedian(recentSales) : fallbackEst;
-      const compSummary = String(raw.compSummary || '').trim()
-        || (recentSales.length ? `Sold CAD: ${recentSales.slice(0, 4).map(v => `$${v.toFixed(2)}`).join(', ')}` : '');
+      // Only use real sold prices returned by search; never invent ungrounded estimates
+      const priceCad = recentSales.length ? computeAverage(recentSales) : 0;
+      const compSummary = recentSales.length
+        ? `Avg of ${recentSales.length} sold: ${recentSales.map(v => `$${v.toFixed(2)}`).join(', ')} CAD`
+        : 'No verified sold comps found';
 
       // Strictly Player Name, #Card #, Set — zero finish, centering, or condition text
       const details = [name, num, set].filter(Boolean).join(', ');
@@ -1970,12 +2048,10 @@
       return { title, details, priceCad, compSummary };
     }
 
-    function computeMedian(nums) {
+    function computeAverage(nums) {
       if (!nums.length) return 0;
-      const sorted = [...nums].sort((a, b) => a - b);
-      const mid = Math.floor(sorted.length / 2);
-      const med = sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-      return Math.round(med * 100) / 100;
+      const sum = nums.reduce((acc, v) => acc + v, 0);
+      return Math.round((sum / nums.length) * 100) / 100;
     }
 
     function buildCardCompQuery(primary) {
@@ -1991,19 +2067,18 @@
       const compHost = compMarketplace === 'com' ? 'ebay.com' : 'ebay.ca';
       const prompt = [
         `Identify each of the ${batchItems.length} trading cards in exact order (1-based index).`,
-        `For EACH card, run a targeted Google Search specifically on site:${compHost} for completed/sold listings (query pattern: site:${compHost} "<Player/Pokemon Name>" "<Card #>" "<Set>" "<Variant>" "Sold") to find the LAST SOLD prices in CAD.`,
-        'Rules for last-sold comps:',
-        '- ONLY use completed/sold raw ungraded single card sales (exclude active unsold listings, PSA/BGS/CGC/TAG graded slabs, and multi-card lots).',
-        `- Extract up to 5 of the most recent sold prices in CAD (convert USD sold prices to CAD at ~1.38 if needed) into recentSoldCad, and compute their median in estimatedCad.`,
-        '- In compSummary, list the actual last sold prices/dates found (e.g., "Last sold: $2.50, $3.00, $2.25 CAD"). If no exact sold listing appears on Google, state "Est. raw bulk" and give a realistic raw CAD price.',
-        'Return ONLY three card identification fields plus recentSoldCad, estimatedCad, compSummary, and title:',
+        `For EACH card, search ${compHost} completed/sold listings using Google Search to find 3 to 5 REAL recent sold prices in CAD.`,
+        'Strict real-data rules:',
+        '- ONLY include actual sold/completed raw ungraded single card prices found in search results (exclude active unsold listings, PSA/BGS/CGC/TAG graded slabs, and multi-card lots).',
+        '- NEVER guess or make up prices. If no real sold prices are found in search results, return recentSoldCad: [] and compSummary: "No verified sold comps found".',
+        '- Put up to 5 real sold prices (converted to CAD if needed) in recentSoldCad; the app averages them directly.',
+        'Return ONLY three card identification fields plus recentSoldCad, compSummary, and title:',
         '- index: 1-based card number in this batch',
         '- name: Player name (or character name) only',
         '- cardNumber: Card number as printed (e.g., "#52" or "#39/123")',
         '- setName: Set/year/brand name only (e.g., "2026 Bowman" or "2007 Diamond & Pearl Mysterious Treasures")',
-        '- recentSoldCad: Array of recent sold prices in CAD (numbers)',
-        '- estimatedCad: Median of recentSoldCad in CAD (number)',
-        '- compSummary: Short note of the last sold prices in CAD',
+        '- recentSoldCad: Array of 3-5 real sold prices in CAD (numbers; empty array [] if none found)',
+        '- compSummary: Short note listing the real sold prices found',
         '- title: Short listing title under 80 characters using only player name, card #, and set',
         'Do NOT include finish, parallel, base/foil labels, centering, or condition notes in name, cardNumber, setName, or details.'
       ].join(' ');
@@ -2036,11 +2111,10 @@
                 cardNumber: { type: 'STRING' },
                 setName: { type: 'STRING' },
                 recentSoldCad: { type: 'ARRAY', items: { type: 'NUMBER' } },
-                estimatedCad: { type: 'NUMBER' },
                 compSummary: { type: 'STRING' },
                 title: { type: 'STRING' }
               },
-              required: ['index', 'name', 'cardNumber', 'setName', 'recentSoldCad', 'estimatedCad', 'compSummary', 'title']
+              required: ['index', 'name', 'cardNumber', 'setName', 'recentSoldCad', 'compSummary', 'title']
             }
           }
         };
@@ -2187,11 +2261,12 @@
           say(`Fetching last sold ${compHost} comps (${b + 1}/${totalBatches})…`);
 
           const prompt = [
-            `Use Google Search with site:${compHost} to find the LAST SOLD completed listings for each of the ${chunk.length} raw ungraded trading cards below.`,
-            'Rules:',
-            '- ONLY include completed/sold raw ungraded single card sales (exclude active unsold listings, PSA/BGS/CGC/TAG graded slabs, and multi-card lots).',
+            `Use Google Search to find 3 to 5 REAL completed/sold listings on ${compHost} for each of the ${chunk.length} raw ungraded trading cards below.`,
+            'Strict real-data rules:',
+            '- ONLY include actual sold/completed raw ungraded single card prices from search results (exclude active unsold listings, PSA/BGS/CGC/TAG graded slabs, and multi-card lots).',
             '- Match the exact Finish/Variant specified (Normal non-holo vs Holo vs Reverse Holo).',
-            '- Extract up to 5 of the most recent sold prices in CAD (convert USD sold prices to CAD at ~1.38 if needed) in recentSoldCad, return their median in estimatedCad, and list those last sold prices in compSummary (e.g., "Last sold: $2.50, $3.00 CAD").'
+            '- NEVER guess or make up prices. If no real sold prices are found, return recentSoldCad: [] and compSummary: "No verified sold comps found".',
+            '- Put up to 5 real sold prices in CAD in recentSoldCad; the app averages them directly.'
           ].join(' ');
 
           const cardLines = chunk.map((c, idx) => {
@@ -2210,10 +2285,9 @@
                   properties: {
                     index: { type: 'INTEGER' },
                     recentSoldCad: { type: 'ARRAY', items: { type: 'NUMBER' } },
-                    estimatedCad: { type: 'NUMBER' },
                     compSummary: { type: 'STRING' }
                   },
-                  required: ['index', 'recentSoldCad', 'estimatedCad', 'compSummary']
+                  required: ['index', 'recentSoldCad', 'compSummary']
                 }
               }
             };
@@ -2240,12 +2314,12 @@
             const target = chunk[matchIdx - 1] || chunk[idx];
             if (target) {
               const recentSales = Array.isArray(entry?.recentSoldCad)
-                ? entry.recentSoldCad.map(v => Number(v)).filter(v => Number.isFinite(v) && v > 0)
+                ? entry.recentSoldCad.map(v => Number(v)).filter(v => Number.isFinite(v) && v > 0).slice(0, 5)
                 : [];
-              const med = recentSales.length ? computeMedian(recentSales) : Math.max(0, Number(entry?.estimatedCad) || 0);
-              target.primary.priceCad = med;
-              target.primary.compSummary = String(entry?.compSummary || '').trim()
-                || (recentSales.length ? `Last sold: ${recentSales.slice(0, 4).map(v => `$${v.toFixed(2)}`).join(', ')} CAD` : '');
+              target.primary.priceCad = recentSales.length ? computeAverage(recentSales) : 0;
+              target.primary.compSummary = recentSales.length
+                ? `Avg of ${recentSales.length} sold: ${recentSales.map(v => `$${v.toFixed(2)}`).join(', ')} CAD`
+                : 'No verified sold comps found';
               updated++;
             }
           });
@@ -2669,12 +2743,10 @@
 
     function syncCompMarketplaceUi() {
       const isCom = compMarketplace === 'com';
-      const domain = isCom ? 'ebay.com' : 'ebay.ca';
-      const btn = $('compSiteBtn');
-      if (btn) {
-        btn.textContent = `Comps: ${domain}`;
-        btn.classList.toggle('primary', isCom);
-      }
+      const sw = $('compSiteSwitch');
+      if (sw) sw.checked = isCom;
+      if ($('compLabelCa')) $('compLabelCa').classList.toggle('active', !isCom);
+      if ($('compLabelCom')) $('compLabelCom').classList.toggle('active', isCom);
     }
 
     function pullCompsForSelectedOrFirstCard() {
@@ -2694,13 +2766,13 @@
       say(`Opened ${host} last-sold comps (${variant}) for "${query}".`, 'ok');
     }
 
-    $('compSiteBtn').onclick = () => {
-      compMarketplace = compMarketplace === 'ca' ? 'com' : 'ca';
+    $('compSiteSwitch').onchange = e => {
+      compMarketplace = e.target.checked ? 'com' : 'ca';
       syncCompMarketplaceUi();
       saveEbaySettings();
       renderWorkspace();
       const domain = compMarketplace === 'com' ? 'ebay.com' : 'ebay.ca';
-      say(`Sales comps source switched to ${domain} (last sold).`, 'ok');
+      say(`Sales comps switch set to ${domain} (3-5 sold average).`, 'ok');
     };
 
     $('pullCompsBtn').onclick = pullCompsForSelectedOrFirstCard;
