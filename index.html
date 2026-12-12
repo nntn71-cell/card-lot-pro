@@ -1,3 +1,5 @@
+</selection-tag>```
+to:
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -228,17 +230,18 @@
 
     button:disabled { opacity: 0.42; cursor: default; }
 
-    :focus-visible, label.btn:focus-within {
+    :focus-visible {
       outline: 3px solid var(--accent);
       outline-offset: 2px;
     }
 
-    input[type="file"] {
-      position: absolute;
-      opacity: 0;
+    #file {
+      position: fixed;
+      top: -9999px;
+      left: -9999px;
       width: 1px;
       height: 1px;
-      pointer-events: none;
+      opacity: 0;
     }
 
     .row {
@@ -450,7 +453,8 @@
         <h2>1. Upload Ungraded Single Photos</h2>
         <p class="muted">Drop front/back photos or wide side-by-side scans. Each card becomes an ungraded draft row (ConditionID 4000) for Category 183454.</p>
         <div class="row" style="justify-content:center;">
-          <label class="btn primary">Choose photos<input type="file" id="file" accept="image/*" multiple></label>
+          <button type="button" class="btn primary" id="choosePhotosBtn">Choose photos</button>
+          <input type="file" id="file" accept="image/*" multiple>
           <button id="sample" type="button">Try sample cards</button>
           <button id="clear" type="button" hidden>Clear all</button>
         </div>
@@ -577,9 +581,10 @@
 
     // Load saved Gemini API key from localStorage if available
     function syncApiKeyStatus() {
-      const val = ($('apiKeyInput').value || '').trim();
+      const apiKeyEl = $('apiKeyInput');
       const statusEl = $('apiKeyStatus');
-      if (!statusEl) return;
+      if (!apiKeyEl || !statusEl) return;
+      const val = (apiKeyEl.value || '').trim();
       if (val) {
         statusEl.textContent = 'Saved locally in browser';
         statusEl.className = 'api-key-meta saved';
@@ -591,18 +596,22 @@
 
     try {
       const saved = localStorage.getItem(API_KEY_STORAGE);
-      if (saved) $('apiKeyInput').value = saved;
+      if (saved && $('apiKeyInput')) $('apiKeyInput').value = saved;
     } catch (_) {}
     syncApiKeyStatus();
 
-    $('apiKeyInput').oninput = e => {
-      try { localStorage.setItem(API_KEY_STORAGE, e.target.value.trim()); } catch (_) {}
-      syncApiKeyStatus();
-    };
+    if ($('apiKeyInput')) {
+      $('apiKeyInput').oninput = e => {
+        try { localStorage.setItem(API_KEY_STORAGE, e.target.value.trim()); } catch (_) {}
+        syncApiKeyStatus();
+      };
+    }
 
     const say = (msg, warn = false) => {
-      $('status').textContent = msg;
-      $('status').className = warn ? 'warn' : '';
+      const statusEl = $('status');
+      if (!statusEl) return;
+      statusEl.textContent = msg;
+      statusEl.className = warn ? 'warn' : '';
     };
 
     const createCanvas = (w, h) => Object.assign(document.createElement('canvas'), {
@@ -645,14 +654,12 @@
         return c;
       }
 
-      // Stylized card front so Gemini Vision can also read text if scanned
       ctx.fillStyle = cardData.bg;
       ctx.fillRect(0, 0, 500, 700);
       ctx.strokeStyle = '#f8fafc';
       ctx.lineWidth = 20;
       ctx.strokeRect(14, 14, 472, 672);
 
-      // Header bar
       ctx.fillStyle = 'rgba(255,255,255,0.92)';
       ctx.fillRect(36, 36, 428, 56);
       ctx.fillStyle = '#0f172a';
@@ -663,7 +670,6 @@
       ctx.font = '700 24px sans-serif';
       ctx.fillText(cardData.hp, 450, 72);
 
-      // Art box
       ctx.fillStyle = 'rgba(15,23,42,0.28)';
       ctx.fillRect(42, 108, 416, 260);
       ctx.fillStyle = '#ffffff';
@@ -673,7 +679,6 @@
       ctx.font = '600 20px sans-serif';
       ctx.fillText('SAMPLE TRADING CARD', 250, 338);
 
-      // Attack text
       ctx.fillStyle = 'rgba(255,255,255,0.92)';
       ctx.fillRect(36, 390, 428, 195);
       ctx.fillStyle = '#1e293b';
@@ -683,7 +688,6 @@
       ctx.font = '400 19px sans-serif';
       ctx.fillText(cardData.desc, 52, 476);
 
-      // Footer Set & Collector Number
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(36, 602, 428, 52);
       ctx.fillStyle = '#f8fafc';
@@ -711,7 +715,7 @@
       });
 
       orderChosen = true;
-      $('mode').value = 'alt';
+      if ($('mode')) $('mode').value = 'alt';
       rebuildCardsFromPhotos(false);
       renderTable();
       say('Loaded 3 sample cards. Click "Scan All Cards" to test scanning or download the eBay.ca CSV.');
@@ -738,11 +742,11 @@
     }
 
     function getCardImages(card) {
-      const mode = $('mode').value;
+      const mode = $('mode') ? $('mode').value : 'alt';
       if (mode === 'combined') {
         const p = photos[card.fIdx];
         if (!p) return { front: null, back: null };
-        const ratio = Number($('split').value) / 100;
+        const ratio = Number($('split') ? $('split').value : 50) / 100;
         const w = p.img.width;
         const h = p.img.height;
         const splitX = Math.max(1, Math.min(w - 1, Math.round(w * ratio)));
@@ -773,10 +777,10 @@
 
     function rebuildCardsFromPhotos(preserveExisting = true) {
       const n = photos.length;
-      const mode = $('mode').value;
-      const defFormat = $('defaultFormat').value;
-      const defPrice = Number($('defaultPrice').value) || 4.99;
-      const defCondCode = $('defaultCondition').value || '400010';
+      const mode = $('mode') ? $('mode').value : 'alt';
+      const defFormat = $('defaultFormat') ? $('defaultFormat').value : 'FixedPrice';
+      const defPrice = Number($('defaultPrice') ? $('defaultPrice').value : 4.99) || 4.99;
+      const defCondCode = ($('defaultCondition') ? $('defaultCondition').value : '400010') || '400010';
 
       const pairs = [];
       if (mode === 'combined') {
@@ -812,7 +816,7 @@
     }
 
     async function addFiles(fileList) {
-      if (adding || busy) return;
+      if (adding || busy || !fileList) return;
       adding = true;
 
       const files = [...fileList]
@@ -837,7 +841,7 @@
       }
 
       adding = false;
-      if (!orderChosen && photos.length >= 1) {
+      if (!orderChosen && photos.length >= 1 && $('mode')) {
         $('mode').value = detectOrder();
       }
 
@@ -853,12 +857,13 @@
 
     function renderTable() {
       const hasPhotos = photos.length > 0 && cards.length > 0;
-      $('clear').hidden = !photos.length;
-      $('workbench').hidden = !hasPhotos;
-      $('splitWrap').hidden = !photos.length || $('mode').value !== 'combined';
-      $('cardCount').textContent = String(cards.length);
+      if ($('clear')) $('clear').hidden = !photos.length;
+      if ($('workbench')) $('workbench').hidden = !hasPhotos;
+      if ($('splitWrap')) $('splitWrap').hidden = !photos.length || ($('mode') && $('mode').value !== 'combined');
+      if ($('cardCount')) $('cardCount').textContent = String(cards.length);
 
       const tbody = $('rows');
+      if (!tbody) return;
       tbody.replaceChildren();
 
       cards.forEach((card, idx) => {
@@ -866,11 +871,9 @@
         const tr = document.createElement('tr');
         if (scanningIndices.has(idx)) tr.classList.add('scanning-row');
 
-        // #
         const tdNum = document.createElement('td');
         tdNum.textContent = String(idx + 1);
 
-        // Front thumb + rotate
         const tdFront = document.createElement('td');
         const fCell = document.createElement('div');
         fCell.className = 'thumb-cell';
@@ -890,7 +893,6 @@
         fCell.append(fBox, fRot);
         tdFront.append(fCell);
 
-        // Back thumb + rotate
         const tdBack = document.createElement('td');
         const bCell = document.createElement('div');
         bCell.className = 'thumb-cell';
@@ -915,7 +917,6 @@
         }
         tdBack.append(bCell);
 
-        // Name / Set / #
         const tdMeta = document.createElement('td');
         const metaWrap = document.createElement('div');
         metaWrap.className = 'meta-inputs';
@@ -954,7 +955,6 @@
         metaWrap.append(nameIn, setIn, numIn);
         tdMeta.append(metaWrap);
 
-        // eBay Title (Max 80)
         const tdTitle = document.createElement('td');
         const titleWrap = document.createElement('div');
         titleWrap.className = 'title-wrap';
@@ -979,11 +979,15 @@
         titleWrap.append(titleIn, badge);
         tdTitle.append(titleWrap);
 
-        // Ungraded Card Condition (CD:Card Condition - ID: 40001)
         const tdCond = document.createElement('td');
         const condSel = document.createElement('select');
         condSel.className = 'cond-select';
-        UNGRADED_CONDITIONS.forEach(cOpt => {
+        [
+          { code: '400010', label: 'Near Mint or Better (400010)' },
+          { code: '400015', label: 'Lightly Played - Excellent (400015)' },
+          { code: '400016', label: 'Moderately Played - Very Good (400016)' },
+          { code: '400017', label: 'Heavily Played - Poor (400017)' }
+        ].forEach(cOpt => {
           const opt = document.createElement('option');
           opt.value = cOpt.code;
           opt.textContent = cOpt.label;
@@ -993,12 +997,11 @@
         condSel.onchange = () => { card.condCode = condSel.value; };
         tdCond.append(condSel);
 
-        // Format (Buy It Now / Auction)
         const tdFormat = document.createElement('td');
         const fmtSel = document.createElement('select');
         [
-          { v: 'Chinese', t: 'Auction' },
-          { v: 'FixedPrice', t: 'Buy It Now' }
+          { v: 'FixedPrice', t: 'Buy It Now' },
+          { v: 'Chinese', t: 'Auction' }
         ].forEach(o => {
           const opt = document.createElement('option');
           opt.value = o.v;
@@ -1009,21 +1012,19 @@
         fmtSel.onchange = () => { card.format = fmtSel.value; };
         tdFormat.append(fmtSel);
 
-        // Starting Price
         const tdPrice = document.createElement('td');
         const priceIn = document.createElement('input');
         priceIn.type = 'number';
         priceIn.className = 'price-input';
         priceIn.min = '0.01';
         priceIn.step = '0.01';
-        priceIn.value = Number(card.price || 0.99).toFixed(2);
+        priceIn.value = Number(card.price || 4.99).toFixed(2);
         priceIn.onchange = () => {
-          card.price = Math.max(0.01, Number(priceIn.value) || 0.99);
+          card.price = Math.max(0.01, Number(priceIn.value) || 4.99);
           priceIn.value = card.price.toFixed(2);
         };
         tdPrice.append(priceIn);
 
-        // Actions
         const tdAct = document.createElement('td');
         const actRow = document.createElement('div');
         actRow.className = 'row';
@@ -1060,7 +1061,7 @@
         actRow.append(swapBtn, scanBtn, delBtn);
         tdAct.append(actRow);
 
-        tr.append(tdNum, tdFront, tdBack, tdMeta, tdTitle, tdFormat, tdPrice, tdAct);
+        tr.append(tdNum, tdFront, tdBack, tdMeta, tdTitle, tdCond, tdFormat, tdPrice, tdAct);
         tbody.append(tr);
       });
     }
@@ -1093,7 +1094,10 @@
     }
 
     async function scanBatch(batchIndices) {
-      const apiKey = ($('apiKeyInput').value || '').trim();
+      const apiKey = ($('apiKeyInput') ? $('apiKeyInput').value : '').trim();
+      if (!apiKey) {
+        throw new Error('Paste your Gemini API key in Settings at the bottom first.');
+      }
 
       const prompt = [
         `Inspect these ${batchIndices.length} trading cards in order (1-based index).`,
@@ -1115,9 +1119,7 @@
         }
       });
 
-      const url = apiKey
-        ? `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`
-        : `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
       const data = await fetchWithBackoff(url, {
         method: 'POST',
@@ -1153,14 +1155,14 @@
     async function scanCards(indices) {
       if (busy) {
         cancelScan = true;
-        $('scanAll').textContent = 'Stopping…';
+        if ($('scanAll')) $('scanAll').textContent = 'Stopping…';
         return;
       }
       if (!indices.length) return;
 
       busy = true;
       cancelScan = false;
-      $('scanAll').textContent = 'Stop Scan';
+      if ($('scanAll')) $('scanAll').textContent = 'Stop Scan';
 
       try {
         for (let i = 0; i < indices.length; i += BATCH_SIZE) {
@@ -1194,7 +1196,7 @@
         scanningIndices.clear();
         busy = false;
         cancelScan = false;
-        $('scanAll').textContent = 'Scan All Cards';
+        if ($('scanAll')) $('scanAll').textContent = 'Scan All Cards';
         renderTable();
       }
     }
@@ -1270,65 +1272,86 @@
     /* ---------- Mode Switcher & Events ---------- */
     function setActiveAppMode(modeName) {
       const isSingles = modeName === 'singles';
-      $('singlesView').hidden = !isSingles;
-      $('slabsView').hidden = isSingles;
-      $('tabSingles').classList.toggle('active', isSingles);
-      $('tabSingles').setAttribute('aria-selected', String(isSingles));
-      $('tabSlabs').classList.toggle('active', !isSingles);
-      $('tabSlabs').setAttribute('aria-selected', String(!isSingles));
+      if ($('singlesView')) $('singlesView').hidden = !isSingles;
+      if ($('slabsView')) $('slabsView').hidden = isSingles;
+      if ($('tabSingles')) {
+        $('tabSingles').classList.toggle('active', isSingles);
+        $('tabSingles').setAttribute('aria-selected', String(isSingles));
+      }
+      if ($('tabSlabs')) {
+        $('tabSlabs').classList.toggle('active', !isSingles);
+        $('tabSlabs').setAttribute('aria-selected', String(!isSingles));
+      }
     }
 
-    $('tabSingles').onclick = () => setActiveAppMode('singles');
-    $('tabSlabs').onclick = () => setActiveAppMode('slabs');
-    $('backToSinglesBtn').onclick = () => setActiveAppMode('singles');
+    if ($('tabSingles')) $('tabSingles').onclick = () => setActiveAppMode('singles');
+    if ($('tabSlabs')) $('tabSlabs').onclick = () => setActiveAppMode('slabs');
+    if ($('backToSinglesBtn')) $('backToSinglesBtn').onclick = () => setActiveAppMode('singles');
 
-    $('file').onchange = e => addFiles(e.target.files).then(() => { e.target.value = ''; });
-    $('sample').onclick = loadSampleCards;
+    if ($('choosePhotosBtn') && $('file')) {
+      $('choosePhotosBtn').onclick = () => $('file').click();
+    }
 
-    $('clear').onclick = () => {
-      if (busy || adding) return;
-      photos = [];
-      cards = [];
-      orderChosen = false;
-      renderTable();
-      say('');
-    };
+    if ($('file')) {
+      $('file').onchange = e => addFiles(e.target.files).then(() => { e.target.value = ''; });
+    }
 
-    $('mode').onchange = () => {
-      orderChosen = true;
-      rebuildCardsFromPhotos(false);
-      renderTable();
-    };
+    if ($('sample')) $('sample').onclick = loadSampleCards;
 
-    $('split').oninput = e => {
-      $('splitOut').textContent = e.target.value;
-      renderTable();
-    };
+    if ($('clear')) {
+      $('clear').onclick = () => {
+        if (busy || adding) return;
+        photos = [];
+        cards = [];
+        orderChosen = false;
+        renderTable();
+        say('');
+      };
+    }
 
-    $('applyDefaultsBtn').onclick = () => {
-      const defFormat = $('defaultFormat').value;
-      const defPrice = Math.max(0.01, Number($('defaultPrice').value) || 4.99);
-      const defCondCode = $('defaultCondition').value || '400010';
-      cards.forEach(c => {
-        c.format = defFormat;
-        c.price = defPrice;
-        c.condCode = defCondCode;
-      });
-      renderTable();
-      say(`Applied ${defFormat === 'FixedPrice' ? 'Buy It Now' : 'Auction'} @ ${defPrice.toFixed(2)} (${defCondCode}) to all ${cards.length} singles.`);
-    };
+    if ($('mode')) {
+      $('mode').onchange = () => {
+        orderChosen = true;
+        rebuildCardsFromPhotos(false);
+        renderTable();
+      };
+    }
 
-    $('scanAll').onclick = () => scanCards(cards.map((_, i) => i));
-    $('exportCsv').onclick = exportEbayCaCsv;
+    if ($('split')) {
+      $('split').oninput = e => {
+        if ($('splitOut')) $('splitOut').textContent = e.target.value;
+        renderTable();
+      };
+    }
+
+    if ($('applyDefaultsBtn')) {
+      $('applyDefaultsBtn').onclick = () => {
+        const defFormat = $('defaultFormat') ? $('defaultFormat').value : 'FixedPrice';
+        const defPrice = Math.max(0.01, Number($('defaultPrice') ? $('defaultPrice').value : 4.99) || 4.99);
+        const defCondCode = ($('defaultCondition') ? $('defaultCondition').value : '400010') || '400010';
+        cards.forEach(c => {
+          c.format = defFormat;
+          c.price = defPrice;
+          c.condCode = defCondCode;
+        });
+        renderTable();
+        say(`Applied ${defFormat === 'FixedPrice' ? 'Buy It Now' : 'Auction'} @ ${defPrice.toFixed(2)} (${defCondCode}) to all ${cards.length} singles.`);
+      };
+    }
+
+    if ($('scanAll')) $('scanAll').onclick = () => scanCards(cards.map((_, i) => i));
+    if ($('exportCsv')) $('exportCsv').onclick = exportEbayCaCsv;
 
     const drop = $('drop');
-    drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
-    drop.ondragleave = () => drop.classList.remove('over');
-    drop.ondrop = e => {
-      e.preventDefault();
-      drop.classList.remove('over');
-      addFiles(e.dataTransfer.files);
-    };
+    if (drop) {
+      drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+      drop.ondragleave = () => drop.classList.remove('over');
+      drop.ondrop = e => {
+        e.preventDefault();
+        drop.classList.remove('over');
+        addFiles(e.dataTransfer.files);
+      };
+    }
   </script>
 </body>
 </html>
