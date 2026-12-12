@@ -822,6 +822,7 @@
         const nameIn = el('input', '', { type: 'text', value: card.name });
         const setIn = el('input', '', { type: 'text', value: card.set });
         const numIn = el('input', '', { type: 'text', value: card.number });
+        if (card.title) card.title = decorateTitle(card.title);
         const titleIn = el('input', '', { type: 'text', value: card.title });
         const badge = el('span', 'char-badge');
         const updateBadge = () => {
@@ -1255,6 +1256,15 @@
       const p = n => String(n).padStart(2, '0');
       el.value = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
     })();
+
+    // Re-apply the emoji to every title right away when either emoji box changes
+    ['titleEmoji', 'titleEmojiBefore'].forEach(id => {
+      const el = $(id); if (!el) return;
+      el.addEventListener('input', () => {
+        cards.forEach(c => { if (c.title) c.title = decorateTitle(c.title); });
+        renderTable();
+      });
+    });
 
     // Remember the Cloudinary details in this browser
     ['pkgWeight', 'pkgLength', 'pkgWidth', 'pkgDepth', 'shipPolicy', 'itemLocation', 'dispatchDays', 'returnPolicy', 'paymentPolicy', 'exportType', 'titleEmoji', 'titleEmojiBefore'].forEach(id => {
