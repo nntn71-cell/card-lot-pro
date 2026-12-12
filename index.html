@@ -145,6 +145,31 @@
             </select>
           </label>
 
+          <label class="field">CSV Condition Format
+            <select id="condFormat">
+              <option value="long" selected>Full text: 4000-Ungraded + "Near mint or better - (ID: 400010)"</option>
+              <option value="num">Numbers only: 4000 + 400010</option>
+            </select>
+          </label>
+
+
+          <label class="field" style="flex:1 1 200px;">Shipping Policy Name (exact)
+            <input type="text" id="shipPolicy" placeholder="must match your eBay business policy name" autocomplete="off">
+          </label>
+
+          <label class="field" style="flex:1 1 90px;">Weight (g)
+            <input type="number" id="pkgWeight" min="0" step="1" value="250">
+          </label>
+          <label class="field" style="flex:1 1 90px;">Length (cm)
+            <input type="number" id="pkgLength" min="0" step="0.1" value="27">
+          </label>
+          <label class="field" style="flex:1 1 90px;">Width (cm)
+            <input type="number" id="pkgWidth" min="0" step="0.1" value="17">
+          </label>
+          <label class="field" style="flex:1 1 90px;">Depth / Height (cm)
+            <input type="number" id="pkgDepth" min="0" step="0.1" value="5">
+          </label>
+
           <label class="field" style="flex:1 1 220px;">Cloudinary Cloud Name (photo hosting)
             <input type="text" id="cloudName" placeholder="e.g. dxyz123ab" autocomplete="off">
           </label>
@@ -259,6 +284,14 @@
       { code: '400016', label: 'MP (400016)' },
       { code: '400017', label: 'HP (400017)' }
     ];
+
+    // eBay's text for the Card Condition descriptor (ID 40001) on Collectible Card Games (183454)
+    const CONDITION_CSV_TEXT = {
+      '400010': 'Near mint or better - (ID: 400010)',
+      '400015': 'Lightly played (Excellent) - (ID: 400015)',
+      '400016': 'Moderately played (Very good) - (ID: 400016)',
+      '400017': 'Heavily played (Poor) - (ID: 400017)'
+    };
 
     const DEFAULT_DESC_TEXT = [
       '⭐ 100% Positive Feedback - Selling on eBay Since 2007 ⭐',
@@ -953,12 +986,27 @@
       const c = createCanvas(canvas.width * scale, canvas.height * scale);
       c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height);
       const blob = await new Promise(resolve => c.toBlob(resolve, 'image/jpeg', 0.9));
-      const form = new FormData();
       // Every photo needs its own name, or some presets hand back an earlier picture.
       const fileName = `card-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}.jpg`;
-      form.append('file', blob, fileName);
-      form.append('upload_preset', preset);
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloud)}/image/upload`, { method: 'POST', body: form });
+      const endpoint = `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloud)}/image/upload`;
+      let res;
+      try {
+        const form = new FormData();
+        form.append('file', blob, fileName);
+        form.append('upload_preset', preset);
+        res = await fetch(endpoint, { method: 'POST', body: form });
+      } catch (err) {
+        // Some sandboxed previews can't pass FormData through; send a plain string body instead.
+        if (!(err && (err.name === 'DataCloneError' || /could not be cloned/i.test(err.message || '')))) throw err;
+        const dataUri = await new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(r.result);
+          r.onerror = () => reject(new Error('Could not read photo'));
+          r.readAsDataURL(blob);
+        });
+        const body = new URLSearchParams({ file: dataUri, upload_preset: preset, public_id: fileName.replace(/\.jpg$/, '') }).toString();
+        res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+      }
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.secure_url) throw new Error(data?.error?.message || `HTTP ${res.status}`);
       return data.secure_url;
@@ -1011,8 +1059,15 @@
         'Action(SiteID=Canada|Country=CA|Currency=CAD|Version=1193)',
         'Custom label (SKU)', 'Category ID', 'Title', 'UPC', 'Price', 'Quantity',
         'Item photo URL', 'Condition ID', 'Description', 'Format',
-        'C:Game', 'CD:Card Condition - (ID: 40001)'
+        'C:Game', 'CD:Card Condition - (ID: 40001)',
+        'WeightUnit', 'WeightMajor', 'WeightMinor',
+        'PackageLength', 'PackageWidth', 'PackageDepth',
+        'ShippingProfileName'
       ];
+      const wG = Math.max(0, Math.round(Number($('pkgWeight').value) || 0));
+      const wKg = Math.floor(wG / 1000);
+      const wRemG = wG - wKg * 1000;
+      const dimVal = id => { const v = Math.ceil(Number($(id).value) || 0); return v > 0 ? String(v) : ''; };
       const topLines = [
         ['#INFO', 'Version=0.0.2', 'Template= eBay-draft-listings-template_CA'],
         ['#INFO Action and Category ID are required fields. 1) Set Action to Draft 2) Please find the category ID for your listings here: https://pages.ebay.com/sellerinformation/news/categorychanges.html'],
@@ -1020,6 +1075,13 @@
         ['#INFO']
       ].map(line => headers.map((_, i) => line[i] || ''));
 
+      const longCond = $('condFormat') ? $('condFormat').value === 'long' : true;
+      const condValue = code => {
+        const k = CONDITION_CSV_TEXT[code] ? code : '400010';
+        return longCond ? CONDITION_CSV_TEXT[k] : k;
+      };
+
+      const shipPolicy = ($('shipPolicy').value || '').trim();
       const sharedDescHtml = plainTextToEbayHtml($('baseDescription').value);
 
       const rows = list.map((c, idx) => {
@@ -1031,9 +1093,13 @@
         return [
           'Draft', sku, EBAY_CATEGORY_INDIVIDUAL_CARDS, title, '',
           Math.max(0.01, Number(c.price) || 4.99).toFixed(2), '1', photoUrls,
-          '4000', prefix + sharedDescHtml,
+          longCond ? '4000-Ungraded' : '4000', prefix + sharedDescHtml,
           c.format === 'Chinese' ? 'Chinese' : 'FixedPrice',
-          'Pokémon TCG', c.condCode || '400010'
+          'Pokémon TCG',
+          condValue(c.condCode),
+          wG > 0 ? 'kg' : '', wG > 0 ? String(wKg) : '', wG > 0 ? String(wRemG) : '',
+          dimVal('pkgLength'), dimVal('pkgWidth'), dimVal('pkgDepth'),
+          shipPolicy
         ];
       });
 
@@ -1050,6 +1116,12 @@
     }
 
     // Remember the Cloudinary details in this browser
+    ['pkgWeight', 'pkgLength', 'pkgWidth', 'pkgDepth', 'shipPolicy'].forEach(id => {
+      const el = $(id); if (!el) return;
+      try { const v = localStorage.getItem(`card_sync_metric2_${id}`); if (v !== null) el.value = v; } catch (e) {}
+      el.addEventListener('input', () => { try { localStorage.setItem(`card_sync_metric2_${id}`, el.value); } catch (e) {} });
+    });
+
     ['cloudName', 'uploadPreset'].forEach(id => {
       const key = `card_sync_${id}`;
       const fallback = { cloudName: 'ns6qtkmf', uploadPreset: 'ml_default' }[id];
