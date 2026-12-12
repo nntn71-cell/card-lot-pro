@@ -1,5 +1,3 @@
-</selection-tag>```
-to:
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -260,7 +258,7 @@ to:
       color: var(--muted);
     }
 
-    select, input[type="text"], input[type="password"], input[type="number"] {
+    select, input[type="text"], input[type="password"], input[type="number"], textarea {
       font: 13px var(--body);
       padding: 6px 8px;
       border-radius: 6px;
@@ -268,6 +266,13 @@ to:
       background: var(--panel);
       color: var(--fg);
       max-width: 100%;
+    }
+
+    textarea.desc-box {
+      width: 100%;
+      min-height: 82px;
+      font: 12.5px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      resize: vertical;
     }
 
     input[type="range"] {
@@ -482,6 +487,15 @@ to:
             </select>
           </label>
         </div>
+
+        <div class="field" style="margin-top:2px;">
+          <div class="row" style="justify-content:space-between; align-items:center;">
+            <label for="baseDescription">eBay Listing Description Template (HTML prepended with each scanned card's Name - Set - #)</label>
+            <button type="button" class="mini-btn" id="resetDescBtn">Reset Default HTML</button>
+          </div>
+          <textarea id="baseDescription" class="desc-box" aria-label="eBay Listing Description Template"></textarea>
+        </div>
+
         <p id="status" role="status"></p>
       </div>
 
@@ -512,10 +526,11 @@ to:
                 <th>Format</th>
                 <th>Start Price</th>
                 <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="rows"></tbody>
-        </table>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -563,6 +578,7 @@ to:
     const $ = id => document.getElementById(id);
 
     const API_KEY_STORAGE = 'card_lot_pro_gemini_key_v2';
+    const DESC_STORAGE = 'card_lot_pro_ebay_desc_v1';
     const GEMINI_MODEL = 'gemini-2.5-flash';
     const EBAY_CATEGORY_INDIVIDUAL_CARDS = '183454';
     const MAX_TITLE_LEN = 80;
@@ -578,6 +594,30 @@ to:
     let orderChosen = false;
     let cancelScan = false;
     let scanningIndices = new Set();
+
+    // Initialize editable eBay description box
+    try {
+      const savedDesc = localStorage.getItem(DESC_STORAGE);
+      if ($('baseDescription')) {
+        $('baseDescription').value = savedDesc !== null ? savedDesc : DEFAULT_DESC_HTML;
+      }
+    } catch (_) {
+      if ($('baseDescription')) $('baseDescription').value = DEFAULT_DESC_HTML;
+    }
+
+    if ($('baseDescription')) {
+      $('baseDescription').oninput = e => {
+        try { localStorage.setItem(DESC_STORAGE, e.target.value); } catch (_) {}
+      };
+    }
+
+    if ($('resetDescBtn')) {
+      $('resetDescBtn').onclick = () => {
+        if ($('baseDescription')) $('baseDescription').value = DEFAULT_DESC_HTML;
+        try { localStorage.setItem(DESC_STORAGE, DEFAULT_DESC_HTML); } catch (_) {}
+        say('Reset eBay listing description template to default.');
+      };
+    }
 
     // Load saved Gemini API key from localStorage if available
     function syncApiKeyStatus() {
@@ -1207,11 +1247,20 @@ to:
       return /[",\n\r]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
     }
 
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
     function exportEbayCaCsv() {
       if (!cards.length) {
         say('Add at least one card before exporting CSV.', true);
         return;
       }
+
+      const descTemplate = ($('baseDescription') ? $('baseDescription').value : DEFAULT_DESC_HTML).trim();
 
       const headers = [
         '*Action(SiteID=Canada|Country=CA|Currency=CAD|Version=1193)',
@@ -1235,9 +1284,8 @@ to:
         const condCode = c.condCode || '400010';
 
         const cardSummaryLine = [c.name, c.set, c.number].filter(Boolean).join(' - ');
-        const descHtml = cardSummaryLine
-          ? `<p><b>${cardSummaryLine}</b></p>${DEFAULT_DESC_HTML}`
-          : DEFAULT_DESC_HTML;
+        const prefixHtml = cardSummaryLine ? `<p><b>${escapeHtml(cardSummaryLine)}</b></p>` : '';
+        const descHtml = `${prefixHtml}${descTemplate}`;
 
         return [
           'Draft',
