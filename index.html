@@ -107,6 +107,8 @@
       </nav>
     </header>
 
+    <p class="muted" id="buildTag" style="margin:0;font-size:11px;text-align:right;">Build v10 · BETA defaults filled in (policies, location) · clear before launch</p>
+
     <!-- SINGLES WORKFLOW -->
     <div id="singlesView" class="mode-view">
       <!-- Step 1: Upload & Defaults -->
@@ -157,7 +159,7 @@
           </label>
 
           <label class="field" style="flex:1 1 180px;">Item Location (postal code or city) *
-            <input type="text" id="itemLocation" placeholder="required for scheduled listings" autocomplete="off">
+            <input type="text" id="itemLocation" value="L9W 2S3" placeholder="required for scheduled listings" autocomplete="off">
           </label>
 
           <label class="field" style="flex:1 1 90px;">Handling (days)
@@ -165,11 +167,11 @@
           </label>
 
           <label class="field" style="flex:1 1 200px;">Return Policy Name (exact)
-            <input type="text" id="returnPolicy" placeholder="your eBay business policy name" autocomplete="off">
+            <input type="text" id="returnPolicy" value="No Return Accepted (273118011020)" placeholder="your eBay business policy name" autocomplete="off">
           </label>
 
           <label class="field" style="flex:1 1 200px;">Payment Policy Name (exact)
-            <input type="text" id="paymentPolicy" placeholder="your eBay business policy name" autocomplete="off">
+            <input type="text" id="paymentPolicy" value="eBay Managed Payments (264328856020)" placeholder="your eBay business policy name" autocomplete="off">
           </label>
 
           <label class="field" style="flex:0 1 90px;">Title Emoji
@@ -188,7 +190,7 @@
 
 
           <label class="field" style="flex:1 1 200px;">Shipping Policy Name (exact)
-            <input type="text" id="shipPolicy" placeholder="must match your eBay business policy name" autocomplete="off">
+            <input type="text" id="shipPolicy" value="Card LOTS 6.99 or 8.99 Tracked / US HUB" placeholder="must match your eBay business policy name" autocomplete="off">
           </label>
 
           <label class="field" style="flex:1 1 90px;">Weight (g)
@@ -303,7 +305,7 @@
     const $ = id => document.getElementById(id);
 
     // Temporary, for building only. Clear this before sharing or uploading the file.
-    const DEFAULT_API_KEY = 'AQ.Ab8RN6JjMFp7tv7uOxW6mIqkGCRl4icUXuAXSjPTnZe3ew78Hw';
+    const DEFAULT_API_KEY = 'AQ.Ab8RN6LVKTz1fh-2AmmqXHaJa0npQhq1MH862QcsEHRcLeE_Yg';
     const API_KEY_STORAGE = 'card_lot_pro_gemini_key_v2';
     const DESC_PREVIEW_OPEN_STORAGE = 'card_lot_pro_desc_preview_open_v1';
     const GEMINI_MODEL = 'gemini-3.6-flash';
@@ -1279,7 +1281,7 @@
     // Remember the Cloudinary details in this browser
     ['pkgWeight', 'pkgLength', 'pkgWidth', 'pkgDepth', 'shipPolicy', 'itemLocation', 'dispatchDays', 'returnPolicy', 'paymentPolicy', 'exportType', 'titleEmoji'].forEach(id => {
       const el = $(id); if (!el) return;
-      try { const v = localStorage.getItem(`card_sync_metric2_${id}`); if (v !== null) el.value = v; } catch (e) {}
+      try { const v = localStorage.getItem(`card_sync_metric2_${id}`); if (v !== null && v !== '') el.value = v; } catch (e) {}
       el.addEventListener('input', () => { try { localStorage.setItem(`card_sync_metric2_${id}`, el.value); } catch (e) {} });
     });
 
