@@ -6,7 +6,7 @@
   <title>CARD SYNC — Individual Cards CSV</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Inter:wght@400;500;600;700&display=swap">
   <style>
     :root{color-scheme:dark;--bg:#000;--panel:#0b0c10;--panel-alt:#12141a;--fg:#f2f4f8;--muted:#8b93a5;--line:#1f222c;--accent:#4f8cff;--accent2:#8b5cf6;--warn:#f5b84c;--ok:#3ddc84;--pill-bg:#161922;--body:'Inter',system-ui,-apple-system,sans-serif;--display:'Barlow Condensed','Arial Narrow',sans-serif}
     *{box-sizing:border-box}
@@ -18,8 +18,9 @@
     p{margin:0}
     .muted{color:var(--muted)}
     .warn{color:var(--warn);font-weight:600}
-    header,.header-left{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
-    .brand-logo-svg{height:92px;max-width:100%;display:block}
+    header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+    @media (max-width:560px){header{justify-content:center}}
+    .brand-logo-svg{height:120px;max-width:100%;display:block}
     .mode-switcher{display:inline-flex;gap:4px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:999px}
     .mode-view{display:flex;flex-direction:column;gap:16px}
     .card,.settings-footer-card,.slabs-placeholder{background:linear-gradient(180deg,#0e1015,var(--panel));border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
@@ -51,7 +52,7 @@
     .api-key-meta{font-size:11px;color:var(--muted)}
     .api-key-meta.saved{color:var(--ok)}
     .settings-footer-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:600}
-    #status{min-height:1.3em}
+    #status{min-height:1.3em;text-align:center}
     .gallery{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
     .tile{background:var(--panel-alt);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;transition:transform .2s,border-color .2s,box-shadow .2s;animation:rise .35s ease both}
     .tile:hover{border-color:#333b50;transform:translateY(-2px);box-shadow:0 14px 34px rgba(0,0,0,.7)}
@@ -72,13 +73,44 @@
     @keyframes rise{from{opacity:0;transform:translateY(10px)}}
     @keyframes pulse{50%{box-shadow:0 0 26px rgba(79,140,255,.45)}}
     @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+    /* Card Sync v11 look */
+    :root{--bg:#0f1320;--panel:#181e2e;--panel-alt:#1e2538;--fg:#eef1f8;--muted:#98a1ba;--line:#2b3348;--accent:#8da2ff;--pill-bg:#111623;--display:'Bricolage Grotesque','Inter',system-ui,sans-serif}
+    body{background:var(--bg);padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(48px + env(safe-area-inset-bottom,0px))}
+    h2{font-size:20px;letter-spacing:-.01em}
+    .card,.settings-footer-card,.slabs-placeholder{background:var(--panel);box-shadow:none}
+    #drop{background:transparent;border-color:var(--line);padding:26px 18px}
+    .drop-icon{background:var(--pill-bg)}
+    select,input[type=text],input[type=password],input[type=number],input[type=datetime-local],textarea{font:13px var(--body);color:var(--fg);background:#111623;border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0;text-transform:none;letter-spacing:0}
+    .desc-preview-box{background:#111623}
+    button,.btn{border-radius:8px}
+    button.primary,.mode-tab.active{background:var(--accent);color:#0f1320}
+    button.primary:hover:not(:disabled){box-shadow:none}
+    .field{text-transform:none;letter-spacing:0;font-size:12px;font-weight:500}
+    .group{display:flex;flex-direction:column;gap:10px}
+    .group+.group{border-top:1px solid var(--line);padding-top:14px}
+    .group h3{margin:0;font:700 15px var(--display)}
+    .fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:12px;align-items:start}
+    .gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
+    @media (max-width:960px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-width:640px){.gallery{grid-template-columns:minmax(0,1fr)}}
+    .tile{padding:12px;animation:none;min-width:0}
+    .tile:hover{transform:none;box-shadow:none}
+    .tile .field{font-size:11px}
+    .tile select,.tile input[type=text],.tile input[type=number]{padding:7px 8px}
+    .grid3{display:grid;grid-template-columns:1.2fr 1fr 1.3fr;gap:8px}
+    .thumb-cell{perspective:700px}
+    .thumb-box{position:relative;transition:transform .15s ease-out}
+    .thumb-box::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.55),transparent 45%),linear-gradient(115deg,#ff6b6b,#ffd93d,#6bff95,#6bc5ff,#c56bff);mix-blend-mode:color-dodge;opacity:0;transition:opacity .2s}
+    .thumb-cell:hover .thumb-box::after{opacity:.35}
+    .thumb-cell button{z-index:1}
   </style>
 </head>
 <body>
   <main>
     <header>
       <div class="brand-logo" aria-label="CARD SYNC">
-        <svg class="brand-logo-svg" viewBox="0 0 420 155" role="img" aria-label="CARD SYNC logo">
+        <svg class="brand-logo-svg" viewBox="75 6 270 138" role="img" aria-label="CARD SYNC logo">
           <g transform="translate(210, 46)">
             <g transform="translate(-14, 2) rotate(-14)">
               <rect x="-24" y="-34" width="48" height="68" rx="7" fill="#334155" />
@@ -98,16 +130,13 @@
           </text>
         </svg>
       </div>
-      <div class="header-left">
-        <p class="muted">eBay.ca Seller Hub Draft CSV (Category 183454 • C:Game = Pokémon TCG) • <b>Version 4</b></p>
-      </div>
       <nav class="mode-switcher" role="tablist" aria-label="Listing Mode">
         <button type="button" class="mode-tab active" id="tabSingles" role="tab" aria-selected="true">Singles (Ungraded)</button>
         <button type="button" class="mode-tab" id="tabSlabs" role="tab" aria-selected="false">Slabs (Graded)</button>
       </nav>
     </header>
 
-    <p class="muted" id="buildTag" style="margin:0;font-size:11px;text-align:right;">Build v10 · BETA defaults filled in (policies, location) · clear before launch</p>
+    <p class="muted" id="buildTag" style="margin:0;font-size:11px;text-align:right;">Build v11 · BETA defaults filled in (policies, location) · clear before launch</p>
 
     <!-- SINGLES WORKFLOW -->
     <div id="singlesView" class="mode-view">
@@ -124,99 +153,7 @@
         </div>
       </div>
 
-      <div class="card">
-        <div class="row">
-          <label class="field">Default Format
-            <select id="defaultFormat">
-              <option value="FixedPrice" selected>Buy It Now (FixedPrice)</option>
-              <option value="Chinese">Auction</option>
-            </select>
-            <span class="muted" style="font-size:10.5px; font-weight:400;">eBay's CSV code for Auction is <code>Chinese</code> (not card language).</span>
-          </label>
-
-          <label class="field">Default Starting Price (CAD)
-            <input type="number" id="defaultPrice" class="price-input" min="0.01" step="0.01" value="4.99">
-          </label>
-
-          <label class="field">Default Ungraded Condition
-            <select id="defaultCondition" class="cond-select">
-              <option value="400010" selected>NM (400010)</option>
-              <option value="400015">LP (400015)</option>
-              <option value="400016">MP (400016)</option>
-              <option value="400017">HP (400017)</option>
-            </select>
-          </label>
-
-          <label class="field">Export Type
-            <select id="exportType">
-              <option value="active" selected>Scheduled listing (Add + ScheduleTime): fills condition, weight, shipping</option>
-              <option value="draft">Draft (eBay draft template: limited fields)</option>
-            </select>
-          </label>
-
-          <label class="field">Schedule Start (your local time)
-            <input type="datetime-local" id="scheduleAt">
-          </label>
-
-          <label class="field" style="flex:1 1 180px;">Item Location (postal code or city) *
-            <input type="text" id="itemLocation" value="L9W 2S3" placeholder="required for scheduled listings" autocomplete="off">
-          </label>
-
-          <label class="field" style="flex:1 1 90px;">Handling (days)
-            <input type="number" id="dispatchDays" min="0" step="1" value="1">
-          </label>
-
-          <label class="field" style="flex:1 1 200px;">Return Policy Name (exact)
-            <input type="text" id="returnPolicy" value="No Return Accepted (273118011020)" placeholder="your eBay business policy name" autocomplete="off">
-          </label>
-
-          <label class="field" style="flex:1 1 200px;">Payment Policy Name (exact)
-            <input type="text" id="paymentPolicy" value="eBay Managed Payments (264328856020)" placeholder="your eBay business policy name" autocomplete="off">
-          </label>
-
-          <label class="field" style="flex:0 1 90px;">Title Emoji
-            <input type="text" id="titleEmoji" value="🔥" maxlength="4" autocomplete="off">
-          </label>
-
-
-
-          <label class="field">CSV Condition Format
-            <select id="condFormat">
-              <option value="enum" selected>eBay draft style: USED_VERY_GOOD + "Near mint or better - (ID: 400010)"</option>
-              <option value="long">4000-Ungraded + "Near mint or better - (ID: 400010)"</option>
-              <option value="num">Numbers only: 4000 + 400010</option>
-            </select>
-          </label>
-
-
-          <label class="field" style="flex:1 1 200px;">Shipping Policy Name (exact)
-            <input type="text" id="shipPolicy" value="Card LOTS 6.99 or 8.99 Tracked / US HUB" placeholder="must match your eBay business policy name" autocomplete="off">
-          </label>
-
-          <label class="field" style="flex:1 1 90px;">Weight (g)
-            <input type="number" id="pkgWeight" min="0" step="1" value="250">
-          </label>
-          <label class="field" style="flex:1 1 90px;">Length (cm)
-            <input type="number" id="pkgLength" min="0" step="0.1" value="27">
-          </label>
-          <label class="field" style="flex:1 1 90px;">Width (cm)
-            <input type="number" id="pkgWidth" min="0" step="0.1" value="17">
-          </label>
-          <label class="field" style="flex:1 1 90px;">Depth / Height (cm)
-            <input type="number" id="pkgDepth" min="0" step="0.1" value="5">
-          </label>
-
-          <label class="field" style="flex:1 1 220px;">Cloudinary Cloud Name (photo hosting)
-            <input type="text" id="cloudName" placeholder="e.g. dxyz123ab" autocomplete="off">
-          </label>
-
-          <label class="field" style="flex:1 1 220px;">Cloudinary Unsigned Upload Preset
-            <input type="text" id="uploadPreset" placeholder="e.g. card_sync" autocomplete="off">
-          </label>
-        </div>
-
-        <p id="status"></p>
-      </div>
+      <p id="status" role="status"></p>
 
       <!-- Step 2: Scan, Edit SKU/Details & Export CSV -->
       <div id="workbench" class="card" hidden>
@@ -234,6 +171,95 @@
         </div>
 
         <div id="rows" class="gallery"></div>
+      </div>
+
+      <div class="card">
+        <div class="group">
+          <h3>Listing defaults</h3>
+          <div class="fields">
+            <label class="field">Default Format
+            <select id="defaultFormat">
+              <option value="FixedPrice" selected>Buy It Now (FixedPrice)</option>
+              <option value="Chinese">Auction</option>
+            </select>
+            <span class="muted" style="font-size:10.5px; font-weight:400;">eBay's CSV code for Auction is <code>Chinese</code> (not card language).</span>
+          </label>
+            <label class="field">Default Starting Price (CAD)
+            <input type="number" id="defaultPrice" class="price-input" min="0.01" step="0.01" value="4.99">
+          </label>
+            <label class="field">Default Ungraded Condition
+            <select id="defaultCondition" class="cond-select">
+              <option value="400010" selected>NM (400010)</option>
+              <option value="400015">LP (400015)</option>
+              <option value="400016">MP (400016)</option>
+              <option value="400017">HP (400017)</option>
+            </select>
+          </label>
+            <label class="field">Title Emoji
+            <input type="text" id="titleEmoji" value="🔥" maxlength="4" autocomplete="off">
+          </label>
+            <label class="field">Export Type
+            <select id="exportType">
+              <option value="active" selected>Scheduled listing (Add + ScheduleTime): fills condition, weight, shipping</option>
+              <option value="draft">Draft (eBay draft template: limited fields)</option>
+            </select>
+          </label>
+            <label class="field">CSV Condition Format
+            <select id="condFormat">
+              <option value="enum" selected>eBay draft style: USED_VERY_GOOD + "Near mint or better - (ID: 400010)"</option>
+              <option value="long">4000-Ungraded + "Near mint or better - (ID: 400010)"</option>
+              <option value="num">Numbers only: 4000 + 400010</option>
+            </select>
+          </label>
+            <label class="field">Schedule Start (your local time)
+            <input type="datetime-local" id="scheduleAt">
+          </label>
+          </div>
+        </div>
+        <div class="group">
+          <h3>Shipping and policies</h3>
+          <div class="fields">
+            <label class="field">Item Location (postal code or city) *
+            <input type="text" id="itemLocation" value="L9W 2S3" placeholder="required for scheduled listings" autocomplete="off">
+          </label>
+            <label class="field">Handling (days)
+            <input type="number" id="dispatchDays" min="0" step="1" value="1">
+          </label>
+            <label class="field">Shipping Policy Name (exact)
+            <input type="text" id="shipPolicy" value="Card LOTS 6.99 or 8.99 Tracked / US HUB" placeholder="must match your eBay business policy name" autocomplete="off">
+          </label>
+            <label class="field">Return Policy Name (exact)
+            <input type="text" id="returnPolicy" value="No Return Accepted (273118011020)" placeholder="your eBay business policy name" autocomplete="off">
+          </label>
+            <label class="field">Payment Policy Name (exact)
+            <input type="text" id="paymentPolicy" value="eBay Managed Payments (264328856020)" placeholder="your eBay business policy name" autocomplete="off">
+          </label>
+            <label class="field">Weight (g)
+            <input type="number" id="pkgWeight" min="0" step="1" value="250">
+          </label>
+            <label class="field">Length (cm)
+            <input type="number" id="pkgLength" min="0" step="0.1" value="27">
+          </label>
+            <label class="field">Width (cm)
+            <input type="number" id="pkgWidth" min="0" step="0.1" value="17">
+          </label>
+            <label class="field">Depth / Height (cm)
+            <input type="number" id="pkgDepth" min="0" step="0.1" value="5">
+          </label>
+          </div>
+        </div>
+        <div class="group">
+          <h3>Photo hosting</h3>
+          <div class="fields">
+            <label class="field">Cloudinary Cloud Name (photo hosting)
+            <input type="text" id="cloudName" placeholder="e.g. dxyz123ab" autocomplete="off">
+          </label>
+            <label class="field">Cloudinary Unsigned Upload Preset
+            <input type="text" id="uploadPreset" placeholder="e.g. card_sync" autocomplete="off">
+          </label>
+          </div>
+        </div>
+
       </div>
 
       <!-- Shared Listing Description at Bottom -->
@@ -298,14 +324,16 @@
         </div>
       </div>
     </section>
+    <footer style="text-align:center;font-size:12px;">
+      <p class="muted">eBay.ca Seller Hub Draft CSV (Category 183454 • C:Game = Pokémon TCG) • <b>Version 4</b></p>
+    </footer>
   </main>
 
 
   <script>
     const $ = id => document.getElementById(id);
 
-    // Temporary, for building only. Clear this before sharing or uploading the file.
-    const DEFAULT_API_KEY = 'AQ.Ab8RN6LVKTz1fh-2AmmqXHaJa0npQhq1MH862QcsEHRcLeE_Yg';
+    const DEFAULT_API_KEY = ''; // Leave empty. Paste your key in Settings instead.
     const API_KEY_STORAGE = 'card_lot_pro_gemini_key_v2';
     const DESC_PREVIEW_OPEN_STORAGE = 'card_lot_pro_desc_preview_open_v1';
     const GEMINI_MODEL = 'gemini-3.6-flash';
@@ -809,6 +837,14 @@
             const rot = button('↻', 'mini-btn', rotate);
             rot.title = `Rotate ${side} 90°`;
             box.append(t);
+            box.onpointermove = e => {
+              if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+              const r = cell.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+              box.style.setProperty('--mx', `${x * 100}%`);
+              box.style.setProperty('--my', `${y * 100}%`);
+              box.style.transform = `rotateY(${(x - .5) * 12}deg) rotateX(${(.5 - y) * 12}deg)`;
+            };
+            box.onpointerleave = () => { box.style.transform = ''; };
             cell.append(box, rot);
           } else {
             box.textContent = `No ${side}`;
@@ -856,7 +892,7 @@
           card.price = Math.max(0.01, Number(priceIn.value) || 4.99);
           priceIn.value = card.price.toFixed(2);
         };
-        const sale = el('div', 'grid2');
+        const sale = el('div', 'grid3');
         sale.append(
           field('Condition', options(CONDITION_OPTIONS.map(o => [o.code, o.label]), card.condCode, v => { card.condCode = v; })),
           field('Price (CAD)', priceIn),
@@ -900,7 +936,7 @@
       return c.toDataURL('image/jpeg', quality).split(',')[1];
     }
 
-    async function fetchWithBackoff(url, options, maxRetries = 3) {
+    async function fetchWithBackoff(url, options, maxRetries = 5) {
       let delay = 1000;
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
         const res = await fetch(url, options);
@@ -913,8 +949,9 @@
           } catch (_) {}
           throw new Error(detail);
         }
+        say(`Gemini is busy. Retrying in ${delay / 1000}s (try ${attempt + 2} of ${maxRetries + 1})…`, true);
         await new Promise(r => setTimeout(r, delay));
-        delay *= 2;
+        delay = Math.min(delay * 2, 16000);
       }
     }
 
