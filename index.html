@@ -136,7 +136,7 @@
       </nav>
     </header>
 
-    <p class="muted" id="buildTag" style="margin:0;font-size:11px;text-align:right;">Build v11 · BETA defaults filled in (policies, location) · clear before launch</p>
+    <p class="muted" id="buildTag" style="margin:0;font-size:11px;text-align:right;">Build v12 · BETA defaults filled in (policies, location) · clear before launch</p>
 
     <!-- SINGLES WORKFLOW -->
     <div id="singlesView" class="mode-view">
@@ -337,6 +337,8 @@
     const API_KEY_STORAGE = 'card_lot_pro_gemini_key_v2';
     const DESC_PREVIEW_OPEN_STORAGE = 'card_lot_pro_desc_preview_open_v1';
     const GEMINI_MODEL = 'gemini-3.6-flash';
+    const GEMINI_BACKUP_MODEL = 'gemini-3.5-flash-lite';
+    const SCAN_TIMEOUT_MS = 45000;
     const EBAY_CATEGORY_INDIVIDUAL_CARDS = '183454';
     const MAX_TITLE_LEN = 80;
     const BATCH_SIZE = 5;
@@ -936,23 +938,40 @@
       return c.toDataURL('image/jpeg', quality).split(',')[1];
     }
 
-    async function fetchWithBackoff(url, options, maxRetries = 5) {
-      let delay = 1000;
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        const res = await fetch(url, options);
-        if (res.ok) return res.json();
-        if (attempt === maxRetries || (res.status !== 429 && res.status < 500)) {
-          let detail = `HTTP ${res.status}`;
-          try {
-            const err = await res.json();
-            if (err?.error?.message) detail = err.error.message;
-          } catch (_) {}
-          throw new Error(detail);
+    // Tries the main model twice, then the backup twice. No single try waits longer than SCAN_TIMEOUT_MS.
+    let scanAbort = null;
+    async function fetchGemini(options) {
+      const plan = [GEMINI_MODEL, GEMINI_MODEL, GEMINI_BACKUP_MODEL, GEMINI_BACKUP_MODEL];
+      let lastError = new Error('Scan failed');
+      for (let i = 0; i < plan.length; i++) {
+        if (cancelScan) break;
+        const model = plan[i];
+        if (i > 0) {
+          say(`${lastError.message} Trying ${model === GEMINI_BACKUP_MODEL ? 'the backup model' : 'again'} (${i + 1} of ${plan.length})…`, true);
+          await new Promise(r => setTimeout(r, 2000));
+          if (cancelScan) break;
         }
-        say(`Gemini is busy. Retrying in ${delay / 1000}s (try ${attempt + 2} of ${maxRetries + 1})…`, true);
-        await new Promise(r => setTimeout(r, delay));
-        delay = Math.min(delay * 2, 16000);
+        scanAbort = new AbortController();
+        let timedOut = false;
+        const timer = setTimeout(() => { timedOut = true; scanAbort.abort(); }, SCAN_TIMEOUT_MS);
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { ...options, signal: scanAbort.signal });
+          if (res.ok) return await res.json();
+          const err = await res.json().catch(() => null);
+          if (res.status !== 429 && res.status !== 404 && res.status < 500) {
+            throw new Error(err?.error?.message || `HTTP ${res.status}`);
+          }
+          lastError = new Error(res.status === 429 || res.status === 503 ? 'Gemini is busy.' : (err?.error?.message || `HTTP ${res.status}`));
+        } catch (err) {
+          if (cancelScan) break;
+          if (!timedOut) throw err;
+          lastError = new Error(`No answer after ${SCAN_TIMEOUT_MS / 1000}s.`);
+        } finally {
+          clearTimeout(timer);
+        }
       }
+      if (cancelScan) throw new Error('Scan stopped.');
+      throw new Error(`${lastError.message} Both models failed, so wait a few minutes and press Scan again.`);
     }
 
     async function scanBatch(batchIndices) {
@@ -981,9 +1000,7 @@
         }
       });
 
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
-
-      const data = await fetchWithBackoff(url, {
+      const data = await fetchGemini({
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         body: JSON.stringify({
@@ -1016,6 +1033,7 @@
     async function scanCards(indices) {
       if (busy) {
         cancelScan = true;
+        if (scanAbort) scanAbort.abort();
         if ($('scanAll')) $('scanAll').textContent = 'Stopping…';
         return;
       }
@@ -1052,7 +1070,8 @@
         }
         say(cancelScan ? 'Scan stopped.' : `Done scanning ${indices.length} card${indices.length === 1 ? '' : 's'}. Review details above before exporting.`);
       } catch (err) {
-        say(err instanceof TypeError && /fetch|load failed|network/i.test(err.message)
+        if (cancelScan) say('Scan stopped.');
+        else say(err instanceof TypeError && /fetch|load failed|network/i.test(err.message)
           ? 'Could not reach Google. Previews often block this: download the file and open it in Chrome or Edge. Also check your connection or ad blocker.'
           : `Scan error: ${err.message}`, true);
       } finally {
