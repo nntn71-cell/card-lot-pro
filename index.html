@@ -109,6 +109,77 @@
     .scanner-bar .api-key-box{flex:1 1 280px}
     .scanner-bar select{min-width:210px}
     .scanner-bar .api-key-meta{padding-bottom:9px}
+
+    /* v15 look: deep navy + mint glass, compact table-style rows (styling only) */
+    :root{--bg:#0a0e22;--panel:#121835;--panel-alt:#18203f;--fg:#eef2ff;--muted:#8791b5;--line:rgba(130,150,210,.17);--accent:#5eead4;--accent2:#38bdf8;--pill-bg:#0d1229}
+    body{background:radial-gradient(900px 480px at 12% -140px,rgba(94,234,212,.13),transparent 70%),radial-gradient(800px 460px at 92% -100px,rgba(139,92,246,.15),transparent 70%),var(--bg)}
+    main{max-width:1280px}
+    h2{color:var(--accent);text-shadow:0 0 26px rgba(94,234,212,.25)}
+    .card,.settings-footer-card,.slabs-placeholder{background:linear-gradient(160deg,rgba(26,34,66,.88),rgba(14,19,40,.94));border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 36px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04)}
+    .mode-switcher{background:var(--pill-bg);border-color:var(--line)}
+    #drop{background:rgba(94,234,212,.03);border-color:rgba(94,234,212,.28);border-radius:20px}
+    #drop:hover,#drop.over{border-color:var(--accent);box-shadow:0 0 0 4px rgba(94,234,212,.1),0 0 44px rgba(94,234,212,.14)}
+    .drop-icon{background:linear-gradient(135deg,#5eead4,#38bdf8);box-shadow:0 8px 24px rgba(56,189,248,.3)}
+    select,input[type=text],input[type=password],input[type=number],input[type=datetime-local],textarea,.desc-preview-box{background:#0b1027;border-color:var(--line);border-radius:10px}
+    select:focus,input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(94,234,212,.15)}
+    button,.btn{background:rgba(255,255,255,.05);border-radius:10px}
+    button:hover:not(:disabled){border-color:rgba(94,234,212,.5)}
+    button.primary,.mode-tab.active{background:linear-gradient(135deg,#2dd4bf,#38bdf8);color:#04141a;border-color:transparent}
+    button.primary:hover:not(:disabled){filter:brightness(1.08);box-shadow:0 6px 20px rgba(45,212,191,.28)}
+    #applyDefaultsBtn{background:#a78bfa;color:#140b2e;border-color:transparent}
+    #exportCsv{background:#3b82f6;color:#fff;border-color:transparent}
+    .mini-btn.danger{color:#ff6b7a}
+    .badge-pill{background:var(--pill-bg);color:var(--accent);border:1px solid var(--line)}
+
+    /* Uploaded cards: one compact row per card */
+    .gallery{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(8,11,26,.55)}
+    .tile{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;align-items:end;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:10px 14px}
+    .tile:last-child{border-bottom:0}
+    .tile:hover{background:rgba(94,234,212,.04);border-color:var(--line)}
+    .tile.scanning-row{border-color:var(--line);animation:pulseRow 1.2s ease-in-out infinite}
+    @keyframes pulseRow{50%{box-shadow:inset 0 0 0 1px var(--accent),inset 0 0 26px rgba(94,234,212,.16)}}
+    .tile .field{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;gap:3px}
+    .tile select,.tile input[type=text],.tile input[type=number]{padding:6px 8px;font-size:12.5px;border-radius:8px}
+    .tile-head{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#5eead4,#38bdf8);color:#04141a;font:700 13px var(--body);justify-self:start;align-self:center}
+    .tile-photos{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:120px;align-self:center}
+    .thumb-box{border-radius:6px}
+    .thumb-cell button{right:2px;bottom:2px;padding:0 4px;font-size:11px;line-height:16px;border-radius:5px;flex:none}
+    .grid2,.grid3{display:contents}
+    .title-wrap{position:relative;display:block}
+    .title-wrap input{padding-right:56px}
+    .char-badge{position:absolute;right:8px;bottom:8px;font-size:10px;pointer-events:none}
+    .tile>.row{grid-column:1/-1;gap:6px;flex-wrap:nowrap}
+    .tile .mini-btn{font-size:12px;padding:7px 8px}
+    .title-wrap{grid-column:1/-1}
+
+    @media (min-width:640px) and (max-width:1099px){
+      .tile{grid-template-columns:34px 120px repeat(4,minmax(0,1fr))}
+      .tile-head{grid-column:1;grid-row:1/span 3;justify-self:center}
+      .tile-photos{grid-column:2;grid-row:1/span 3}
+      .grid2>.field:nth-child(1){grid-column:3;grid-row:1}
+      .grid2>.field:nth-child(2){grid-column:4;grid-row:1}
+      .grid2>.field:nth-child(3){grid-column:5;grid-row:1}
+      .grid2>.field:nth-child(4){grid-column:6;grid-row:1}
+      .title-wrap{grid-column:3/-1;grid-row:2}
+      .grid3>.field:nth-child(1){grid-column:3;grid-row:3}
+      .grid3>.field:nth-child(2){grid-column:4;grid-row:3}
+      .grid3>.field:nth-child(3){grid-column:5/span 2;grid-row:3}
+      .tile>.row{grid-column:3/-1;grid-row:4}
+    }
+    @media (min-width:1100px){
+      .tile{grid-template-columns:34px 120px minmax(0,1.3fr) minmax(0,1.3fr) 72px minmax(0,1fr) 128px 84px 118px;grid-template-rows:auto auto}
+      .tile-head{grid-column:1;grid-row:1/span 2;justify-self:center}
+      .tile-photos{grid-column:2;grid-row:1/span 2}
+      .grid2>.field:nth-child(1){grid-column:3;grid-row:1}
+      .grid2>.field:nth-child(2){grid-column:4;grid-row:1}
+      .grid2>.field:nth-child(3){grid-column:5;grid-row:1}
+      .grid2>.field:nth-child(4){grid-column:6;grid-row:1}
+      .title-wrap{grid-column:3/span 4;grid-row:2}
+      .grid3>.field:nth-child(1){grid-column:7;grid-row:2}
+      .grid3>.field:nth-child(2){grid-column:8;grid-row:2}
+      .grid3>.field:nth-child(3){grid-column:9;grid-row:2}
+      .tile>.row{grid-column:7/span 3;grid-row:1}
+    }
   </style>
 </head>
 <body>
@@ -204,7 +275,7 @@
             <span class="muted" style="font-size:10.5px; font-weight:400;">eBay's CSV code for Auction is <code>Chinese</code> (not card language).</span>
           </label>
             <label class="field">Default Starting Price (CAD)
-            <input type="number" id="defaultPrice" class="price-input" min="0.01" step="0.01" value="4.99">
+            <input type="number" id="defaultPrice" class="price-input" min="0.01" step="0.01" value="1.99">
           </label>
             <label class="field">Default Ungraded Condition
             <select id="defaultCondition" class="cond-select">
@@ -238,11 +309,23 @@
         <div class="group">
           <h3>Shipping and policies</h3>
           <div class="fields">
+            <div class="ship-profiles" style="grid-column:1/-1">
+              <div class="field">Shipping Profiles (saved in this browser, up to 3)
+                <div class="row" style="align-items:center">
+                  <select id="profileSelect" style="flex:1 1 180px;width:auto"></select>
+                  <input type="text" id="profileName" placeholder="Profile name" maxlength="30" autocomplete="off" style="flex:1 1 150px;width:auto">
+                  <button type="button" id="profileSave" class="primary">Save</button>
+                  <button type="button" id="profileNew">Save as new</button>
+                  <button type="button" id="profileDelete" class="danger">Delete</button>
+                </div>
+                <span class="muted" id="profileMsg" style="font-size:10.5px;font-weight:400">A profile stores the shipping policy, handling days, weight and package size.</span>
+              </div>
+            </div>
             <label class="field">Item Location (postal code or city) *
             <input type="text" id="itemLocation" value="L9W 2S3" placeholder="required for scheduled listings" autocomplete="off">
           </label>
             <label class="field">Handling (days)
-            <input type="number" id="dispatchDays" min="0" step="1" value="1">
+            <input type="number" id="dispatchDays" min="0" step="1" value="2">
           </label>
             <label class="field">Shipping Policy Name (exact)
             <input type="text" id="shipPolicy" value="Card LOTS 6.99 or 8.99 Tracked / US HUB" placeholder="must match your eBay business policy name" autocomplete="off">
@@ -360,7 +443,7 @@
     const EBAY_CATEGORY_INDIVIDUAL_CARDS = '183454';
     const MAX_TITLE_LEN = 80;
     const BATCH_SIZE = 3;
-    const GEMINI_PARALLEL = 2;
+    const GEMINI_PARALLEL = 1;
     const DESC_STORAGE = 'card_lot_pro_shared_desc_text_v1';
 
     const CONDITION_OPTIONS = [
@@ -727,7 +810,7 @@
       const n = photos.length;
       const mode = $('mode') ? $('mode').value : 'alt';
       const defFormat = $('defaultFormat') ? $('defaultFormat').value : 'FixedPrice';
-      const defPrice = Number($('defaultPrice') ? $('defaultPrice').value : 4.99) || 4.99;
+      const defPrice = Number($('defaultPrice') ? $('defaultPrice').value : 1.99) || 1.99;
       const defCondCode = ($('defaultCondition') ? $('defaultCondition').value : '400010') || '400010';
 
       const pairs = [];
@@ -913,9 +996,9 @@
         const titleWrap = el('div', 'title-wrap');
         titleWrap.append(field('eBay title', titleIn), badge);
 
-        const priceIn = el('input', '', { type: 'number', min: '0.01', step: '0.01', value: Number(card.price || 4.99).toFixed(2) });
+        const priceIn = el('input', '', { type: 'number', min: '0.01', step: '0.01', value: Number(card.price || 1.99).toFixed(2) });
         priceIn.onchange = () => {
-          card.price = Math.max(0.01, Number(priceIn.value) || 4.99);
+          card.price = Math.max(0.01, Number(priceIn.value) || 1.99);
           priceIn.value = card.price.toFixed(2);
         };
         const sale = el('div', 'grid3');
@@ -938,7 +1021,7 @@
           })
         );
 
-        const tileHead = el('div', 'tile-head', { textContent: `Card ${idx + 1}` });
+        const tileHead = el('div', 'tile-head', { textContent: String(idx + 1), title: `Card ${idx + 1}` });
         tr.append(tileHead, photosRow, meta, titleWrap, sale, actions);
         tbody.append(tr);
       });
@@ -1261,7 +1344,7 @@
       };
       const sharedDescHtml = plainTextToEbayHtml($('baseDescription').value);
       const scheduleIso = when.toISOString();
-      const dispatch = String(Math.max(0, Math.round(Number($('dispatchDays').value) || 1)));
+      const dispatch = String(Math.max(0, Math.round(Number($('dispatchDays').value) || 2)));
 
       const rows = list.map((c, idx) => {
         const sku = (c.sku || '').trim() || `SINGLE-${idx + 1}`;
@@ -1285,7 +1368,7 @@
           '*Description': prefix + sharedDescHtml,
           '*Format': auction ? 'Chinese' : 'FixedPrice',
           '*Duration': auction ? '7' : 'GTC',
-          '*StartPrice': Math.max(0.01, Number(c.price) || 4.99).toFixed(2),
+          '*StartPrice': Math.max(0.01, Number(c.price) || 1.99).toFixed(2),
           '*Quantity': '1',
           '*Location': location,
           '*DispatchTimeMax': dispatch,
@@ -1387,7 +1470,7 @@
         const photoUrls = withPhotos && c.hosted ? c.hosted.urls.join('|') : '';
         return [
           'Draft', sku, EBAY_CATEGORY_INDIVIDUAL_CARDS, title, '',
-          Math.max(0.01, Number(c.price) || 4.99).toFixed(2), '1', photoUrls,
+          Math.max(0.01, Number(c.price) || 1.99).toFixed(2), '1', photoUrls,
           condIdValue, prefix + sharedDescHtml,
           c.format === 'Chinese' ? 'Chinese' : 'FixedPrice',
           'Pokémon TCG',
@@ -1434,11 +1517,99 @@
     })();
 
     // Remember the Cloudinary details in this browser
-    ['pkgWeight', 'pkgLength', 'pkgWidth', 'pkgDepth', 'shipPolicy', 'itemLocation', 'dispatchDays', 'returnPolicy', 'paymentPolicy', 'exportType', 'titleEmoji'].forEach(id => {
+    ['pkgWeight', 'pkgLength', 'pkgWidth', 'pkgDepth', 'shipPolicy', 'itemLocation', 'returnPolicy', 'paymentPolicy', 'exportType', 'titleEmoji'].forEach(id => {
       const el = $(id); if (!el) return;
       try { const v = localStorage.getItem(`card_sync_metric2_${id}`); if (v !== null && v !== '') el.value = v; } catch (e) {}
       el.addEventListener('input', () => { try { localStorage.setItem(`card_sync_metric2_${id}`, el.value); } catch (e) {} });
     });
+
+
+    /* ---------- Shipping profiles (saved in browser) ---------- */
+    (function () {
+      const PROFILES_KEY = 'card_sync_ship_profiles';
+      const ACTIVE_KEY = 'card_sync_ship_active';
+      const DISPATCH_KEY = 'card_sync_metric3_dispatchDays';
+      const FIELDS = ['shipPolicy', 'dispatchDays', 'pkgWeight', 'pkgLength', 'pkgWidth', 'pkgDepth'];
+      const MAX = 3;
+      const sel = $('profileSelect'), nameIn = $('profileName'), msg = $('profileMsg');
+      if (!sel) return;
+
+      let profiles = [];
+      try { profiles = JSON.parse(localStorage.getItem(PROFILES_KEY) || '[]'); } catch (_) {}
+      if (!Array.isArray(profiles)) profiles = [];
+      profiles = profiles.slice(0, MAX);
+      let active = -1;
+      try { const a = parseInt(localStorage.getItem(ACTIVE_KEY), 10); if (a >= 0 && a < profiles.length) active = a; } catch (_) {}
+
+      const store = () => {
+        try {
+          localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
+          localStorage.setItem(ACTIVE_KEY, String(active));
+        } catch (_) {}
+      };
+      const note = (t, bad) => { msg.textContent = t; msg.style.color = bad ? 'var(--warn)' : ''; };
+      const snapshot = name => {
+        const o = { name };
+        FIELDS.forEach(id => { o[id] = $(id).value; });
+        return o;
+      };
+      const apply = p => {
+        FIELDS.forEach(id => {
+          if (p[id] === undefined) return;
+          $(id).value = p[id];
+          $(id).dispatchEvent(new Event('input', { bubbles: true }));
+        });
+      };
+      const refresh = () => {
+        sel.innerHTML = '';
+        const none = document.createElement('option');
+        none.value = '-1'; none.textContent = profiles.length ? '— Custom (not saved) —' : '— No saved profiles yet —';
+        sel.appendChild(none);
+        profiles.forEach((p, i) => {
+          const o = document.createElement('option');
+          o.value = String(i); o.textContent = p.name + ' (' + p.dispatchDays + 'd handling)';
+          sel.appendChild(o);
+        });
+        sel.value = String(active);
+        nameIn.value = active >= 0 ? profiles[active].name : '';
+        $('profileSave').disabled = active < 0;
+        $('profileDelete').disabled = active < 0;
+        $('profileNew').disabled = profiles.length >= MAX;
+      };
+
+      // Handling days: remembered under a new key so an old saved value can't override the 2-day default
+      try { const d = localStorage.getItem(DISPATCH_KEY); if (d !== null && d !== '') $('dispatchDays').value = d; } catch (_) {}
+      $('dispatchDays').addEventListener('input', () => { try { localStorage.setItem(DISPATCH_KEY, $('dispatchDays').value); } catch (_) {} });
+
+      sel.onchange = () => {
+        active = parseInt(sel.value, 10);
+        if (active >= 0) { apply(profiles[active]); note('Loaded "' + profiles[active].name + '".'); }
+        store(); refresh();
+      };
+      $('profileSave').onclick = () => {
+        if (active < 0) return;
+        const name = nameIn.value.trim() || profiles[active].name;
+        profiles[active] = snapshot(name);
+        store(); refresh(); note('Updated "' + name + '".');
+      };
+      $('profileNew').onclick = () => {
+        if (profiles.length >= MAX) return note('You already have ' + MAX + ' profiles. Delete one first.', true);
+        const name = nameIn.value.trim() || ('Profile ' + (profiles.length + 1));
+        profiles.push(snapshot(name));
+        active = profiles.length - 1;
+        store(); refresh(); note('Saved "' + name + '" as a new profile.');
+      };
+      $('profileDelete').onclick = () => {
+        if (active < 0) return;
+        const name = profiles[active].name;
+        profiles.splice(active, 1);
+        active = -1;
+        store(); refresh(); note('Deleted "' + name + '".');
+      };
+
+      refresh();
+      if (active >= 0) apply(profiles[active]);
+    })();
 
     ['cloudName', 'uploadPreset'].forEach(id => {
       const key = `card_sync_${id}`;
@@ -1506,7 +1677,7 @@
     if ($('applyDefaultsBtn')) {
       $('applyDefaultsBtn').onclick = () => {
         const defFormat = $('defaultFormat') ? $('defaultFormat').value : 'FixedPrice';
-        const defPrice = Math.max(0.01, Number($('defaultPrice') ? $('defaultPrice').value : 4.99) || 4.99);
+        const defPrice = Math.max(0.01, Number($('defaultPrice') ? $('defaultPrice').value : 1.99) || 1.99);
         const defCondCode = ($('defaultCondition') ? $('defaultCondition').value : '400010') || '400010';
         cards.forEach(c => {
           c.format = defFormat;
