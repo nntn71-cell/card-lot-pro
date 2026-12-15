@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>CARD SYNC — Individual Cards CSV</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-44%20-42%2088%2088%22%3E%3Cg%20transform%3D%22translate%28-14%2C2%29%20rotate%28-14%29%22%3E%3Crect%20x%3D%22-24%22%20y%3D%22-34%22%20width%3D%2248%22%20height%3D%2268%22%20rx%3D%227%22%20fill%3D%22%23334155%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2814%2C2%29%20rotate%2812%29%22%3E%3Crect%20x%3D%22-24%22%20y%3D%22-34%22%20width%3D%2248%22%20height%3D%2268%22%20rx%3D%227%22%20fill%3D%22%232563eb%22/%3E%3Crect%20x%3D%22-18%22%20y%3D%22-28%22%20width%3D%2236%22%20height%3D%2256%22%20rx%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%2360a5fa%22%20stroke-width%3D%222%22/%3E%3C/g%3E%3Ccircle%20cx%3D%222%22%20cy%3D%223%22%20r%3D%2223%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M%20-8%20-5%20A%2011%2011%200%200%201%208%20-5%22%20fill%3D%22none%22%20stroke%3D%22%23f59e0b%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22/%3E%3Cpolygon%20points%3D%2212%2C-10%2011%2C1%203%2C-3%22%20fill%3D%22%23f59e0b%22/%3E%3Cpath%20d%3D%22M%2012%2011%20A%2011%2011%200%200%201%20-4%2011%22%20fill%3D%22none%22%20stroke%3D%22%23f59e0b%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22/%3E%3Cpolygon%20points%3D%22-8%2C16%20-7%2C5%201%2C9%22%20fill%3D%22%23f59e0b%22/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Inter:wght@400;500;600;700&display=swap">
@@ -68,6 +69,11 @@
     .char-badge{align-self:flex-end;font-size:11px;color:var(--muted)}
     .char-badge.over{color:#ff5c6c}
     .mini-btn{font-size:12px;padding:6px 10px;flex:1}
+    .mini-btn.symbol-scan{border-color:#8b6cff;color:#c9baff;background:rgba(139,92,246,.10)}
+    .variant-result{grid-column:1/-1;grid-row:auto;width:100%;min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#111623;font-size:12px;line-height:1.5;color:var(--fg)}
+    .variant-result strong{color:#c9baff}
+    .finish-field{max-width:230px;margin-top:7px}
+    .finish-field select{border-color:#52617f}
     #zoom{position:fixed;inset:0;background:rgba(0,0,0,.93);display:grid;place-items:center;padding:20px;z-index:9;cursor:zoom-out}
     #zoom canvas{max-width:100%;max-height:92vh;border-radius:12px}
     @keyframes rise{from{opacity:0;transform:translateY(10px)}}
@@ -117,7 +123,12 @@
     h2{color:var(--accent);text-shadow:0 0 26px rgba(94,234,212,.25)}
     .card,.settings-footer-card,.slabs-placeholder{background:linear-gradient(160deg,rgba(26,34,66,.88),rgba(14,19,40,.94));border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 36px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04)}
     .mode-switcher{background:var(--pill-bg);border-color:var(--line)}
-    #drop{background:rgba(94,234,212,.03);border-color:rgba(94,234,212,.28);border-radius:20px}
+    #drop{background:rgba(94,234,212,.03);border-color:rgba(94,234,212,.28);border-radius:14px;padding:10px 14px;gap:5px;min-height:0}
+    #drop .drop-icon{width:30px;height:30px;border-radius:9px;font-size:16px;box-shadow:none}
+    #drop h2{font-size:16px;line-height:1.15}
+    #drop p{font-size:11.5px;line-height:1.35;max-width:760px}
+    #drop .row{gap:6px}
+    #drop button{padding:7px 11px;font-size:12px}
     #drop:hover,#drop.over{border-color:var(--accent);box-shadow:0 0 0 4px rgba(94,234,212,.1),0 0 44px rgba(94,234,212,.14)}
     .drop-icon{background:linear-gradient(135deg,#5eead4,#38bdf8);box-shadow:0 8px 24px rgba(56,189,248,.3)}
     select,input[type=text],input[type=password],input[type=number],input[type=datetime-local],textarea,.desc-preview-box{background:#0b1027;border-color:var(--line);border-radius:10px}
@@ -133,6 +144,69 @@
     .mini-btn.ebay-btn:hover:not(:disabled){background:rgba(56,189,248,.24);border-color:#38bdf8}
     .badge-pill{background:var(--pill-bg);color:var(--accent);border:1px solid var(--line)}
 
+    /* v21 database-backed set verification */
+    .bulk-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%;margin:2px 0 14px}
+    .bulk-action{min-height:62px;padding:12px 14px;border-radius:13px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;text-align:left;white-space:normal}
+    .bulk-action .action-title{font-size:13px;font-weight:750;line-height:1.2}
+    .bulk-action .action-sub{font-size:10.5px;font-weight:500;opacity:.78;line-height:1.25}
+    .bulk-action.scan-only{background:linear-gradient(135deg,#26365f,#1a2544);border-color:rgba(129,158,255,.35);color:#e4ebff}
+    .bulk-action.scan-ca{background:linear-gradient(135deg,#0d665e,#124c5a);border-color:rgba(94,234,212,.45);color:#e5fffb}
+    .bulk-action.ebay-only{background:linear-gradient(135deg,#553b85,#38265f);border-color:rgba(196,181,253,.45);color:#f3eaff}
+    .bulk-action:hover:not(:disabled){filter:brightness(1.13);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.24)}
+    @media(max-width:720px){.bulk-actions{grid-template-columns:1fr}.bulk-action{min-height:54px}}
+    #drop{position:relative}
+    #drop.over{background:rgba(94,234,212,.11);border-style:solid}
+
+    .bulk-actions.scan-modes{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:10px}
+    .bulk-actions.ebay-modes{grid-template-columns:repeat(2,minmax(0,1fr))}
+    @media(max-width:1000px){.bulk-actions.scan-modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:560px){.bulk-actions.scan-modes,.bulk-actions.ebay-modes{grid-template-columns:1fr}}
+    .stamp-batch{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(245,184,76,.35);background:rgba(245,184,76,.07);font-size:12.5px;cursor:pointer}
+    .stamp-batch input,.stamp-toggle input{accent-color:var(--warn);width:17px;height:17px;margin:0}
+    .finish-row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:end}
+    .stamp-toggle{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding-bottom:8px;cursor:pointer}
+    .stamp-hint{font-size:11.5px;color:var(--warn);padding-bottom:9px}
+
+    .tile.finish-flag{box-shadow:inset 3px 0 0 #ff4d5e;background:rgba(255,77,94,.07)}
+    button.finish-warn{background:rgba(255,77,94,.15);border-color:#ff4d5e;color:#ff8a95;font-size:12px;padding:7px 10px}
+    #finishCheck{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
+    #finishCheck canvas{max-width:100%;max-height:72vh;min-height:0;border-radius:12px}
+    #finishCheck p{font-size:15px;font-weight:600}
+    #finishCheck .row{justify-content:center}
+
+    #compPreview{position:fixed;z-index:8;pointer-events:none;width:min(170px,calc(100vw - 16px));padding:10px;border-radius:14px;background:#0b1027;border:1px solid rgba(94,234,212,.45);box-shadow:0 16px 50px rgba(0,0,0,.75);display:flex;flex-direction:column;gap:8px}
+    #compPreview .pics{display:grid;grid-template-columns:1fr;gap:10px}
+    #compPreview figure{margin:0;display:flex;flex-direction:column;gap:5px;font-size:10px;font-weight:700;letter-spacing:.07em;text-align:center;color:var(--muted);text-transform:uppercase}
+    #compPreview img,#compPreview .no-pic{width:100%;height:min(180px,25vh);object-fit:contain;border-radius:9px;background:#000}
+    #compPreview .no-pic{display:grid;place-items:center;padding:14px;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none}
+    #compPreview .price{font-size:18px;font-weight:700;color:#6ee7b7}
+    #compPreview .title{font-size:12.5px;line-height:1.35}
+    #compPreview .cond{font-size:11.5px;color:var(--muted)}
+
+    .batch-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 20px;padding:12px 14px;margin:0 0 14px;border-radius:12px;border:1px solid rgba(45,212,191,.35);background:rgba(45,212,191,.06)}
+    .batch-select{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;align-self:center}
+    .batch-select input,.sel-toggle input{accent-color:#2dd4bf;width:18px;height:18px;margin:0;cursor:pointer}
+    .batch-group{display:flex;flex-direction:column;gap:5px;min-width:0}
+    .batch-label{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+    .batch-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .batch-row input[type=number]{width:92px;padding:7px 8px}
+    .batch-row button,.batch-bar>button{padding:7px 12px;font-size:12px}
+    .batch-bar .cond-btns button{padding:7px 10px;min-width:44px}
+    .sel-toggle{display:flex;align-items:center;gap:8px;cursor:pointer}
+    .tile.selected{border-color:#2dd4bf;box-shadow:0 0 0 1px #2dd4bf inset}
+    .cond-btns{display:flex;gap:3px}
+    .cond-btns button{flex:1;min-width:0;padding:7px 0;font-size:10.5px;font-weight:700;letter-spacing:0;border-radius:7px;color:var(--muted)}
+    .cond-btns button:hover:not(:disabled){transform:none}
+    .cond-btns button.on{color:#04141a;border-color:transparent}
+    .cond-btns button.on[data-code="400010"]{background:#4ade80}
+    .cond-btns button.on[data-code="400015"]{background:#a3e635}
+    .cond-btns button.on[data-code="400016"]{background:#facc15}
+    .cond-btns button.on[data-code="400017"]{background:#fb923c}
+    .cond-btns button.on[data-code="DMG"]{background:#f87171}
+
+    .tile input.price-flash{animation:priceFlash .9s ease}
+    @keyframes priceFlash{0%,35%{border-color:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.35);background:rgba(74,222,128,.18)}}
+
     /* eBay.ca active comps strip */
     .comps-bar{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 10px;border-radius:9px;background:rgba(11,16,39,.9);border:1px solid rgba(56,189,248,.24);font-size:12px}
     .comps-bar.err{border-color:rgba(245,184,76,.45);color:var(--warn)}
@@ -140,10 +214,10 @@
     .comp-pill:hover{background:rgba(61,220,132,.24);transform:none}
     .comp-link{color:#93c5fd;text-decoration:none;font-size:11.5px;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
     .comp-link:hover{border-color:#38bdf8;color:#fff}
-    .symbol-check{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 10px;border-radius:9px;font-size:11.5px;border:1px solid var(--line);background:rgba(11,16,39,.72)}
-    .symbol-check.confirmed{border-color:rgba(61,220,132,.42);color:#6ee7b7}
-    .symbol-check.mismatch{border-color:rgba(255,92,108,.55);color:#ff8792;background:rgba(255,92,108,.08)}
-    .symbol-check.unverified{border-color:rgba(245,184,76,.4);color:#f5c66f}
+    .set-check{display:inline-grid;place-items:center;width:15px;height:15px;margin-left:6px;border-radius:50%;font:700 10px/1 var(--body);vertical-align:middle;flex:0 0 auto;cursor:help}
+    .set-check.confirmed{background:rgba(61,220,132,.16);color:#4ade80;border:1px solid rgba(61,220,132,.45)}
+    .set-check.mismatch{background:rgba(255,92,108,.14);color:#ff8792;border:1px solid rgba(255,92,108,.45)}
+    .set-check.unverified{background:rgba(245,184,76,.12);color:#f5c66f;border:1px solid rgba(245,184,76,.4)}
     .sandbox-toggle{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);padding-bottom:9px;cursor:pointer;user-select:none}
     .sandbox-toggle input{accent-color:var(--accent);width:15px;height:15px;margin:0}
 
@@ -168,6 +242,7 @@
     .tile .mini-btn{font-size:12px;padding:7px 8px}
     .title-wrap{grid-column:1/-1}
 
+    @media (max-width:639px){.grid3>.field:nth-child(1){grid-column:1/-1}}
     @media (min-width:640px) and (max-width:1099px){
       .tile{grid-template-columns:34px 120px repeat(4,minmax(0,1fr))}
       .tile-head{grid-column:1;grid-row:1/span 3;justify-self:center}
@@ -177,14 +252,14 @@
       .grid2>.field:nth-child(3){grid-column:5;grid-row:1}
       .grid2>.field:nth-child(4){grid-column:6;grid-row:1}
       .title-wrap{grid-column:3/-1;grid-row:2}
-      .grid3>.field:nth-child(1){grid-column:3;grid-row:3}
-      .grid3>.field:nth-child(2){grid-column:4;grid-row:3}
-      .grid3>.field:nth-child(3){grid-column:5/span 2;grid-row:3}
+      .grid3>.field:nth-child(1){grid-column:3/span 2;grid-row:3}
+      .grid3>.field:nth-child(2){grid-column:5;grid-row:3}
+      .grid3>.field:nth-child(3){grid-column:6;grid-row:3}
       .tile>.row{grid-column:3/-1;grid-row:4}
-      .comps-bar{grid-column:3/-1}
+      .comps-bar{grid-column:3/-1;grid-row:5}
     }
     @media (min-width:1100px){
-      .tile{grid-template-columns:34px 120px minmax(0,1.2fr) minmax(0,1.2fr) 72px minmax(0,1fr) 128px 84px 118px;grid-template-rows:auto auto auto}
+      .tile{grid-template-columns:34px 120px minmax(0,1.2fr) minmax(0,1.2fr) 72px minmax(0,1fr) 188px 76px 110px;grid-template-rows:auto auto auto}
       .tile-head{grid-column:1;grid-row:1/span 2;justify-self:center}
       .tile-photos{grid-column:2;grid-row:1/span 2}
       .grid2>.field:nth-child(1){grid-column:3;grid-row:1}
@@ -198,7 +273,11 @@
       .tile>.row{grid-column:7/span 3;grid-row:1}
       .comps-bar{grid-column:3/-1;grid-row:3}
     }
-  </style>
+      /* Number badge with the batch checkbox stacked underneath it */
+    .tile-head{display:flex;flex-direction:column;align-items:center;justify-content:center;height:auto;min-height:28px;padding:6px 0}
+    .tile-head .sel-toggle{flex-direction:column;align-items:center;justify-content:center;width:100%;gap:6px;text-align:center;line-height:1;font:700 13px var(--body)}
+    .tile-head .sel-toggle input{width:16px;height:16px;margin:0;accent-color:#04141a;cursor:pointer}
+</style>
 </head>
 <body>
   <main>
@@ -243,8 +322,9 @@
       </div>
       <span id="apiKeyStatus" class="api-key-meta">Required for card scanning</span>
       <div class="api-key-box">
-        <label class="field" for="ebayProxyUrl">eBay.ca Active Comps Worker URL</label>
+        <label class="field" for="ebayProxyUrl">eBay Active Comps Worker URL</label>
         <input type="text" id="ebayProxyUrl" value="https://ebay-ca-comps.nntn71.workers.dev" placeholder="https://your-worker.workers.dev" autocomplete="off">
+        <span class="api-key-meta">Used for eBay.ca active listing lookups.</span>
       </div>
       <label class="sandbox-toggle" title="Check only if your Worker holds Sandbox eBay keys">
         <input type="checkbox" id="ebaySandbox">
@@ -252,7 +332,7 @@
       </label>
     </section>
 
-    <p class="muted" id="buildTag" style="margin:0;font-size:11px;text-align:right;">Build v15 · BETA defaults filled in (policies, location, eBay.ca active comps) · clear before launch</p>
+    <p class="muted" id="buildTag" style="margin:0;font-size:11px;text-align:right;">Build v19 · Front-only AI scanning · bulk scan + eBay.ca · improved drag & drop</p>
 
     <!-- SINGLES WORKFLOW -->
     <div id="singlesView" class="mode-view">
@@ -260,7 +340,7 @@
       <div id="drop">
         <div class="drop-icon" aria-hidden="true">📷</div>
         <h2>1. Upload Ungraded Single Photos</h2>
-        <p class="muted">Drop front/back photos or wide side-by-side scans. Each card becomes an ungraded draft row (ConditionID 4000) for Category 183454.</p>
+        <p class="muted">Drop image files anywhere in this window, or choose photos. Front/back photos and wide side-by-side scans are supported.</p>
         <div class="row" style="justify-content:center;">
           <button type="button" class="btn primary" id="choosePhotosBtn">Choose photos</button>
           <input type="file" id="file" accept="image/*" multiple>
@@ -281,11 +361,67 @@
           <div class="row">
             <button type="button" id="applyDefaultsBtn">Apply Defaults to All</button>
             <button type="button" id="swapAllBtn">Swap All</button>
-            <button type="button" class="primary" id="scanAll">Scan All Cards</button>
             <button type="button" class="primary" id="exportCsv">Download eBay.ca CSV</button>
           </div>
         </div>
 
+        <label class="stamp-batch">
+          <input type="checkbox" id="stampedBatch">
+          <span><b>Stamped batch</b> — marks every card as Stamped (you can still change single rows)</span>
+        </label>
+        <div class="bulk-actions scan-modes" aria-label="Scan all cards by finish">
+          <button type="button" class="bulk-action scan-only" id="scanAll">
+            <span class="action-title">① Scan All Auto</span>
+            <span class="action-sub">AI picks the finish and checks for a stamp</span>
+          </button>
+          <button type="button" class="bulk-action scan-only" id="scanAllNormal">
+            <span class="action-title">② Scan All (Normal Finish)</span>
+            <span class="action-sub">Every card set to Normal, flags any that look different</span>
+          </button>
+          <button type="button" class="bulk-action scan-only" id="scanAllHolo">
+            <span class="action-title">③ Scan All (HOLO Finish)</span>
+            <span class="action-sub">Every card set to Holo, flags any that look different</span>
+          </button>
+          <button type="button" class="bulk-action scan-only" id="scanAllRev">
+            <span class="action-title">④ Scan All (REV HOLO Finish)</span>
+            <span class="action-sub">Every card set to Reverse Holo, flags any that look different</span>
+          </button>
+        </div>
+        <div class="bulk-actions ebay-modes" aria-label="eBay.ca options">
+          <button type="button" class="bulk-action scan-ca" id="scanAllCa">
+            <span class="action-title">Scan All Cards + eBay.ca</span>
+            <span class="action-sub">Identify every card, then check Canadian active listings</span>
+          </button>
+          <button type="button" class="bulk-action ebay-only" id="scanEbayCaOnly">
+            <span class="action-title">Scan eBay.ca Only</span>
+            <span class="action-sub">Use existing scanned card details; do not run AI again</span>
+          </button>
+        </div>
+        <div id="batchBar" class="batch-bar" aria-label="Batch actions for selected cards">
+          <label class="batch-select"><input type="checkbox" id="batchSelectAll"><b>Select all</b><span id="batchCount" class="muted">0 selected</span></label>
+          <div class="batch-group"><span class="batch-label">Condition</span><div class="cond-btns" id="batchCond"></div></div>
+          <div class="batch-group"><span class="batch-label">Price (CAD)</span>
+            <div class="batch-row">
+              <input type="number" id="batchPrice" min="0.01" step="0.01" placeholder="e.g. 4.99" aria-label="Set price for selected">
+              <button type="button" id="batchPriceSet" data-needs-sel>Set price</button>
+              <input type="number" id="batchPct" step="1" placeholder="± %" aria-label="Adjust price by percent">
+              <button type="button" id="batchPctApply" data-needs-sel>Adjust %</button>
+            </div>
+          </div>
+          <div class="batch-group"><span class="batch-label">Price from eBay.ca comps</span>
+            <div class="batch-row">
+              <button type="button" id="batchCompLow" data-needs-sel title="Set each selected card's price to its fetched eBay.ca Low">Set to Low</button>
+              <button type="button" id="batchCompMid" data-needs-sel title="Set each selected card's price to its fetched eBay.ca Mid">Set to Mid</button>
+            </div>
+          </div>
+          <div class="batch-group"><span class="batch-label">Format</span>
+            <div class="batch-row">
+              <button type="button" id="batchBin" data-needs-sel>Buy It Now</button>
+              <button type="button" id="batchAuction" data-needs-sel>Auction</button>
+            </div>
+          </div>
+          <button type="button" id="batchDelete" class="danger" data-needs-sel>Delete selected</button>
+        </div>
         <div id="rows" class="gallery"></div>
       </div>
 
@@ -322,8 +458,7 @@
           </label>
             <label class="field">CSV Condition Format
             <select id="condFormat">
-              <option value="enum" selected>eBay draft style: USED_VERY_GOOD + "Near mint or better - (ID: 400010)"</option>
-              <option value="long">4000-Ungraded + "Near mint or better - (ID: 400010)"</option>
+              <option value="long" selected>4000-Ungraded + "Near mint or better - (ID: 400010)"</option>
               <option value="num">Numbers only: 4000 + 400010</option>
             </select>
           </label>
@@ -395,7 +530,7 @@
         <div class="row" style="justify-content:space-between; align-items:center;">
           <div>
             <h2>Shared Listing Description</h2>
-            <p class="muted">Shown on each listing (with that card's Name - Set - # at the top). Switch to Edit only when updating text.</p>
+            <p class="muted">Shown on each listing (with that card's Name - Set - # and Condition at the top). Switch to Edit only when updating text.</p>
           </div>
           <div class="row">
             <button type="button" id="toggleEditDescBtn">Edit text</button>
@@ -494,6 +629,14 @@
       '⭐ 100% Positive Feedback - Selling on eBay Since 2007 ⭐',
       'Please inspect the high-resolution photos for exact card condition. All cards ship safely in penny sleeves.',
       '- No Returns or Refunds on Singles',
+      '- Shipped Safely & Securely',
+      'AI Description tools can occasionally get details wrong, so please rely on the photos solely for condition and exact details.'
+    ].join('\n');
+    // The previous default wording: a saved copy of exactly this gets upgraded to the new default.
+    const OLD_DEFAULT_DESC_TEXT = [
+      '⭐ 100% Positive Feedback - Selling on eBay Since 2007 ⭐',
+      'Please inspect the high-resolution photos for exact card condition. All cards ship safely in penny sleeves.',
+      '- No Returns or Refunds on Singles',
       '- Shipped securely in sleeve & top-loader / rigid mailer',
       'AI Description tools can occasionally get details wrong, so please rely on the photos solely for condition and exact details.'
     ].join('\n');
@@ -506,6 +649,7 @@
     let orderChosen = false;
     let cancelScan = false;
     let scanningIndices = new Set();
+    let symbolScanningIndices = new Set();
     let fetchingCompsIndices = new Set();
 
     function escapeHtml(val) {
@@ -528,7 +672,7 @@
 
       const flushList = () => {
         if (listItems.length) {
-          htmlParts.push(`<ul>${listItems.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`);
+          htmlParts.push(`<ul style="list-style-position:inside;padding:0;margin:0 0 14px">${listItems.map(item => `<li style="margin:3px 0">${escapeHtml(item)}</li>`).join('')}</ul>`);
           listItems = [];
         }
       };
@@ -541,9 +685,9 @@
         }
         flushList();
         if (idx === 0) {
-          htmlParts.push(`<p><b>${escapeHtml(line)}</b></p><hr>`);
+          htmlParts.push(`<p style="margin:0 0 14px;font-size:17px"><b>${escapeHtml(line)}</b></p><hr style="border:0;border-top:1px solid #cfcfcf;width:80%;margin:0 auto 16px">`);
         } else {
-          htmlParts.push(`<p>${escapeHtml(line)}</p>`);
+          htmlParts.push(`<p style="margin:0 0 12px">${escapeHtml(line)}</p>`);
         }
       });
 
@@ -556,7 +700,9 @@
       const previewEl = $('descPreview');
       if (!descEl || !previewEl) return;
       const html = plainTextToEbayHtml(descEl.value);
-      previewEl.innerHTML = html || '<span class="muted">No shared description text entered.</span>';
+      const sample = cards.length ? buildDescriptionPrefix(cards[0])
+        : '<p style="margin:0 0 6px;font-size:22px"><b>Card Name - Set - #1/100</b></p><p style="margin:0 0 16px;font-size:17px"><b>Condition:</b> Near Mint (NM)</p>';
+      previewEl.innerHTML = html ? wrapDescription(sample, html) : '<span class="muted">No shared description text entered.</span>';
     }
 
     let isEditingDesc = false;
@@ -588,7 +734,9 @@
     try {
       const savedDesc = localStorage.getItem(DESC_STORAGE);
       if ($('baseDescription')) {
-        $('baseDescription').value = savedDesc !== null ? savedDesc : DEFAULT_DESC_TEXT;
+        const useSaved = savedDesc !== null && savedDesc.trim() !== OLD_DEFAULT_DESC_TEXT.trim();
+        $('baseDescription').value = useSaved ? savedDesc : DEFAULT_DESC_TEXT;
+        if (savedDesc !== null && !useSaved) { try { localStorage.setItem(DESC_STORAGE, DEFAULT_DESC_TEXT); } catch (_) {} }
       }
       const savedPreviewOpen = localStorage.getItem(DESC_PREVIEW_OPEN_STORAGE);
       if (savedPreviewOpen !== null) {
@@ -707,9 +855,27 @@
       try {
         const img = new Image();
         img.src = url;
-        await img.decode();
-        const c = createCanvas(img.naturalWidth, img.naturalHeight);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        if (typeof img.decode === 'function') {
+          try { await img.decode(); }
+          catch (_) {
+            await new Promise((resolve, reject) => {
+              img.onload = resolve;
+              img.onerror = () => reject(new Error(`Could not decode ${file.name}`));
+            });
+          }
+        } else {
+          await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = () => reject(new Error(`Could not decode ${file.name}`));
+          });
+        }
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        if (!w || !h) throw new Error(`Image has no readable dimensions: ${file.name}`);
+        const c = createCanvas(w, h);
+        const ctx = c.getContext('2d');
+        if (!ctx) throw new Error('Your browser could not create an image canvas.');
+        ctx.drawImage(img, 0, 0, c.width, c.height);
         return c;
       } finally {
         URL.revokeObjectURL(url);
@@ -807,7 +973,7 @@
         cards[idx].title = buildTitleFromFields(cards[idx]);
       });
       renderTable();
-      say('Loaded 3 sample cards. Click "eBay.ca" on any row to check current active listings on eBay Canada.');
+      say('Loaded 3 sample cards. Pick a Scan All button to scan them.');
     }
 
     /* ---------- Order Detection & Canvas Splitting ---------- */
@@ -902,7 +1068,24 @@
           format: prev ? prev.format : defFormat,
           price: prev ? prev.price : defPrice,
           ebayComps: prev ? prev.ebayComps : null,
-          symbolCheck: prev ? prev.symbolCheck : null
+          ebayCompsByMarket: prev ? (prev.ebayCompsByMarket || {}) : {},
+          symbolCheck: prev ? prev.symbolCheck : null,
+          setVerification: prev ? (prev.setVerification || null) : null,
+          finishOverride: prev ? (prev.finishOverride || '') : '',
+          scannedFinish: prev ? (prev.scannedFinish || 'unknown') : 'unknown',
+          variantScan: prev ? (prev.variantScan || null) : null,
+          stamped: prev ? !!prev.stamped : stampBatchOn(),
+          stampManual: prev ? !!prev.stampManual : false,
+          aiStamp: prev && typeof prev.aiStamp === 'boolean' ? prev.aiStamp : null,
+          selected: prev ? !!prev.selected : false,
+          markerCond: prev ? (prev.markerCond || '') : '',
+          condManual: prev ? !!prev.condManual : false,
+          firstEd: prev ? !!prev.firstEd : false,
+          firstEdManual: prev ? !!prev.firstEdManual : false,
+          aiFirstEd: prev && typeof prev.aiFirstEd === 'boolean' ? prev.aiFirstEd : null,
+          japanese: prev ? !!prev.japanese : false,
+          aiFinish: prev ? (prev.aiFinish || 'unknown') : 'unknown',
+          finishConfirmed: prev ? !!prev.finishConfirmed : false
         };
       });
     }
@@ -925,11 +1108,15 @@
         cards = [];
       }
 
+      let failed = 0;
       for (let i = 0; i < files.length; i++) {
         say(`Loading photo ${i + 1} of ${files.length}…`);
         try {
           photos.push({ name: files[i].name, img: await decodeImage(files[i]), sample: false });
-        } catch (_) {}
+        } catch (err) {
+          failed++;
+          say(`Could not load ${files[i].name}: ${err.message || 'unsupported image'}`, true);
+        }
       }
 
       adding = false;
@@ -939,107 +1126,374 @@
 
       rebuildCardsFromPhotos(true);
       renderTable();
-      say(`Loaded ${photos.length} photo${photos.length === 1 ? '' : 's'} (${cards.length} card${cards.length === 1 ? '' : 's'}).`);
+      if (photos.length) say(`Loaded ${photos.length} photo${photos.length === 1 ? '' : 's'} (${cards.length} card${cards.length === 1 ? '' : 's'}).${failed ? ` ${failed} file${failed === 1 ? '' : 's'} could not be read.` : ''}`);
+      else say('No usable images were loaded. Try JPG or PNG files.', true);
     }
 
     function clipTitle(t) { return Array.from(t).slice(0, MAX_TITLE_LEN).join(''); }
+    function conditionAbbreviation(card) {
+      const code = String(card?.condCode || '400010');
+      return ({ '400010': 'NM', '400015': 'LP', '400016': 'MP', '400017': 'HP', 'DMG': 'DMG' })[code] || 'NM';
+    }
     function decorateTitle(t, card) {
       t = String(t || '');
       const emoji = ($('titleEmoji') ? $('titleEmoji').value : '').trim();
       if (emoji) t = t.split(emoji).join('');
       t = t.replace(/\s{2,}/g, ' ').trim();
       const name = card && card.name ? String(card.name).trim() : '';
-      if (!emoji || !name) return clipTitle(t);
-      const at = t.toLowerCase().indexOf(name.toLowerCase());
-      if (at < 0) return clipTitle(t);
-      const end = at + name.length;
-      const rest = t.slice(end).replace(/^\s+/, '');
-      return clipTitle(t.slice(0, end) + ' ' + emoji + (rest ? ' ' + rest : ''));
+      if (emoji && name) {
+        const at = t.toLowerCase().indexOf(name.toLowerCase());
+        if (at >= 0) {
+          const end = at + name.length;
+          const rest = t.slice(end).replace(/^\s+/, '');
+          t = t.slice(0, end) + ' ' + emoji + (rest ? ' ' + rest : '');
+        }
+      }
+      // Always finish the listing title with the selected listing condition abbreviation.
+      const cond = conditionAbbreviation(card);
+      t = t.replace(/\s+(?:NM|LP|MP|HP|DMG)$/i, '').trim();
+      const base = t.replace(/\s{2,}/g, ' ').trim();
+      const suffix = ' ' + cond;
+      return clipTitle((base.slice(0, Math.max(0, MAX_TITLE_LEN - suffix.length)).trimEnd() + suffix).trim());
+    }
+
+    function effectiveFinish(card) {
+      const selected = String(card?.finishOverride || '').toLowerCase();
+      if (['normal', 'holo', 'reverse-holo'].includes(selected)) return selected;
+      const scanned = String(card?.scannedFinish || 'unknown').toLowerCase();
+      return ['normal', 'holo', 'reverse-holo'].includes(scanned) ? scanned : '';
+    }
+
+    function finishTitleText(card) {
+      const finish = effectiveFinish(card);
+      return finish === 'normal' ? 'Non-Holo' : finish === 'reverse-holo' ? 'Reverse Holo' : finish === 'holo' ? 'Holo' : '';
+    }
+
+    const FINISH_NAMES = { 'normal': 'Normal', 'holo': 'Holo', 'reverse-holo': 'Rev Holo' };
+    function finishFlagged(card) {
+      return !!(card.finishOverride && !card.finishConfirmed && FINISH_NAMES[card.aiFinish] && card.aiFinish !== card.finishOverride);
+    }
+    function showFinishCheck(card) {
+      const { front } = getCardImages(card);
+      if (!front) return;
+      const overlay = Object.assign(document.createElement('div'), { id: 'finishCheck' });
+      const c = createCanvas(front.width, front.height);
+      c.getContext('2d').drawImage(front, 0, 0);
+      const q = Object.assign(document.createElement('p'), { textContent: `You scanned this as ${FINISH_NAMES[card.finishOverride]}, but AI thinks it’s ${FINISH_NAMES[card.aiFinish]}. Which is it?` });
+      const row = Object.assign(document.createElement('div'), { className: 'row' });
+      const close = () => { overlay.remove(); document.removeEventListener('keydown', onKey); };
+      const onKey = e => { if (e.key === 'Escape') close(); };
+      Object.entries(FINISH_NAMES).forEach(([value, name]) => {
+        row.append(Object.assign(document.createElement('button'), {
+          type: 'button', textContent: name, className: value === card.finishOverride ? 'primary' : '',
+          onclick: () => {
+            card.finishOverride = value;
+            card.finishConfirmed = true;
+            card.title = buildTitleFromFields(card);
+            close();
+            renderTable();
+          }
+        }));
+      });
+      row.append(Object.assign(document.createElement('button'), { type: 'button', textContent: 'Decide later', onclick: close }));
+      overlay.append(c, q, row);
+      overlay.onclick = e => { if (e.target === overlay) close(); };
+      document.addEventListener('keydown', onKey);
+      document.body.append(overlay);
+    }
+
+    const LANG_PROMPT = 'LANGUAGE: set "language" to Japanese if the card text is printed in Japanese, English if it is printed in English, otherwise Other. For a Japanese card, return "name" as the official ENGLISH card name (for example イーユイex is "Chi-Yu ex"), read the printed set code at the bottom left (for example sv4a) and return "set" as the English name of that Japanese set (sv4a is "Shiny Treasure ex"), and keep "number" exactly as printed (for example 035/190).';
+
+    function stampBatchOn() { return !!($('stampedBatch') && $('stampedBatch').checked); }
+
+    function setCardStamped(card, value) {
+      if (!!card.stamped !== !!value) {
+        // Stamped and unstamped prices don't mix, so old comps no longer apply.
+        card.ebayCompsByMarket = {};
+        card.ebayComps = null;
+      }
+      card.stamped = !!value;
+    }
+
+    const STAMP_PROMPT = 'STAMP CHECK: set "stamped" to true if the front has a stamp or logo added on top of the standard card design, such as a LARGE expansion/set logo printed on or overlapping the artwork (for example a big "White Flare" logo on the right side of the art), or a Prerelease, Staff, league, event or store stamp. A large set logo on or near the artwork IS a stamp; it is not the set symbol. The small set symbol or set code, rarity symbol, regulation mark, "ex" logo and normal card text are NOT stamps. The small black round "1st Edition" stamp on vintage cards is NOT a stamp for this check (it is reported separately as first_edition). If none is visible, set "stamped" to false.';
+
+    const FIRST_ED_PROMPT = 'FIRST EDITION CHECK: set "first_edition" to true only if you can clearly see the small black round "1st Edition" stamp (a black circle with a large "1" and the word EDITION curved around it) on a vintage Wizards of the Coast era card. Its position varies by set: it may sit just below the bottom-left corner of the artwork, or at the far left end of the Pokémon type / length / weight bar, so look along the LEFT EDGE of the middle band. Cards without that stamp, modern cards, and Shadowless or Unlimited cards are false. Do not guess from the set or card number; if the stamp is not visible, set "first_edition" to false.';
+
+    const MARKER_PROMPT = 'HANDWRITTEN CONDITION CHECK: look for a card condition written BY HAND in pen or marker on top of the card (often on the border, over the artwork, or on the sleeve). Set "marker_condition" to "NM", "LP", "MP", "HP" or "DMG" when you can clearly see hand-drawn letters or words spelling that condition ("DMG" also covers handwriting like "dmg", "dam" or "damaged"), otherwise "none". Printed text is NOT handwriting: ignore the printed hit points at the top right (for example "50 HP" or "120 HP"), attack text, card numbers, set codes and copyright lines. Do not guess; if no handwritten condition is clearly visible, return "none".';
+    const MARKER_COND_CODES = { NM: '400010', LP: '400015', MP: '400016', HP: '400017', DMG: 'DMG' };
+
+    // Wizards-era sets that have a 1st Edition print run (the stamp is small and easy to miss, and the price gap is big).
+    const FIRST_ED_SETS = new Set(['base set', 'jungle', 'fossil', 'team rocket', 'gym heroes', 'gym challenge', 'neo genesis', 'neo discovery', 'neo revelation', 'neo destiny']);
+
+    const CONDITION_DESC_NAMES = { '400010': 'Near Mint', '400015': 'Lightly Played', '400016': 'Moderately Played', '400017': 'Heavily Played', 'DMG': 'Damaged' };
+
+    // Top of every listing description: the card's Name - Set - #, then its condition.
+    function buildDescriptionPrefix(c) {
+      const summary = [c.name, c.set, c.number].filter(Boolean).join(' - ');
+      const code = String(c.condCode || '400010');
+      const label = CONDITION_DESC_NAMES[code] || 'Near Mint';
+      return (summary ? `<p style="margin:0 0 6px;font-size:22px"><b>${escapeHtml(summary)}</b></p>` : '') +
+        `<p style="margin:0 0 16px;font-size:17px"><b>Condition:</b> ${label} (${conditionAbbreviation(c)})</p>`;
+    }
+
+    // Centres the whole description (card header + shared text) in a clean, readable column.
+    function wrapDescription(prefix, shared) {
+      return `<div style="text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;max-width:780px;margin:0 auto;padding:8px 12px">${prefix}${shared}</div>`;
+    }
+
+    function applyMarkerCondition(card, raw) {
+      const key = String(raw || '').trim().toUpperCase();
+      card.markerCond = MARKER_COND_CODES[key] ? key : '';
+      // Your own condition choice always wins over the scan.
+      if (card.markerCond && !card.condManual && String(card.condCode) !== MARKER_COND_CODES[key]) {
+        card.condCode = MARKER_COND_CODES[key];
+        // Comps are condition-specific, so old ones no longer apply.
+        card.ebayCompsByMarket = {};
+        card.ebayComps = null;
+      }
+    }
+
+    function setCardFirstEd(card, value) {
+      if (!!card.firstEd !== !!value) {
+        // 1st Edition and Unlimited prices don't mix, so old comps no longer apply.
+        card.ebayCompsByMarket = {};
+        card.ebayComps = null;
+      }
+      card.firstEd = !!value;
     }
 
     function buildTitleFromFields(card) {
-      const parts = [card.name, card.set, card.number].map(s => (s || '').trim()).filter(Boolean);
+      const rawNumber = String(card.number || '').trim().replace(/^#+\s*/, '');
+      const numberText = rawNumber ? `#${rawNumber}` : '';
+      const parts = [card.name, card.firstEd ? '1st Edition' : '', card.set, numberText, card.japanese ? 'Japanese' : '', card.stamped ? 'Stamped' : '', finishTitleText(card)].map(s => (s || '').trim()).filter(Boolean);
       return decorateTitle(parts.join(' '), card);
     }
 
-    /* ---------- eBay.ca Active Listing Price Lookup ---------- */
+    /* ---------- eBay Marketplace Active Listing Price Lookup ---------- */
     function buildEbayQuery(card) {
+      // A scanned card with an unresolved set must not generate potentially misleading comps.
+      // Japanese cards aren't in the English set database; they search by name + number instead.
+      if (card.japanese) {
+        const jpName = (card.name || '').trim();
+        const jpNum = (card.number || '').replace(/^#+/, '').trim();
+        if (!jpName || !jpNum) return '';
+        return [jpName, card.firstEd ? '1st Edition' : '', jpNum, 'Japanese', card.stamped ? 'Stamped' : '', conditionSearchWord(card), 'Pokemon'].filter(Boolean).join(' ');
+      }
+      if (card.setVerification && card.setVerification.status !== 'verified') return '';
       const name = (card.name || '').trim();
       const num = (card.number || '').replace(/^#+/, '').trim();
       const set = (card.set || '').trim();
       if (name || num || set) {
-        return [name, num, set, 'Pokemon'].filter(Boolean).join(' ');
+        // Finish is deliberately left out: sellers often don't put Holo / Reverse Holo in their titles.
+        return [name, card.firstEd ? '1st Edition' : '', num, set, card.stamped ? 'Stamped' : '', conditionSearchWord(card), 'Pokemon'].filter(Boolean).join(' ');
       }
       const emoji = ($('titleEmoji') ? $('titleEmoji').value : '').trim();
       let cleanTitle = (card.title || '').trim();
       if (emoji) cleanTitle = cleanTitle.split(emoji).join('');
-      return cleanTitle.replace(/#/g, '').replace(/\s{2,}/g, ' ').trim();
+      cleanTitle = cleanTitle
+        .replace(/#/g, '')
+        .replace(/\b(?:non[-\s]?holo|reverse[-\s]?holo(?:foil)?|holo(?:foil)?|stamped|damaged|(?:1st|first)[-\s]?edition)\b/gi, '')
+        .replace(/\s+(?:NM|LP|MP|HP|DMG)$/i, '')
+        .replace(/\s{2,}/g, ' ').trim();
+      if (!cleanTitle) return '';
+      return [cleanTitle, card.firstEd ? '1st Edition' : '', card.stamped ? 'Stamped' : '', conditionSearchWord(card)].filter(Boolean).join(' ');
     }
 
-    async function fetchEbayActiveComps(idx) {
+    function titleSaysFirstEd(title) {
+      const t = String(title || '').replace(/\b(?:un|non[-\s]?|not\s+|no\s+)(?:1st|first)[-\s]*ed(?:ition|\.)?/gi, '');
+      return /\b(?:1st|first)[-\s]*ed(?:ition|\b)/i.test(t);
+    }
+
+    function titleSaysStamped(title) {
+      const t = String(title || '').replace(/\b(?:1st|first)[-\s]*ed(?:ition)?\s+stamp(?:ed)?\b/gi, '').replace(/\b(?:un|non[-\s]?|not\s+|no\s+)stamp(?:ed)?\b/gi, '');
+      return /stamp|pre[-\s]?release|\bstaff\b/i.test(t);
+    }
+
+    function conditionSearchWord(card) {
+      return ({ '400015': 'LP', '400016': 'MP', '400017': 'HP', 'DMG': 'Damaged' })[String(card.condCode)] || '';
+    }
+
+    function titleFitsCondition(title, card) {
+      const t = String(title || '');
+      const found = new Set();
+      if (titleSaysDamaged(t)) found.add('DMG');
+      if (/\b(?:LP|light(?:ly)?[-\s]+play(?:ed)?)\b/i.test(t)) found.add('LP');
+      if (/\b(?:MP|mod(?:erate(?:ly)?)?[-\s]+play(?:ed)?)\b/i.test(t)) found.add('MP');
+      // "HP" is also hit points: ignore it when it sits next to a number (230 HP, HP230).
+      const noHitPoints = t.replace(/\b\d{2,3}\s*HP\b|\bHP\s*\d{2,3}\b/gi, '');
+      if (/\b(?:HP|heav(?:y|ily)[-\s]+play(?:ed)?)\b/i.test(noHitPoints)) found.add('HP');
+      if (/\b(?:NM|near[-\s]+mint)\b/i.test(t)) found.add('NM');
+      const wanted = conditionAbbreviation(card);
+      // Listings that don't state a condition count as Near Mint.
+      return found.size ? found.has(wanted) : wanted === 'NM';
+    }
+
+    function titleSaysDamaged(title) {
+      const t = String(title || '').replace(/\b(?:un|non[-\s]?|not\s+|no\s+)(?:damaged?|dmg|creases?|creased)\b/gi, '');
+      return /\b(?:damaged|dmg|creased?|creases|water\s+damage)\b/i.test(t);
+    }
+
+    function titleLanguageFits(title, card) {
+      const t = String(title || '');
+      if (/\b(?:korean|chinese)\b/i.test(t)) return false;
+      const jp = /\b(?:japanese|japan|jpn|jap|jp)\b|日本/i.test(t);
+      return card.japanese ? (jp || /\bsv\d+[a-z]?\b/i.test(t)) : !jp;
+    }
+
+    function filterComps(items, card) {
+      const kept = items.filter(i => {
+        const t = String(i.title || '');
+        if (/\b(?:PSA|CGC|BGS|SGC|graded|slab)\b/i.test(t)) return false;
+        // Multi-card or non-single listings that would skew prices
+        if (/\b(?:lots?|bundles?|bulk|playset|binder|sealed|booster|etb|proxy|proxies|custom|reprint|replica|digital)\b/i.test(t)) return false;
+        return titleLanguageFits(t, card) && titleSaysStamped(t) === !!card.stamped && titleSaysFirstEd(t) === !!card.firstEd && titleFitsCondition(t, card);
+      });
+      // Drop price outliers (wildly off the median) once there are enough listings to judge
+      const prices = kept.map(i => Number(i.price)).filter(n => Number.isFinite(n) && n > 0).sort((a, b) => a - b);
+      if (prices.length >= 3) {
+        const med = prices[Math.floor(prices.length / 2)];
+        return kept.filter(i => { const n = Number(i.price); return n >= med / 4 && n <= med * 4; });
+      }
+      return kept;
+    }
+
+    async function fetchEbayActiveComps(idx, marketplace = 'EBAY_CA') {
       const card = cards[idx];
       if (!card || fetchingCompsIndices.has(idx)) return;
 
       const baseUrl = ($('ebayProxyUrl') ? $('ebayProxyUrl').value : '').trim().replace(/\/+$/, '');
       if (!baseUrl) {
-        say('Enter your Cloudflare Worker URL in the "eBay.ca Active Comps Worker URL" box at the top first.', true);
+        say('Enter your Cloudflare Worker URL in the Active Comps Worker URL box at the top first.', true);
         return;
       }
 
       const q = buildEbayQuery(card);
       if (!q) {
-        say(`Card #${idx + 1}: Scan the card or enter a Name / Title first before searching eBay.ca.`, true);
+        const reason = card.japanese
+          ? 'This Japanese card needs both a Name and a Card # before checking prices.'
+          : card.setVerification && card.setVerification.status !== 'verified'
+          ? 'The set could not be uniquely verified from the card name and number. Correct the Set field manually before checking prices.'
+          : `Scan the card or enter a Name / Title first before searching ${marketplace === 'EBAY_US' ? 'eBay.com' : 'eBay.ca'}.`;
+        say(`Card #${idx + 1}: ${reason}`, true);
         return;
       }
 
+      const condAtStart = card.condCode;
       fetchingCompsIndices.add(idx);
       renderTable();
 
       try {
         const sandbox = $('ebaySandbox') && $('ebaySandbox').checked ? '1' : '0';
-        const reqUrl = new URL(baseUrl);
-        reqUrl.searchParams.set('q', q);
-        reqUrl.searchParams.set('category_id', EBAY_CATEGORY_INDIVIDUAL_CARDS);
-        reqUrl.searchParams.set('sandbox', sandbox);
+        const search = async query => {
+          const reqUrl = new URL(baseUrl);
+          reqUrl.searchParams.set('q', query);
+          reqUrl.searchParams.set('category_id', EBAY_CATEGORY_INDIVIDUAL_CARDS);
+          reqUrl.searchParams.set('sandbox', sandbox);
+          reqUrl.searchParams.set('marketplace', marketplace);
 
-        const res = await fetch(reqUrl.toString());
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          throw new Error(data.error || `HTTP ${res.status}`);
+          const res = await fetch(reqUrl.toString());
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.error || `HTTP ${res.status}`);
+          }
+          return filterComps(Array.isArray(data.items) ? data.items : [], card);
+        };
+
+        let usedQuery = q;
+        let items = await search(q);
+        if (!items.length && (card.stamped || conditionSearchWord(card))) {
+          // Sellers also write Prerelease, Staff, DMG, Creased etc: search wider, still filter by title.
+          const wider = q.replace(/\s*\b(?:Stamped|Damaged|LP|MP|HP)\b/g, '').trim();
+          if (wider && wider !== q) {
+            items = await search(wider);
+            if (items.length) usedQuery = wider;
+          }
         }
-
-        const items = Array.isArray(data.items) ? data.items : [];
         const prices = items.map(i => Number(i.price)).filter(n => Number.isFinite(n) && n > 0).sort((a, b) => a - b);
         const low = prices.length ? prices[0] : null;
         const mid = prices.length ? prices[Math.floor(prices.length / 2)] : null;
-        const currency = items[0]?.currency || 'CAD';
+        const high = prices.length ? prices[prices.length - 1] : null;
+        const currency = items[0]?.currency || (marketplace === 'EBAY_US' ? 'USD' : 'CAD');
 
-        card.ebayComps = {
-          query: q,
+        card.ebayCompsByMarket = card.ebayCompsByMarket || {};
+        card.ebayCompsByMarket[marketplace] = {
+          marketplace,
+          query: usedQuery,
           count: items.length,
           low,
           mid,
+          high,
           currency,
           items: items.slice(0, 4),
           error: null
         };
       } catch (err) {
-        card.ebayComps = {
+        card.ebayCompsByMarket = card.ebayCompsByMarket || {};
+        card.ebayCompsByMarket[marketplace] = {
+          marketplace,
           query: q,
           count: 0,
           low: null,
           mid: null,
-          currency: 'CAD',
+          currency: marketplace === 'EBAY_US' ? 'USD' : 'CAD',
           items: [],
           error: err.message || 'Lookup failed'
         };
       } finally {
+        if (card.condCode !== condAtStart && card.ebayCompsByMarket) delete card.ebayCompsByMarket[marketplace];
         fetchingCompsIndices.delete(idx);
         renderTable();
       }
     }
 
+    function compImageUrl(item) {
+      const first = v => Array.isArray(v) ? v[0] : v;
+      const candidates = [item.image, item.imageUrl, item.image_url, first(item.thumbnailImages), item.thumbnail, item.thumbnailUrl, item.galleryURL, item.img, first(item.images)];
+      for (let v of candidates) {
+        v = first(v);
+        if (v && typeof v === 'object') v = v.imageUrl || v.url;
+        if (typeof v === 'string' && /^https?:\/\//i.test(v)) return v.replace(/\/s-l\d+\./, '/s-l500.');
+      }
+      return '';
+    }
+
+    function hideCompPreview() { $('compPreview')?.remove(); }
+
+    function showCompPreview(anchor, item, card) {
+      hideCompPreview();
+      const make = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls || '', textContent: text || '' });
+      const box = Object.assign(make('div'), { id: 'compPreview' });
+      const pics = make('div', 'pics');
+      const fig = (label, src, missing) => {
+        const f = make('figure', '', label);
+        const none = () => make('div', 'no-pic', missing);
+        if (src) {
+          const img = Object.assign(make('img'), { alt: label, referrerPolicy: 'no-referrer' });
+          img.onerror = () => img.replaceWith(none());
+          img.src = src;
+          f.append(img);
+        } else f.append(none());
+        return f;
+      };
+      const { front } = getCardImages(card);
+      pics.append(
+        fig('Your card', front ? 'data:image/jpeg;base64,' + canvasToJpegBase64(front, 800, 0.85) : '', 'No front photo')
+      );
+      box.append(pics,
+        make('div', 'price', `$${Number(item.price).toFixed(2)} ${item.currency || ''}`),
+        make('div', 'title', item.title || ''));
+      if (item.condition) box.append(make('div', 'cond', String(item.condition)));
+      document.body.append(box);
+      const r = anchor.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight, gap = 8;
+      let top = r.bottom + gap;
+      if (top + h > innerHeight - gap) top = r.top - h - gap;
+      box.style.top = `${Math.max(gap, Math.min(top, innerHeight - h - gap))}px`;
+      box.style.left = `${Math.max(gap, Math.min(r.left, innerWidth - w - gap))}px`;
+    }
+    window.addEventListener('scroll', hideCompPreview, true);
+
     function renderTable() {
+      hideCompPreview();
       const hasPhotos = photos.length > 0 && cards.length > 0;
       if ($('clear')) $('clear').hidden = !photos.length;
       if ($('workbench')) $('workbench').hidden = !hasPhotos;
@@ -1050,6 +1504,7 @@
       const tbody = $('rows');
       if (!tbody) return;
       tbody.replaceChildren();
+      updateBatchBar();
 
       cards.forEach((card, idx) => {
         const { front, back } = getCardImages(card);
@@ -1078,7 +1533,7 @@
             const t = createCanvas(canvas.width * scale, canvas.height * scale);
             t.getContext('2d').drawImage(canvas, 0, 0, t.width, t.height);
             t.title = `Enlarge ${side}`;
-            t.onclick = () => showZoom(canvas);
+            t.onclick = () => (side === 'front' && finishFlagged(card)) ? showFinishCheck(card) : showZoom(canvas);
             const rot = button('↻', 'mini-btn', rotate);
             rot.title = `Rotate ${side} 90°`;
             box.append(t);
@@ -1128,18 +1583,129 @@
         nameIn.oninput = setIn.oninput = numIn.oninput = syncAutoTitle;
 
         const meta = el('div', 'grid2');
-        meta.append(field('Name', nameIn), field('Set', setIn), field('Card #', numIn), field('SKU', skuIn));
+        const setField = field('Set', setIn);
+        if (card.setVerification || card.symbolCheck) {
+          const db = card.setVerification;
+          const v = card.symbolCheck || {};
+          const verified = db ? db.status === 'verified' : false;
+          const state = verified ? 'confirmed' : (db ? 'unverified' : (v.status === 'mismatch' ? 'mismatch' : 'unverified'));
+          const mark = el('span', `set-check ${state}`, {
+            textContent: verified ? '✓' : '!',
+            title: db
+              ? (verified ? `Database match: ${db.setName}. Matched exact card name + collector number${db.denominator ? ` (${db.denominator} total)` : ''}.` : `Set not verified: ${db.message || 'No unique database match.'} Correct the Set field manually before pricing.`)
+              : (v.status === 'mismatch' ? 'AI symbol check reports a mismatch; set is not independently verified.' : 'Set is not independently verified by the card database.'),
+            'aria-label': verified ? 'Set confirmed by card database' : 'Set not independently verified'
+          });
+          setField.insertBefore(mark, setIn);
+        }
+        setIn.oninput = () => {
+          card.setVerification = null; // Manual correction explicitly overrides the unresolved database result.
+          syncAutoTitle();
+        };
+        meta.append(field('Name', nameIn), setField, field('Card #', numIn), field('SKU', skuIn));
         const titleWrap = el('div', 'title-wrap');
         titleWrap.append(field('eBay title', titleIn), badge);
+        const finishIn = options([['', 'Auto (scan)'], ['normal', 'Normal'], ['holo', 'Holo'], ['reverse-holo', 'Reverse Holo']], card.finishOverride || '', value => {
+          card.finishOverride = value;
+          card.finishConfirmed = true;
+          card.title = buildTitleFromFields(card);
+          renderTable();
+        });
+        const finishField = field('Card finish · overrides scan', finishIn);
+        finishField.classList.add('finish-field');
+        const finishRow = el('div', 'finish-row');
+        const stampIn = el('input', '', { type: 'checkbox', checked: !!card.stamped });
+        stampIn.onchange = () => {
+          setCardStamped(card, stampIn.checked);
+          card.stampManual = true;
+          if (card.name || card.set || card.number) card.title = buildTitleFromFields(card);
+          renderTable();
+        };
+        const stampLabel = el('label', 'stamp-toggle');
+        stampLabel.append(stampIn, document.createTextNode('Stamped'));
+        const firstIn = el('input', '', { type: 'checkbox', checked: !!card.firstEd });
+        firstIn.onchange = () => {
+          setCardFirstEd(card, firstIn.checked);
+          card.firstEdManual = true;
+          if (card.name || card.set || card.number) card.title = buildTitleFromFields(card);
+          renderTable();
+        };
+        const firstLabel = el('label', 'stamp-toggle');
+        firstLabel.append(firstIn, document.createTextNode('1st Edition'));
+        const jpIn = el('input', '', { type: 'checkbox', checked: !!card.japanese });
+        jpIn.onchange = () => {
+          card.japanese = jpIn.checked;
+          card.setVerification = null;
+          card.ebayCompsByMarket = {};
+          card.ebayComps = null;
+          if (card.name || card.set || card.number) card.title = buildTitleFromFields(card);
+          renderTable();
+        };
+        const jpLabel = el('label', 'stamp-toggle jp-toggle');
+        jpLabel.append(jpIn, document.createTextNode('Japanese'));
+        finishRow.append(finishField, stampLabel, firstLabel, jpLabel);
+        if (card.aiStamp === true && !card.stamped) finishRow.append(el('span', 'stamp-hint', { textContent: '⚠ AI thinks this one is stamped' }));
+        else if (card.aiStamp === false && card.stamped) finishRow.append(el('span', 'stamp-hint', { textContent: '⚠ AI didn’t see a stamp, check this one' }));
+        if (card.aiFirstEd === true && !card.firstEd) finishRow.append(el('span', 'stamp-hint', { textContent: '⚠ AI thinks this is a 1st Edition' }));
+        else if (card.aiFirstEd === false && card.firstEd) finishRow.append(el('span', 'stamp-hint', { textContent: '⚠ AI didn’t see a 1st Edition stamp, check this one' }));
+        else if (!card.firstEd && !card.firstEdManual && FIRST_ED_SETS.has(String(card.set || '').trim().toLowerCase())) finishRow.append(el('span', 'stamp-hint', { textContent: '⚠ This set has 1st Editions: check for the stamp left of the art (big price difference)' }));
+        if (card.markerCond) {
+          const markCode = MARKER_COND_CODES[card.markerCond];
+          if (String(card.condCode) === markCode) finishRow.append(el('span', 'muted', { textContent: `✍ Marker says ${card.markerCond}` }));
+          else finishRow.append(el('span', 'stamp-hint', { textContent: `⚠ Marker says ${card.markerCond}, but condition is set to ${conditionAbbreviation(card)}` }));
+        }
+        if (finishFlagged(card)) {
+          tr.classList.add('finish-flag');
+          finishRow.append(el('button', 'finish-warn', { type: 'button', textContent: `🚩 Might be ${FINISH_NAMES[card.aiFinish]}, click to confirm`, onclick: () => showFinishCheck(card) }));
+        }
+        titleWrap.append(finishRow);
 
         const priceIn = el('input', '', { type: 'number', min: '0.01', step: '0.01', value: Number(card.price || 1.99).toFixed(2) });
         priceIn.onchange = () => {
           card.price = Math.max(0.01, Number(priceIn.value) || 1.99);
           priceIn.value = card.price.toFixed(2);
         };
+        const condField = el('div', 'field', { textContent: 'Condition' });
+        const condBtns = el('div', 'cond-btns');
+        [...CONDITION_OPTIONS.map(o => o.code), 'DMG'].forEach(code => {
+          const short = conditionAbbreviation({ condCode: code });
+          const b = button(short, '', () => {
+            const condChanged = String(card.condCode) !== code;
+            card.condCode = code;
+            card.condManual = true;
+            card.title = decorateTitle(titleIn.value || buildTitleFromFields(card), card);
+            titleIn.value = card.title;
+            updateBadge();
+            paintCond();
+            if (condChanged) {
+              // Comps are condition-specific: clear them, and re-pull if this row already had some.
+              card.refreshComps = card.refreshComps || !!card.ebayCompsByMarket?.EBAY_CA || fetchingCompsIndices.has(idx);
+              card.ebayCompsByMarket = {};
+              card.ebayComps = null;
+              renderTable();
+              clearTimeout(card.refreshTimer);
+              if (card.refreshComps) card.refreshTimer = setTimeout(async () => {
+                while (fetchingCompsIndices.has(cards.indexOf(card))) await new Promise(r => setTimeout(r, 200));
+                const i = cards.indexOf(card);
+                card.refreshComps = false;
+                if (i >= 0) fetchEbayActiveComps(i, 'EBAY_CA');
+              }, 600);
+            }
+          });
+          b.dataset.code = code;
+          if (code === 'DMG') b.title = 'Damaged: shows DMG in the title, exports to eBay as Heavily Played';
+          condBtns.append(b);
+        });
+        const paintCond = () => [...condBtns.children].forEach(b => {
+          const on = b.dataset.code === String(card.condCode);
+          b.classList.toggle('on', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        paintCond();
+        condField.append(condBtns);
         const sale = el('div', 'grid3');
         sale.append(
-          field('Condition', options(CONDITION_OPTIONS.map(o => [o.code, o.label]), card.condCode, v => { card.condCode = v; })),
+          condField,
           field('Price (CAD)', priceIn),
           field('Format', options([['FixedPrice', 'Buy It Now'], ['Chinese', 'Auction']], card.format, v => { card.format = v; }))
         );
@@ -1147,11 +1713,12 @@
         const actions = el('div', 'row');
         const scanBtn = button(scanningIndices.has(idx) ? 'Scanning…' : 'Scan', 'mini-btn primary', () => scanCards([idx]));
         scanBtn.disabled = busy;
-        const ebayBtn = button(fetchingCompsIndices.has(idx) ? 'Checking…' : 'eBay.ca', 'mini-btn ebay-btn', () => fetchEbayActiveComps(idx));
+        const ebayBtn = button(fetchingCompsIndices.has(idx) ? 'Checking…' : 'eBay.ca', 'mini-btn ebay-btn', () => fetchEbayActiveComps(idx, 'EBAY_CA'));
         ebayBtn.disabled = fetchingCompsIndices.has(idx);
         ebayBtn.title = 'Fetch current active listing prices on eBay.ca';
         actions.append(
           scanBtn,
+          button(symbolScanningIndices.has(idx) ? 'Scanning…' : 'Full Card Scan', 'mini-btn symbol-scan', () => scanSymbolVariant(idx)),
           ebayBtn,
           button('Swap', 'mini-btn', () => { card.swapped = !card.swapped; renderTable(); }),
           button('Delete', 'mini-btn danger', () => {
@@ -1161,79 +1728,78 @@
           })
         );
 
-        const tileHead = el('div', 'tile-head', { textContent: String(idx + 1), title: `Card ${idx + 1}` });
+        const tileHead = el('div', 'tile-head', { title: `Card ${idx + 1}` });
+        const selIn = el('input', '', { type: 'checkbox', checked: !!card.selected, title: 'Select for batch actions' });
+        selIn.onchange = () => { card.selected = selIn.checked; tr.classList.toggle('selected', card.selected); updateBatchBar(); };
+        const selLabel = el('label', 'sel-toggle');
+        selLabel.append(document.createTextNode(String(idx + 1)), selIn);
+        tileHead.append(selLabel);
+        if (card.selected) tr.classList.add('selected');
         tr.append(tileHead, photosRow, meta, titleWrap, sale, actions);
-
-        if (card.symbolCheck) {
-          const v = card.symbolCheck;
-          const state = v.status === 'match' ? 'confirmed' : (v.status === 'mismatch' ? 'mismatch' : 'unverified');
-          const flag = el('div', `symbol-check ${state}`);
-          const label = v.status === 'match' ? '✓ SYMBOL CONFIRMS SET' :
-            (v.status === 'mismatch' ? '⚠ SYMBOL / SET MISMATCH' : '⚠ SYMBOL NOT VERIFIED');
-          flag.append(el('strong', '', { textContent: label }));
-          const detail = [
-            v.observed ? `Symbol/code seen: ${v.observed}` : 'Symbol/code: not legible',
-            v.expected ? `Expected: ${v.expected}` : '',
-            v.notes || ''
-          ].filter(Boolean).join(' · ');
-          if (detail) flag.append(el('span', '', { textContent: detail }));
-          tr.append(flag);
+        if (card.variantScan) {
+          const vr = el('div', 'variant-result');
+          const v = card.variantScan;
+          vr.innerHTML = `<strong>Full Card Scan:</strong> ${escapeHtml(v.summary || 'Review the visible card features below.')}<br><span class="muted">${escapeHtml(v.details || '')}</span><br><span class="muted">Scan finish: ${escapeHtml(v.finishGuess || 'unknown')} · Confidence: ${escapeHtml(v.confidence || 'Not stated')} · Visual inspection only</span>`;
+          tr.append(vr);
         }
 
-        if (card.ebayComps) {
-          const c = card.ebayComps;
+        const compsByMarket = card.ebayCompsByMarket || (card.ebayComps ? { EBAY_CA: card.ebayComps } : {});
+        Object.entries(compsByMarket).forEach(([market, c]) => {
+          if (!c) return;
+          const marketLabel = market === 'EBAY_US' ? 'eBay.com' : 'eBay.ca';
           const bar = el('div', 'comps-bar' + (c.error ? ' err' : ''));
           if (c.error) {
-            bar.append(el('span', '', { textContent: `eBay.ca (${c.query}): ${c.error}` }));
+            bar.append(el('span', '', { textContent: `${marketLabel} (${c.query}): ${c.error}` }));
           } else if (!c.count) {
-            bar.append(el('span', 'muted', { textContent: `No active listings found on eBay.ca for "${c.query}".` }));
+            bar.append(el('span', 'muted', { textContent: `No active listings found on ${marketLabel} for "${c.query}".` }));
           } else {
-            bar.append(el('span', 'muted', { textContent: `Active eBay.ca (${c.count} found):` }));
+            bar.append(el('span', 'muted', { textContent: `Active ${marketLabel} ${conditionAbbreviation(card)} (${c.count} found):` }));
             const applyPrice = val => {
               card.price = Math.max(0.01, Number(val) || 1.99);
               priceIn.value = card.price.toFixed(2);
+              priceIn.classList.remove('price-flash');
+              void priceIn.offsetWidth;
+              priceIn.classList.add('price-flash');
             };
             if (c.low !== null) {
-              const lowBtn = el('button', 'comp-pill', {
-                type: 'button',
-                textContent: `Low $${c.low.toFixed(2)} ${c.currency}`,
-                title: 'Click to set your listing price to the lowest active eBay.ca price',
-                onclick: () => applyPrice(c.low)
-              });
-              bar.append(lowBtn);
+              bar.append(el('button', 'comp-pill', {
+                type: 'button', textContent: `Low $${c.low.toFixed(2)} ${c.currency}`,
+                title: `Set listing price to the lowest active ${marketLabel} price`, onclick: () => applyPrice(c.low)
+              }));
             }
-            if (c.mid !== null && c.mid !== c.low) {
-              const midBtn = el('button', 'comp-pill', {
-                type: 'button',
-                textContent: `Mid $${c.mid.toFixed(2)} ${c.currency}`,
-                title: 'Click to set your listing price to the median active eBay.ca price',
-                onclick: () => applyPrice(c.mid)
-              });
-              bar.append(midBtn);
+            if (c.mid !== null) {
+              bar.append(el('button', 'comp-pill', {
+                type: 'button', textContent: `Mid $${c.mid.toFixed(2)} ${c.currency}`,
+                title: `Set listing price to the median active ${marketLabel} price`, onclick: () => applyPrice(c.mid)
+              }));
             }
-            c.items.forEach(item => {
+            if (c.high != null) {
+              bar.append(el('button', 'comp-pill', {
+                type: 'button', textContent: `High $${c.high.toFixed(2)} ${c.currency}`,
+                title: `Set listing price to the highest active ${marketLabel} price`, onclick: () => applyPrice(c.high)
+              }));
+            }
+            (c.items || []).forEach(item => {
               if (!item.itemWebUrl) return;
               const shortTitle = item.title.length > 36 ? item.title.slice(0, 35) + '…' : item.title;
-              const a = el('a', 'comp-link', {
-                href: item.itemWebUrl,
-                target: '_blank',
-                rel: 'noopener noreferrer',
-                textContent: `$${Number(item.price).toFixed(2)} · ${shortTitle}`,
-                title: `${item.title} (${item.condition || 'Listed'})`
+              const link = el('a', 'comp-link', {
+                href: item.itemWebUrl, target: '_blank', rel: 'noopener noreferrer',
+                textContent: `$${Number(item.price).toFixed(2)} · ${shortTitle}`
               });
-              bar.append(a);
+              link.onpointerenter = e => { if (e.pointerType === 'mouse') showCompPreview(link, item, card); };
+              link.onpointerleave = hideCompPreview;
+              link.onfocus = () => { if (link.matches(':focus-visible')) showCompPreview(link, item, card); };
+              link.onblur = hideCompPreview;
+              bar.append(link);
             });
           }
-          const closeBtn = el('button', 'mini-btn', {
-            type: 'button',
-            textContent: '×',
-            title: 'Dismiss comps',
+          bar.append(el('button', 'mini-btn', {
+            type: 'button', textContent: '×', title: `Dismiss ${marketLabel} comps`,
             style: 'flex:none;padding:2px 7px;margin-left:auto',
-            onclick: () => { card.ebayComps = null; renderTable(); }
-          });
-          bar.append(closeBtn);
+            onclick: () => { delete card.ebayCompsByMarket[market]; renderTable(); }
+          }));
           tr.append(bar);
-        }
+        });
 
         tbody.append(tr);
       });
@@ -1256,14 +1822,15 @@
       return c.toDataURL('image/jpeg', quality).split(',')[1];
     }
 
-    // Enlarged lower strip keeps the set symbol / expansion mark and printed set code
-    // readable while retaining both bottom corners (where Pokémon layouts place them).
-    function createBottomStripCrop(srcCanvas) {
+    // Crop a wide horizontal band through the MIDDLE of the FRONT card.
+    // Set symbols and many stamps are positioned around the centre artwork area,
+    // not necessarily along the bottom edge. Keep the entire left-to-right width.
+    function createCenterBandCrop(srcCanvas) {
       if (!srcCanvas) return null;
-      const cropY = Math.floor(srcCanvas.height * 0.76);
-      const cropH = Math.max(1, srcCanvas.height - cropY);
-      const scale = Math.min(3, Math.max(1.5, 1400 / srcCanvas.width));
-      const c = createCanvas(srcCanvas.width * scale, cropH * scale);
+      const cropY = Math.floor(srcCanvas.height * 0.28);
+      const cropH = Math.max(1, Math.floor(srcCanvas.height * 0.48));
+      const scale = Math.min(4, Math.max(1.5, 1700 / srcCanvas.width));
+      const c = createCanvas(Math.round(srcCanvas.width * scale), Math.round(cropH * scale));
       const ctx = c.getContext('2d');
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
@@ -1324,26 +1891,30 @@
 
     async function scanBatchGroq(batchIndices, apiKey) {
       const cardIdx = batchIndices[0];
-      const { front, back } = getCardImages(cards[cardIdx]);
-      const symbolCrop = createBottomStripCrop(front);
+      const { front } = getCardImages(cards[cardIdx]);
+      const symbolCrop = createCenterBandCrop(front);
       const content = [{ type: 'text', text: [
-        'Identify this Pokémon trading card from its FRONT image (use the back only as supporting evidence).',
-        'Read the printed card number and identify the set using the actual set symbol / expansion mark in the bottom strip, not artwork, Pokémon name, rarity, or card number alone.',
-        'A zoomed bottom-strip crop is supplied separately. Inspect both lower corners and any printed set code or expansion symbol.',
+        'Identify this Pokémon trading card using ONLY the FRONT image. Ignore the back entirely; it is not supplied.',
+        'Read the printed card number and identify the set using the actual set symbol / expansion mark and any set stamp visible in the MIDDLE area of the card, not artwork, Pokémon name, rarity, or card number alone.',
+        'A zoomed crop of the ENTIRE WIDTH of the FRONT card central band (approximately 28%-76% down from the top) is supplied separately. Inspect the middle from LEFT EDGE to RIGHT EDGE for the set symbol, expansion mark, printed code, and any stamp/logo. These can be near the left, centre, or right of this middle band.',
         'Compare the observed symbol/code against the proposed set. Do not claim confirmation merely because the card number is plausible.',
         'If the symbol is missing, obscured, too small, unfamiliar, or cannot be reliably mapped to a set, use symbol_status "unknown".',
         'Use "match" only when the visible symbol/code positively supports the identified set. Use "mismatch" when it conflicts with the identified set.',
         'Do not guess a symbol identity. Keep symbol_observed and symbol_expected concise; explain uncertainty or conflict in symbol_notes.',
         'Extract card name, set, card number, and a clean eBay listing title under 80 characters. Do NOT include prices.',
-        'Return one JSON object with keys: name, set, number, title, symbol_status, symbol_observed, symbol_expected, symbol_notes.',
+        STAMP_PROMPT,
+        FIRST_ED_PROMPT,
+        MARKER_PROMPT,
+        LANG_PROMPT,
+        'Also set "finish" to normal, holo, reverse-holo, or unknown (holo = foil in the artwork, reverse-holo = foil on the card body outside the artwork). Use unknown unless the photo visibly supports a finish.',
+        `Return one JSON object with keys: name, set, number, title, language, stamped, first_edition, marker_condition, finish, symbol_status, symbol_observed, symbol_expected, symbol_notes.`,
         'symbol_status must be exactly "match", "mismatch", or "unknown".'
       ].join(' ') }];
       if (front) content.push({ type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + canvasToJpegBase64(front, 1000, 0.88) } });
       if (symbolCrop) {
-        content.push({ type: 'text', text: 'ENLARGED FRONT BOTTOM-STRIP CROP — verify the set symbol / printed set code here:' });
+        content.push({ type: 'text', text: 'ENLARGED FRONT MIDDLE BAND — FULL WIDTH FROM LEFT EDGE TO RIGHT EDGE. Inspect the centre area for set symbols, printed set codes, and stamps/logos:' });
         content.push({ type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + canvasToJpegBase64(symbolCrop, 1500, 0.92) } });
       }
-      if (back) content.push({ type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + canvasToJpegBase64(back, 640, 0.75) } });
       const body = JSON.stringify({
         model: GROQ_MODEL,
         messages: [{ role: 'user', content }],
@@ -1353,11 +1924,22 @@
         max_completion_tokens: 550
       });
       let lastError = new Error('Scan failed');
-      for (let i = 0; i < 3; i++) {
+      const retryDelayFromHeader = value => {
+        if (!value) return 0;
+        const v = String(value).trim().toLowerCase();
+        if (/^\d+(\.\d+)?$/.test(v)) return Number(v) * 1000;
+        let total = 0;
+        const re = /(\d+(?:\.\d+)?)\s*(ms|s|m|h)/g;
+        let match;
+        while ((match = re.exec(v))) total += Number(match[1]) * ({ ms: 1, s: 1000, m: 60000, h: 3600000 }[match[2]]);
+        return total;
+      };
+      for (let i = 0; i < 4; i++) {
         if (cancelScan) break;
         if (i > 0) {
-          say(`${lastError.message} Trying again (${i + 1} of 3)…`, true);
-          await new Promise(r => setTimeout(r, lastError.waitMs || 3000));
+          const waitMs = Math.min(Math.max(lastError.waitMs || (5000 * (2 ** (i - 1))), 2000), 120000);
+          say(`${lastError.message} Waiting ${Math.ceil(waitMs / 1000)}s before retry (${i + 1} of 4)…`, true);
+          await new Promise(r => setTimeout(r, waitMs));
           if (cancelScan) break;
         }
         const ctl = new AbortController(); scanAborts.add(ctl);
@@ -1377,8 +1959,12 @@
           const err = await res.json().catch(() => null);
           if (res.status !== 429 && res.status < 500) throw new Error(err?.error?.message || `HTTP ${res.status}`);
           lastError = new Error(res.status === 429 ? 'Groq rate limit reached.' : (err?.error?.message || `HTTP ${res.status}`));
-          const ra = parseFloat(res.headers.get('retry-after'));
-          lastError.waitMs = Math.min(Math.max((ra || 3) * 1000, 2000), 20000);
+          const retryAfter = retryDelayFromHeader(res.headers.get('retry-after'));
+          const requestReset = retryDelayFromHeader(res.headers.get('x-ratelimit-reset-requests'));
+          const tokenReset = retryDelayFromHeader(res.headers.get('x-ratelimit-reset-tokens'));
+          const providerWait = Math.max(retryAfter, requestReset, tokenReset);
+          // Respect Groq's reset headers; otherwise use progressively longer backoff.
+          lastError.waitMs = providerWait || (5000 * (2 ** i));
         } catch (err) {
           if (cancelScan) break;
           if (!timedOut) throw err;
@@ -1388,7 +1974,7 @@
         }
       }
       if (cancelScan) throw new Error('Scan stopped.');
-      throw new Error(`${lastError.message} Wait a minute and press Scan again.`);
+      throw new Error(`${lastError.message} Groq is limiting requests right now. Wait a minute or switch Scanner to Gemini and try again.`);
     }
 
     async function scanBatch(batchIndices) {
@@ -1399,34 +1985,35 @@
       if (provider() === 'groq') return scanBatchGroq(batchIndices, apiKey);
 
       const prompt = [
-        `Inspect these ${batchIndices.length} Pokémon trading cards in order (1-based index).`,
+        `Inspect these ${batchIndices.length} Pokémon trading cards in order (1-based index). Use ONLY each card's FRONT image; backs are intentionally excluded.`,
         'For each card, identify the name, set, card number, and a clean eBay listing title under 80 characters.',
-        'CRITICAL SET VERIFICATION: independently inspect the actual Pokémon set symbol / expansion mark and any printed set code in the FRONT card bottom strip. A zoomed crop of that strip is provided for every card.',
+        'CRITICAL SET VERIFICATION: independently inspect the actual Pokémon set symbol / expansion mark and any printed set code in the MIDDLE area of the FRONT card. A zoomed full-width crop of the middle band is provided for every card.',
         'Use the symbol/code as a separate check on the proposed set. Do not infer the set from artwork, Pokémon name, rarity, or card number alone.',
-        'Look at both lower corners in the crop because symbol/code placement varies by card era and layout.',
+        'Look through the entire central band from left edge to right edge; the symbol or stamp may be left, centre, or right. Do not restrict inspection to the bottom edge.',
         'Set symbol_status to "match" ONLY if the visible symbol or printed set code positively supports the identified set.',
         'Set symbol_status to "mismatch" if the visible symbol/code conflicts with the identified set.',
         'Set symbol_status to "unknown" if it is absent, obscured, too small, unfamiliar, or cannot be confidently mapped. Never guess.',
         'Report symbol_observed, symbol_expected, and a short symbol_notes explanation. If the symbol cannot be read, say so plainly.',
         'Do NOT estimate or include any prices.',
-        'Return a JSON array with keys: index, name, set, number, title, symbol_status, symbol_observed, symbol_expected, symbol_notes.'
+        STAMP_PROMPT,
+        FIRST_ED_PROMPT,
+        MARKER_PROMPT,
+        LANG_PROMPT,
+        'Also set "finish" to normal, holo, reverse-holo, or unknown (holo = foil in the artwork, reverse-holo = foil on the card body outside the artwork). Use unknown unless the photo visibly supports a finish.',
+        `Return a JSON array with keys: index, name, set, number, title, language, stamped, first_edition, marker_condition, finish, symbol_status, symbol_observed, symbol_expected, symbol_notes.`
       ].join(' ');
 
       const parts = [{ text: prompt }];
       batchIndices.forEach((cardIdx, pos) => {
-        const { front, back } = getCardImages(cards[cardIdx]);
-        const symbolCrop = createBottomStripCrop(front);
+        const { front } = getCardImages(cards[cardIdx]);
+        const symbolCrop = createCenterBandCrop(front);
         parts.push({ text: `CARD ${pos + 1} FRONT — full card:` });
         if (front) {
           parts.push({ inlineData: { mimeType: 'image/jpeg', data: canvasToJpegBase64(front, 1000, 0.88) } });
         }
         if (symbolCrop) {
-          parts.push({ text: `CARD ${pos + 1} ENLARGED FRONT BOTTOM-STRIP CROP — use this to verify the set symbol / printed set code:` });
+          parts.push({ text: `CARD ${pos + 1} ENLARGED FRONT MIDDLE BAND — FULL WIDTH, LEFT EDGE TO RIGHT EDGE. Inspect for the set symbol, printed code, and any stamp/logo:` });
           parts.push({ inlineData: { mimeType: 'image/jpeg', data: canvasToJpegBase64(symbolCrop, 1500, 0.92) } });
-        }
-        if (back) {
-          parts.push({ text: `CARD ${pos + 1} BACK (supporting evidence only):` });
-          parts.push({ inlineData: { mimeType: 'image/jpeg', data: canvasToJpegBase64(back, 640, 0.75) } });
         }
       });
 
@@ -1448,12 +2035,17 @@
                   set: { type: 'STRING' },
                   number: { type: 'STRING' },
                   title: { type: 'STRING' },
+                  language: { type: 'STRING', enum: ['English', 'Japanese', 'Other'] },
+                  stamped: { type: 'BOOLEAN' },
+                  first_edition: { type: 'BOOLEAN' },
+                  marker_condition: { type: 'STRING', enum: ['NM', 'LP', 'MP', 'HP', 'DMG', 'none'] },
+                  finish: { type: 'STRING', enum: ['normal', 'holo', 'reverse-holo', 'unknown'] },
                   symbol_status: { type: 'STRING', enum: ['match', 'mismatch', 'unknown'] },
                   symbol_observed: { type: 'STRING' },
                   symbol_expected: { type: 'STRING' },
                   symbol_notes: { type: 'STRING' }
                 },
-                required: ['index', 'name', 'set', 'number', 'title', 'symbol_status', 'symbol_observed', 'symbol_expected', 'symbol_notes']
+                required: ['index', 'name', 'set', 'number', 'title', 'language', 'stamped', 'first_edition', 'marker_condition', 'finish', 'symbol_status', 'symbol_observed', 'symbol_expected', 'symbol_notes']
               }
             }
           }
@@ -1465,18 +2057,176 @@
       return Array.isArray(parsed) ? parsed : [];
     }
 
-    async function scanCards(indices) {
+    // Independent lookup: resolve exact card name + collector number against TCGdex.
+    // The AI's proposed set is never accepted as proof. Ambiguous or failed lookups stay unverified.
+    const tcgdexSetCache = new Map();
+    const tcgdexLookupCache = new Map();
+    function parseCollectorNumber(value) {
+      const m = String(value || '').replace(/^#+/, '').trim().match(/^0*(\d+)(?:\s*\/\s*(\d+))?$/);
+      return m ? { localId: String(Number(m[1])), denominator: m[2] ? Number(m[2]) : null } : null;
+    }
+    async function lookupSetByNameAndNumber(name, number) {
+      const cleanName = String(name || '').trim();
+      const parsedNumber = parseCollectorNumber(number);
+      if (!cleanName || !parsedNumber) return { status: 'unverified', message: 'A readable card name and collector number are required.' };
+      const cacheKey = `${cleanName.toLowerCase()}|${parsedNumber.localId}/${parsedNumber.denominator || ''}`;
+      if (tcgdexLookupCache.has(cacheKey)) return tcgdexLookupCache.get(cacheKey);
+
+      const task = (async () => {
+        try {
+          const params = new URLSearchParams({ name: `eq:${cleanName}`, localId: `eq:${parsedNumber.localId}` });
+          let res = await fetch(`https://api.tcgdex.net/v2/en/cards?${params.toString()}`);
+          if (!res.ok) throw new Error(`TCGdex HTTP ${res.status}`);
+          let candidates = await res.json();
+          if (!Array.isArray(candidates)) candidates = [];
+          // Some catalog records may differ in punctuation/case; broaden only the name filter,
+          // then enforce exact name and local number locally before considering a result.
+          if (!candidates.length) {
+            const fallback = new URLSearchParams({ name: cleanName, localId: parsedNumber.localId });
+            res = await fetch(`https://api.tcgdex.net/v2/en/cards?${fallback.toString()}`);
+            if (!res.ok) throw new Error(`TCGdex HTTP ${res.status}`);
+            const rows = await res.json();
+            candidates = Array.isArray(rows) ? rows : [];
+          }
+          const exact = candidates.filter(x => String(x.name || '').trim().toLowerCase() === cleanName.toLowerCase() && String(x.localId || '').replace(/^0+/, '') === parsedNumber.localId);
+          if (!exact.length) return { status: 'unverified', message: 'No exact name + card-number match was found in the card database.' };
+
+          const setIds = [...new Set(exact.map(x => {
+            const id = String(x.id || '');
+            const cut = id.lastIndexOf('-');
+            return cut > 0 ? id.slice(0, cut) : '';
+          }).filter(Boolean))];
+          const matchingSets = [];
+          for (const setId of setIds) {
+            let setData = tcgdexSetCache.get(setId);
+            if (!setData) {
+              const setRes = await fetch(`https://api.tcgdex.net/v2/en/sets/${encodeURIComponent(setId)}`);
+              if (!setRes.ok) continue;
+              setData = await setRes.json();
+              tcgdexSetCache.set(setId, setData);
+            }
+            const officialCount = Number(setData?.cardCount?.official || 0);
+            const totalCount = Number(setData?.cardCount?.total || 0);
+            const denominatorMatches = parsedNumber.denominator == null || officialCount === parsedNumber.denominator || totalCount === parsedNumber.denominator;
+            const cardIsInSet = Array.isArray(setData?.cards) && setData.cards.some(c => String(c.name || '').trim().toLowerCase() === cleanName.toLowerCase() && String(c.localId || '').replace(/^0+/, '') === parsedNumber.localId);
+            if (denominatorMatches && cardIsInSet && setData?.name) {
+              matchingSets.push({ name: setData.name, officialCount, totalCount, id: setId });
+            }
+          }
+          if (matchingSets.length === 1) {
+            const found = matchingSets[0];
+            return { status: 'verified', setName: found.name, setId: found.id, denominator: parsedNumber.denominator, source: 'TCGdex' };
+          }
+          if (matchingSets.length > 1) return { status: 'unverified', message: 'More than one set matches this card name and number; set is ambiguous.' };
+          return { status: 'unverified', message: parsedNumber.denominator ? `The database did not find a set whose official/total card count matches ${parsedNumber.denominator}.` : 'The card number appears in multiple or incomplete set records; no unique set could be confirmed.' };
+        } catch (err) {
+          return { status: 'unverified', message: `Card database lookup failed: ${err.message || 'network error'}` };
+        }
+      })();
+      tcgdexLookupCache.set(cacheKey, task);
+      const result = await task;
+      tcgdexLookupCache.set(cacheKey, result);
+      return result;
+    }
+
+    // Separate optional visual inspection for card variants (foil, stamps, editions, print features).
+    // This does not alter the database-confirmed set or automatically change pricing.
+    const symbolScanBusy = new Set();
+    async function scanSymbolVariant(idx) {
+      const card = cards[idx];
+      if (!card || symbolScanBusy.has(idx) || busy) return;
+      const apiKey = ($('apiKeyInput') ? $('apiKeyInput').value : '').trim();
+      if (!apiKey) { say(`Paste your ${provider() === 'groq' ? 'Groq' : 'Gemini'} API key in the Scanner box first.`, true); return; }
+      const { front } = getCardImages(card);
+      if (!front) { say('No front image is available for this card.', true); return; }
+      if (!(card.name || '').trim() || !(card.number || '').trim()) {
+        // Full Card Scan only looks at finish and stamps, so read the name / set / number first.
+        const identified = await scanCards([idx]);
+        if (!identified || cards[idx] !== card) return;
+      }
+      symbolScanBusy.add(idx); symbolScanningIndices.add(idx); renderTable();
+      say(`Inspecting visible variants on card ${idx + 1}…`);
+      const prompt = [
+        'You are inspecting a Pokémon trading card for possible print/finish variants. Analyze ONLY what is visibly supported by this single FRONT photo.',
+        `Known card details: name=${card.name || 'unknown'}; set=${card.set || 'unknown'}; collector number=${card.number || 'unknown'}.`,
+        'Look carefully through the MIDDLE of the card for stamps and logos (Prerelease, Staff, league, event, store), promo marks, and set symbols; these may be anywhere from left to right in the central band. Also inspect for holofoil vs non-holo, reverse holo, Poké Ball or Master Ball foil patterns, 1st Edition stamp, Shadowless indicators, and obvious print/error characteristics.',
+        'Do not infer a variant merely because it exists for this card. Do not claim a holo treatment unless the photo visibly supports it. A normal flat photo may not reveal reflective finish; say cannot determine when lighting/angle is insufficient.',
+        'For vintage edition/Shadowless status, only report visible distinguishing marks that can actually be seen. Do not infer print run from card number alone.',
+        'Also classify the visible finish as finish_guess: normal, holo, reverse-holo, or unknown. Only choose normal/holo/reverse-holo when the photo provides visible support; otherwise choose unknown. Return concise JSON only with keys: summary, details, visible_features, possible_variant, finish_guess, confidence, needs_angle_photo. Confidence must be High, Medium, or Low. needs_angle_photo must be true or false.',
+        'If no special variant is visible, say no special stamp or variant is confirmed from this photo; do not label it definitely non-holo unless clearly visible.',
+        STAMP_PROMPT + ' Include "stamped" as a boolean key in the JSON. ' + FIRST_ED_PROMPT + ' Include "first_edition" as a boolean key in the JSON. ' + MARKER_PROMPT + ' Include "marker_condition" as a string key in the JSON.'
+      ].join(' ');
+      try {
+        const imageData = canvasToJpegBase64(front, 1400, 0.92);
+        const middleCrop = createCenterBandCrop(front);
+        const middleImageData = middleCrop ? canvasToJpegBase64(middleCrop, 1700, 0.94) : '';
+        let result;
+        if (provider() === 'groq') {
+          const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+            body: JSON.stringify({ model: GROQ_MODEL, temperature: 0, max_completion_tokens: 450, response_format: { type: 'json_object' },
+              messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageData}` } }, ...(middleImageData ? [{ type: 'text', text: 'ENLARGED FULL-WIDTH MIDDLE BAND OF THE FRONT — inspect this central region for symbols and stamps:' }, { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${middleImageData}` } }] : [])] }] })
+          });
+          const j = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(j?.error?.message || `Groq HTTP ${res.status}`);
+          const raw = j?.choices?.[0]?.message?.content || '{}';
+          result = JSON.parse(raw.replace(/^```json\s*|\s*```$/g, '').trim());
+        } else {
+          const data = await fetchGemini({ method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+            body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: imageData } }, ...(middleImageData ? [{ text: 'ENLARGED FULL-WIDTH MIDDLE BAND OF THE FRONT — inspect this central region for symbols and stamps:' }, { inlineData: { mimeType: 'image/jpeg', data: middleImageData } }] : [])] }],
+              generationConfig: { thinkingConfig: { thinkingLevel: 'minimal' }, responseMimeType: 'application/json',
+                responseSchema: { type: 'OBJECT', properties: { summary: { type: 'STRING' }, details: { type: 'STRING' }, visible_features: { type: 'STRING' }, possible_variant: { type: 'STRING' }, finish_guess: { type: 'STRING', enum: ['normal','holo','reverse-holo','unknown'] }, confidence: { type: 'STRING' }, needs_angle_photo: { type: 'BOOLEAN' }, stamped: { type: 'BOOLEAN' }, first_edition: { type: 'BOOLEAN' }, marker_condition: { type: 'STRING', enum: ['NM','LP','MP','HP','DMG','none'] } }, required: ['summary','details','visible_features','possible_variant','finish_guess','confidence','needs_angle_photo','stamped','first_edition','marker_condition'] } } }) });
+          const raw = (data?.candidates?.[0]?.content?.parts || []).filter(x => !x.thought).map(x => x.text || '').join('') || '{}';
+          result = JSON.parse(raw.replace(/^```json\s*|\s*```$/g, '').trim());
+        }
+        const finishGuess = String(result.finish_guess || 'unknown').toLowerCase();
+        card.scannedFinish = ['normal', 'holo', 'reverse-holo'].includes(finishGuess) ? finishGuess : 'unknown';
+        card.variantScan = { summary: String(result.summary || result.possible_variant || 'Variant inspection completed.'), details: [result.details, result.visible_features, result.needs_angle_photo ? 'A tilted/angled photo under light is recommended to confirm foil.' : ''].filter(Boolean).join(' '), confidence: String(result.confidence || 'Low'), possibleVariant: String(result.possible_variant || ''), finishGuess: card.scannedFinish };
+        if (typeof result.stamped === 'boolean') {
+          card.aiStamp = result.stamped;
+          if (result.stamped && !card.stampManual) setCardStamped(card, true);
+        }
+        applyMarkerCondition(card, result.marker_condition);
+        if (typeof result.first_edition === 'boolean') {
+          card.aiFirstEd = result.first_edition;
+          if (result.first_edition && !card.firstEdManual) setCardFirstEd(card, true);
+        }
+        card.title = buildTitleFromFields(card);
+        say(`Full Card Scan finished for card ${idx + 1}. Review the visual findings; foil treatments may require an angled photo.`);
+      } catch (err) {
+        say(`Full Card Scan failed for card ${idx + 1}: ${err.message || 'unknown error'}`, true);
+      } finally {
+        symbolScanBusy.delete(idx); symbolScanningIndices.delete(idx); renderTable();
+      }
+    }
+
+    const SCAN_BUTTON_IDS = ['scanAll', 'scanAllNormal', 'scanAllHolo', 'scanAllRev', 'scanAllCa', 'scanEbayCaOnly'];
+    let activeScanBtn = null;
+    let activeScanLabel = '';
+    function setScanButtonLabel(text) {
+      const t = activeScanBtn && activeScanBtn.querySelector('.action-title');
+      if (t) t.textContent = text;
+    }
+
+    // preset: 'auto', 'normal', 'holo', 'reverse-holo', or null for a single-row scan.
+    async function scanCards(indices, preset = null, btnId = null) {
       if (busy) {
         cancelScan = true;
         abortAll();
-        if ($('scanAll')) $('scanAll').textContent = 'Stopping…';
-        return;
+        setScanButtonLabel('Stopping…');
+        return false;
       }
-      if (!indices.length) return;
+      if (!indices.length) { say('Add card photos first.', true); return false; }
 
       busy = true;
       cancelScan = false;
-      if ($('scanAll')) $('scanAll').textContent = 'Stop Scan';
+      const fixedFinish = ['normal', 'holo', 'reverse-holo'].includes(preset) ? preset : '';
+      activeScanBtn = btnId ? $(btnId) : null;
+      if (activeScanBtn) {
+        activeScanLabel = activeScanBtn.querySelector('.action-title').textContent;
+        setScanButtonLabel('Stop Scan');
+      }
+      [...SCAN_BUTTON_IDS, 'stampedBatch'].forEach(id => { if ($(id) && $(id) !== activeScanBtn) $(id).disabled = true; });
 
       try {
         const groq = provider() === 'groq';
@@ -1492,18 +2242,60 @@
             say(`Scanned ${done} of ${indices.length} cards…`);
             try {
               const results = await scanBatch(chunk);
-              chunk.forEach((cardIdx, localPos) => {
+              for (let localPos = 0; localPos < chunk.length; localPos++) {
+                const cardIdx = chunk[localPos];
                 const item = results.find(r => r.index === localPos + 1) || results[localPos];
-                if (!item || !cards[cardIdx]) return;
+                if (!item || !cards[cardIdx]) continue;
                 const c = cards[cardIdx];
+                const previousSet = (c.set || '').trim();
                 c.name = (item.name || '').trim();
-                c.set = (item.set || '').trim();
+                const aiSet = (item.set || '').trim();
                 c.symbolCheck = normalizeSymbolCheck(item);
                 let num = (item.number || '').trim();
                 if (num && !num.startsWith('#')) num = `#${num}`;
                 c.number = num;
-                c.title = decorateTitle((item.title || '').trim() || buildTitleFromFields(c), c);
-              });
+                const f = String(item.finish || 'unknown').toLowerCase();
+                c.aiFinish = ['normal', 'holo', 'reverse-holo'].includes(f) ? f : 'unknown';
+                c.finishConfirmed = false;
+                if (fixedFinish) c.finishOverride = fixedFinish;
+                else {
+                  if (preset === 'auto') c.finishOverride = '';
+                  c.scannedFinish = c.aiFinish;
+                }
+                c.aiStamp = typeof item.stamped === 'boolean' ? item.stamped : null;
+                if (stampBatchOn() && !c.stampManual) setCardStamped(c, true);
+                else if ((preset === 'auto' || !preset) && !c.stampManual && c.aiStamp !== null) setCardStamped(c, c.aiStamp);
+                c.aiFirstEd = typeof item.first_edition === 'boolean' ? item.first_edition : null;
+                if (!c.firstEdManual && c.aiFirstEd !== null) setCardFirstEd(c, c.aiFirstEd);
+                applyMarkerCondition(c, item.marker_condition);
+                const wasJapanese = !!c.japanese;
+                c.japanese = String(item.language || '').toLowerCase() === 'japanese';
+                if (wasJapanese !== c.japanese) { c.ebayCompsByMarket = {}; c.ebayComps = null; }
+                const dbResult = c.japanese
+                  ? { status: 'japanese' }
+                  : await lookupSetByNameAndNumber(c.name, c.number);
+                c.setVerification = c.japanese ? null : dbResult;
+                if (c.japanese) {
+                  c.set = aiSet;
+                  c.symbolCheck = null;
+                } else if (dbResult.status === 'verified') {
+                  c.set = dbResult.setName;
+                  if (previousSet && previousSet.toLowerCase() !== c.set.toLowerCase()) {
+                    c.ebayCompsByMarket = {};
+                    c.ebayComps = null;
+                  }
+                } else {
+                  // Do not carry an AI-guessed set into titles or eBay price searches.
+                  c.set = '';
+                  c.ebayCompsByMarket = c.ebayCompsByMarket || {};
+                  delete c.ebayCompsByMarket.EBAY_CA;
+                  delete c.ebayCompsByMarket.EBAY_US;
+                }
+                c.title = decorateTitle(buildTitleFromFields(c), c);
+                if (!c.japanese && dbResult.status !== 'verified') {
+                  say(`Card #${cardIdx + 1}: set needs review — ${dbResult.message || `AI suggested ${aiSet || 'no set'}, but the database could not confirm it.`}`, true);
+                }
+              }
               done += chunk.length;
             } catch (e) {
               if (!failure) { failure = e; abortAll(); }
@@ -1516,18 +2308,58 @@
         await Promise.all(Array.from({ length: groq ? 1 : GEMINI_PARALLEL }, worker));
         if (failure) throw failure;
         say(cancelScan ? 'Scan stopped.' : `Done scanning ${indices.length} card${indices.length === 1 ? '' : 's'}. Review details above before exporting.`);
+        return !cancelScan;
       } catch (err) {
         if (cancelScan) say('Scan stopped.');
         else say(err instanceof TypeError && /fetch|load failed|network/i.test(err.message)
           ? 'Could not reach the scanner (Google or Groq). Previews often block this: download the file and open it in Chrome or Edge. Also check your connection or ad blocker.'
           : `Scan error: ${err.message}`, true);
+        return false;
       } finally {
         scanningIndices.clear();
         busy = false;
         cancelScan = false;
-        if ($('scanAll')) $('scanAll').textContent = 'Scan All Cards';
+        if (activeScanBtn) setScanButtonLabel(activeScanLabel);
+        activeScanBtn = null;
+        [...SCAN_BUTTON_IDS, 'stampedBatch'].forEach(id => { if ($(id)) $(id).disabled = false; });
         renderTable();
       }
+    }
+
+    async function scanAllThenMarketplace(marketplace) {
+      if (!cards.length) { say('Add card photos before starting a bulk scan.', true); return; }
+      const ok = await scanCards(cards.map((_, i) => i), 'auto', 'scanAllCa');
+      if (!ok) return;
+      const marketLabel = marketplace === 'EBAY_US' ? 'eBay.com' : 'eBay.ca';
+      const targets = cards.map((card, idx) => ({ card, idx })).filter(x => buildEbayQuery(x.card));
+      if (!targets.length) { say(`Cards scanned, but there are no card names or titles to search on ${marketLabel}.`, true); return; }
+      for (let i = 0; i < targets.length; i++) {
+        if (cancelScan) break;
+        const { idx } = targets[i];
+        say(`Checking ${marketLabel}: card ${i + 1} of ${targets.length}…`);
+        await fetchEbayActiveComps(idx, marketplace);
+        // A short pause keeps bulk lookups gentle on the Worker and marketplace API.
+        if (i < targets.length - 1) await new Promise(resolve => setTimeout(resolve, 650));
+      }
+      say(`Finished: scanned ${cards.length} cards and checked ${targets.length} cards on ${marketLabel}.`);
+    }
+
+    async function scanEbayCaOnly() {
+      if (!cards.length) { say('Add card photos first.', true); return; }
+      if (busy) { say('Please wait for the card scan to finish before checking eBay.ca.', true); return; }
+      const targets = cards.map((card, idx) => ({ card, idx })).filter(x => buildEbayQuery(x.card));
+      if (!targets.length) {
+        say('No scanned card details found yet. Run one of the Scan All buttons first, or enter a card Name / Title before checking eBay.ca.', true);
+        return;
+      }
+      const missing = cards.length - targets.length;
+      for (let i = 0; i < targets.length; i++) {
+        const { idx } = targets[i];
+        say(`Checking eBay.ca only: card ${i + 1} of ${targets.length}…`);
+        await fetchEbayActiveComps(idx, 'EBAY_CA');
+        if (i < targets.length - 1) await new Promise(resolve => setTimeout(resolve, 650));
+      }
+      say(`Finished eBay.ca lookups for ${targets.length} card${targets.length === 1 ? '' : 's'}${missing ? `. Skipped ${missing} card${missing === 1 ? '' : 's'} with no scanned Name / Title` : ''}.`);
     }
 
     function escapeCsv(value) {
@@ -1597,9 +2429,9 @@
       const wG = Math.max(0, Math.round(Number($('pkgWeight').value) || 0));
       const wKg = Math.floor(wG / 1000);
       const dimVal = id => { const v = Math.ceil(Number($(id).value) || 0); return v > 0 ? String(v) : ''; };
-      const condMode = $('condFormat') ? $('condFormat').value : 'enum';
+      const condMode = $('condFormat') ? $('condFormat').value : 'long';
       const condValue = code => {
-        const k = CONDITION_CSV_TEXT[code] ? code : '400010';
+        const k = code === 'DMG' ? '400017' : (CONDITION_CSV_TEXT[code] ? code : '400010'); // eBay has no Damaged option
         return condMode === 'num' ? k : CONDITION_CSV_TEXT[k];
       };
       const sharedDescHtml = plainTextToEbayHtml($('baseDescription').value);
@@ -1610,7 +2442,7 @@
         const sku = (c.sku || '').trim() || `SINGLE-${idx + 1}`;
         const title = decorateTitle(c.title || buildTitleFromFields(c) || `Trading Card #${idx + 1}`, c);
         const summary = [c.name, c.set, c.number].filter(Boolean).join(' - ');
-        const prefix = summary ? `<p><b>${escapeHtml(summary)}</b></p>` : '';
+        const prefix = buildDescriptionPrefix(c);
         const auction = c.format === 'Chinese';
         const v = {
           '*Action(SiteID=Canada|Country=CA|Currency=CAD|Version=1193|CC=UTF-8)': 'Add',
@@ -1624,8 +2456,11 @@
           'C:Card Name': c.name || '',
           'C:Set': c.set || '',
           'C:Card Number': c.number || '',
+          'C:Features': [c.firstEd ? '1st Edition' : '', c.stamped ? 'Stamped' : ''].filter(Boolean).join('|'),
+          'C:Language': c.japanese ? 'Japanese' : '',
+          'C:Finish': ({ 'normal': 'Regular', 'holo': 'Holo', 'reverse-holo': 'Reverse Holo' })[effectiveFinish(c)] || '',
           'PicURL': withPhotos && c.hosted ? c.hosted.urls.join('|') : '',
-          '*Description': prefix + sharedDescHtml,
+          '*Description': wrapDescription(prefix, sharedDescHtml),
           '*Format': auction ? 'Chinese' : 'FixedPrice',
           '*Duration': auction ? '7' : 'GTC',
           '*StartPrice': Math.max(0.01, Number(c.price) || 1.99).toFixed(2),
@@ -1666,16 +2501,20 @@
       if (busy || adding) return;
       if (!cards.length) return say('Add photos first.', true);
 
+      const flagged = cards.map((c, i) => finishFlagged(c) ? i + 1 : 0).filter(Boolean);
+      if (flagged.length && !confirm(`Card${flagged.length === 1 ? '' : 's'} #${flagged.join(', #')} still ${flagged.length === 1 ? 'has' : 'have'} a red finish flag. Export anyway?`)) return say('Export cancelled. Check the red flagged cards first.', true);
+
       const list = cards.slice();
       const cloud = $('cloudName').value.trim();
       const preset = $('uploadPreset').value.trim();
       const withPhotos = Boolean(cloud && preset);
 
       if (withPhotos) {
-        const locked = ['exportCsv', 'scanAll', 'swapAllBtn', 'applyDefaultsBtn', 'clear'].map($);
+        const locked = ['exportCsv', ...SCAN_BUTTON_IDS, 'stampedBatch', 'swapAllBtn', 'applyDefaultsBtn', 'clear'].map($);
         busy = true;
         locked.forEach(b => { b.disabled = true; });
         $('rows').inert = true;
+        if ($('batchBar')) $('batchBar').inert = true;
         try {
           await hostCardPhotos(list, cloud, preset);
         } catch (err) {
@@ -1685,6 +2524,7 @@
           busy = false;
           locked.forEach(b => { b.disabled = false; });
           $('rows').inert = false;
+          if ($('batchBar')) $('batchBar').inert = false;
           renderTable();
         }
       }
@@ -1711,11 +2551,11 @@
         ['#INFO']
       ].map(line => headers.map((_, i) => line[i] || ''));
 
-      const condMode = $('condFormat') ? $('condFormat').value : 'enum';
+      const condMode = $('condFormat') ? $('condFormat').value : 'long';
       const longCond = condMode !== 'num';
-      const condIdValue = condMode === 'enum' ? 'USED_VERY_GOOD' : (condMode === 'long' ? '4000-Ungraded' : '4000');
+      const condIdValue = condMode === 'num' ? '4000' : '4000-Ungraded';
       const condValue = code => {
-        const k = CONDITION_CSV_TEXT[code] ? code : '400010';
+        const k = code === 'DMG' ? '400017' : (CONDITION_CSV_TEXT[code] ? code : '400010'); // eBay has no Damaged option
         return longCond ? CONDITION_CSV_TEXT[k] : k;
       };
 
@@ -1726,12 +2566,12 @@
         const sku = (c.sku || '').trim() || `SINGLE-${idx + 1}`;
         const title = decorateTitle(c.title || buildTitleFromFields(c) || `Trading Card #${idx + 1}`, c);
         const summary = [c.name, c.set, c.number].filter(Boolean).join(' - ');
-        const prefix = summary ? `<p><b>${escapeHtml(summary)}</b></p>` : '';
+        const prefix = buildDescriptionPrefix(c);
         const photoUrls = withPhotos && c.hosted ? c.hosted.urls.join('|') : '';
         return [
           'Draft', sku, EBAY_CATEGORY_INDIVIDUAL_CARDS, title, '',
           Math.max(0.01, Number(c.price) || 1.99).toFixed(2), '1', photoUrls,
-          condIdValue, prefix + sharedDescHtml,
+          condIdValue, wrapDescription(prefix, sharedDescHtml),
           c.format === 'Chinese' ? 'Chinese' : 'FixedPrice',
           'Pokémon TCG',
           condValue(c.condCode),
@@ -1928,6 +2768,117 @@
       };
     }
 
+    /* ---------- Batch actions on selected cards ---------- */
+    function updateBatchBar() {
+      const total = cards.length, n = cards.filter(c => c.selected).length;
+      const all = $('batchSelectAll');
+      if (all) { all.checked = total > 0 && n === total; all.indeterminate = n > 0 && n < total; }
+      if ($('batchCount')) $('batchCount').textContent = `${n} selected of ${total}`;
+      document.querySelectorAll('#batchBar [data-needs-sel], #batchCond button').forEach(b => { b.disabled = n === 0; });
+    }
+
+    function batchTargets() {
+      const sel = cards.filter(c => c.selected);
+      if (!sel.length) return null;
+      if (busy || scanningIndices.size || fetchingCompsIndices.size || symbolScanBusy.size) {
+        say('Wait for the current scan or price check to finish before using batch actions.', true);
+        return null;
+      }
+      return sel;
+    }
+
+    if ($('batchCond')) {
+      [...CONDITION_OPTIONS.map(o => o.code), 'DMG'].forEach(code => {
+        const b = Object.assign(document.createElement('button'), { type: 'button', textContent: conditionAbbreviation({ condCode: code }), title: `Set selected cards to ${conditionAbbreviation({ condCode: code })}` });
+        b.dataset.code = code;
+        b.onclick = () => {
+          const sel = batchTargets(); if (!sel) return;
+          let changed = 0;
+          sel.forEach(c => {
+            if (String(c.condCode) !== code) {
+              c.condCode = code; changed++;
+              // Comps are condition-specific, so old ones no longer apply.
+              c.ebayCompsByMarket = {}; c.ebayComps = null;
+            }
+            c.condManual = true;
+            if (c.title || c.name || c.set || c.number) c.title = decorateTitle(c.title || buildTitleFromFields(c), c);
+          });
+          renderTable();
+          say(`Set condition to ${conditionAbbreviation({ condCode: code })} on ${sel.length} card${sel.length === 1 ? '' : 's'}.` + (changed ? ' Price comps for changed cards were cleared, so re-run eBay.ca for them.' : ''));
+        };
+        $('batchCond').append(b);
+      });
+    }
+
+    if ($('batchSelectAll')) $('batchSelectAll').onchange = e => {
+      cards.forEach(c => { c.selected = e.target.checked; });
+      renderTable();
+    };
+
+    if ($('batchPriceSet')) {
+      $('batchPriceSet').onclick = () => {
+        const v = Number($('batchPrice').value);
+        if (!Number.isFinite(v) || v <= 0) { say('Enter a price above 0 first.', true); return; }
+        const sel = batchTargets(); if (!sel) return;
+        sel.forEach(c => { c.price = Math.max(0.01, Math.round(v * 100) / 100); });
+        renderTable();
+        say(`Set price to $${v.toFixed(2)} on ${sel.length} card${sel.length === 1 ? '' : 's'}.`);
+      };
+      $('batchPrice').onkeydown = e => { if (e.key === 'Enter') $('batchPriceSet').click(); };
+    }
+
+    if ($('batchPctApply')) {
+      $('batchPctApply').onclick = () => {
+        const pct = Number($('batchPct').value);
+        if (!Number.isFinite(pct) || pct === 0 || pct <= -100) { say('Enter a percent like 10 (raise) or -15 (lower).', true); return; }
+        const sel = batchTargets(); if (!sel) return;
+        sel.forEach(c => { c.price = Math.max(0.01, Math.round(Number(c.price || 1.99) * (1 + pct / 100) * 100) / 100); });
+        renderTable();
+        say(`Changed price by ${pct > 0 ? '+' : ''}${pct}% on ${sel.length} card${sel.length === 1 ? '' : 's'}.`);
+      };
+      $('batchPct').onkeydown = e => { if (e.key === 'Enter') $('batchPctApply').click(); };
+    }
+
+    // One click: each selected card takes its own fetched eBay.ca Low or Mid price.
+    [['batchCompLow', 'low', 'Low'], ['batchCompMid', 'mid', 'Mid']].forEach(([id, key, label]) => {
+      if (!$(id)) return;
+      $(id).onclick = () => {
+        const sel = batchTargets(); if (!sel) return;
+        let done = 0, skipped = 0;
+        sel.forEach(c => {
+          const comp = (c.ebayCompsByMarket && c.ebayCompsByMarket.EBAY_CA) || c.ebayComps || null;
+          const v = comp && !comp.error ? Number(comp[key]) : NaN;
+          if (Number.isFinite(v) && v > 0) { c.price = Math.max(0.01, Math.round(v * 100) / 100); done++; }
+          else skipped++;
+        });
+        renderTable();
+        say(`Set price to the eBay.ca ${label} on ${done} card${done === 1 ? '' : 's'}.` + (skipped ? ` ${skipped} skipped: no eBay.ca comps fetched for ${skipped === 1 ? 'it' : 'them'} yet (use the eBay.ca button or Scan eBay.ca Only first).` : ''), !done);
+      };
+    });
+
+    [['batchBin', 'FixedPrice', 'Buy It Now'], ['batchAuction', 'Chinese', 'Auction']].forEach(([id, value, label]) => {
+      if (!$(id)) return;
+      $(id).onclick = () => {
+        const sel = batchTargets(); if (!sel) return;
+        sel.forEach(c => { c.format = value; });
+        renderTable();
+        say(`Set format to ${label} on ${sel.length} card${sel.length === 1 ? '' : 's'}.`);
+      };
+    });
+
+    if ($('batchDelete')) {
+      $('batchDelete').onclick = () => {
+        const sel = batchTargets(); if (!sel) return;
+        if (!confirm(`Delete ${sel.length} selected card${sel.length === 1 ? '' : 's'}? This can't be undone.`)) return;
+        for (let i = cards.length - 1; i >= 0; i--) {
+          if (cards[i].selected) { clearTimeout(cards[i].refreshTimer); cards.splice(i, 1); }
+        }
+        if (!cards.length) { photos = []; orderChosen = false; say(''); }
+        else say(`Deleted ${sel.length} card${sel.length === 1 ? '' : 's'}.`);
+        renderTable();
+      };
+    }
+
     if ($('applyDefaultsBtn')) {
       $('applyDefaultsBtn').onclick = () => {
         const defFormat = $('defaultFormat') ? $('defaultFormat').value : 'FixedPrice';
@@ -1952,19 +2903,53 @@
       };
     }
 
-    if ($('scanAll')) $('scanAll').onclick = () => scanCards(cards.map((_, i) => i));
+    [['scanAll', 'auto'], ['scanAllNormal', 'normal'], ['scanAllHolo', 'holo'], ['scanAllRev', 'reverse-holo']].forEach(([id, preset]) => {
+      $(id).onclick = () => scanCards(cards.map((_, i) => i), preset, id);
+    });
+    $('stampedBatch').onchange = e => {
+      cards.forEach(c => {
+        setCardStamped(c, e.target.checked);
+        c.stampManual = false;
+        if (c.name || c.set || c.number) c.title = buildTitleFromFields(c);
+      });
+      renderTable();
+    };
+    if ($('scanAllCa')) $('scanAllCa').onclick = () => scanAllThenMarketplace('EBAY_CA');
+    if ($('scanEbayCaOnly')) $('scanEbayCaOnly').onclick = scanEbayCaOnly;
     if ($('exportCsv')) $('exportCsv').onclick = exportEbayCaCsv;
 
+    // Accept file drops across the whole page. Capture-phase window handlers prevent
+    // the browser from navigating to the dropped image before the app can process it.
     const drop = $('drop');
-    if (drop) {
-      drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
-      drop.ondragleave = () => drop.classList.remove('over');
-      drop.ondrop = e => {
-        e.preventDefault();
-        drop.classList.remove('over');
-        addFiles(e.dataTransfer.files);
-      };
-    }
+    const transferHasFiles = e => {
+      const dt = e && e.dataTransfer;
+      if (!dt) return false;
+      if (dt.files && dt.files.length) return true;
+      return Array.from(dt.types || []).some(type => String(type).toLowerCase() === 'files');
+    };
+    window.addEventListener('dragenter', e => {
+      if (!transferHasFiles(e)) return;
+      e.preventDefault();
+      if (drop && (drop.contains(e.target) || e.target === drop)) drop.classList.add('over');
+    }, true);
+    window.addEventListener('dragover', e => {
+      if (!transferHasFiles(e)) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      if (drop && (drop.contains(e.target) || e.target === drop)) drop.classList.add('over');
+    }, true);
+    window.addEventListener('dragleave', e => {
+      if (drop && (!e.relatedTarget || !drop.contains(e.relatedTarget))) drop.classList.remove('over');
+    }, true);
+    window.addEventListener('drop', e => {
+      if (!transferHasFiles(e)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (drop) drop.classList.remove('over');
+      const files = e.dataTransfer?.files;
+      if (files && files.length) addFiles(files);
+      else say('No image files were detected in that drop. Try dragging JPG or PNG files from File Explorer.', true);
+    }, true);
   </script>
 </body>
 </html>
