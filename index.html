@@ -104,6 +104,11 @@
     .thumb-box::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.55),transparent 45%),linear-gradient(115deg,#ff6b6b,#ffd93d,#6bff95,#6bc5ff,#c56bff);mix-blend-mode:color-dodge;opacity:0;transition:opacity .2s}
     .thumb-cell:hover .thumb-box::after{opacity:.35}
     .thumb-cell button{z-index:1}
+    .scanner-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:0 0 16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+    .scanner-bar .field{margin:0}
+    .scanner-bar .api-key-box{flex:1 1 280px}
+    .scanner-bar select{min-width:210px}
+    .scanner-bar .api-key-meta{padding-bottom:9px}
   </style>
 </head>
 <body>
@@ -136,7 +141,21 @@
       </nav>
     </header>
 
-    <p class="muted" id="buildTag" style="margin:0;font-size:11px;text-align:right;">Build v12 · BETA defaults filled in (policies, location) · clear before launch</p>
+    <section class="scanner-bar" aria-label="Scanner">
+      <label class="field">Scanner
+        <select id="provider">
+          <option value="gemini">Gemini (default)</option>
+          <option value="groq">Groq Qwen 3.8 (beta)</option>
+        </select>
+      </label>
+      <div class="api-key-box">
+        <label class="field" for="apiKeyInput" id="apiKeyLabel">Gemini API key</label>
+        <input type="password" id="apiKeyInput" class="api-key-input" placeholder="Paste your Gemini key here" autocomplete="off">
+      </div>
+      <span id="apiKeyStatus" class="api-key-meta">Required for card scanning</span>
+    </section>
+
+    <p class="muted" id="buildTag" style="margin:0;font-size:11px;text-align:right;">Build v14 · BETA defaults filled in (policies, location) · clear before launch</p>
 
     <!-- SINGLES WORKFLOW -->
     <div id="singlesView" class="mode-view">
@@ -300,7 +319,7 @@
     <section class="settings-footer-card" aria-label="Settings">
       <div class="settings-footer-head">
         <span>Settings</span>
-        <span class="muted">Photo sequence, split position, and Gemini API key</span>
+        <span class="muted">Photo sequence and split position</span>
       </div>
 
       <div class="row">
@@ -316,12 +335,6 @@
         <label class="field" id="splitWrap" hidden>Center Split (<span id="splitOut">50</span>%)
           <input type="range" id="split" min="35" max="65" step="1" value="50">
         </label>
-
-        <div class="api-key-box">
-          <label class="field" for="apiKeyInput">Gemini API Key (for scanning)</label>
-          <input type="password" id="apiKeyInput" class="api-key-input" placeholder="Paste your Gemini key here" autocomplete="off">
-          <span id="apiKeyStatus" class="api-key-meta">Not set</span>
-        </div>
       </div>
     </section>
     <footer style="text-align:center;font-size:12px;">
@@ -335,13 +348,19 @@
 
     const DEFAULT_API_KEY = ''; // Leave empty. Paste your key in Settings instead.
     const API_KEY_STORAGE = 'card_lot_pro_gemini_key_v2';
+    const GROQ_KEY_STORAGE = 'card_sync_groq_key_v1';
+    const PROVIDER_STORAGE = 'card_sync_provider_v1';
+    const GROQ_MODEL = 'qwen/qwen3.8-27b';
+    const provider = () => ($('provider') ? $('provider').value : 'gemini');
+    const keyStorage = () => provider() === 'groq' ? GROQ_KEY_STORAGE : API_KEY_STORAGE;
     const DESC_PREVIEW_OPEN_STORAGE = 'card_lot_pro_desc_preview_open_v1';
     const GEMINI_MODEL = 'gemini-3.6-flash';
     const GEMINI_BACKUP_MODEL = 'gemini-3.5-flash-lite';
     const SCAN_TIMEOUT_MS = 45000;
     const EBAY_CATEGORY_INDIVIDUAL_CARDS = '183454';
     const MAX_TITLE_LEN = 80;
-    const BATCH_SIZE = 5;
+    const BATCH_SIZE = 3;
+    const GEMINI_PARALLEL = 2;
     const DESC_STORAGE = 'card_lot_pro_shared_desc_text_v1';
 
     const CONDITION_OPTIONS = [
@@ -516,20 +535,25 @@
       }
     }
 
-    try {
-      const saved = localStorage.getItem(API_KEY_STORAGE);
-      if ($('apiKeyInput')) $('apiKeyInput').value = DEFAULT_API_KEY || saved || '';
-    } catch (_) {
-      if ($('apiKeyInput')) $('apiKeyInput').value = DEFAULT_API_KEY;
+    function loadKeyForProvider() {
+      const g = provider() === 'groq';
+      $('apiKeyLabel').textContent = g ? 'Groq API key (beta scanner)' : 'Gemini API key';
+      $('apiKeyInput').placeholder = g ? 'Paste your Groq key here' : 'Paste your Gemini key here';
+      let v = '';
+      try { v = localStorage.getItem(keyStorage()) || ''; } catch (_) {}
+      $('apiKeyInput').value = g ? v : (DEFAULT_API_KEY || v);
+      syncApiKeyStatus();
     }
-    syncApiKeyStatus();
-
-    if ($('apiKeyInput')) {
-      $('apiKeyInput').oninput = e => {
-        try { localStorage.setItem(API_KEY_STORAGE, e.target.value.trim()); } catch (_) {}
-        syncApiKeyStatus();
-      };
-    }
+    try { const sp = localStorage.getItem(PROVIDER_STORAGE); if (sp === 'groq' || sp === 'gemini') $('provider').value = sp; } catch (_) {}
+    $('provider').onchange = () => {
+      try { localStorage.setItem(PROVIDER_STORAGE, provider()); } catch (_) {}
+      loadKeyForProvider();
+    };
+    $('apiKeyInput').oninput = e => {
+      try { localStorage.setItem(keyStorage(), e.target.value.trim()); } catch (_) {}
+      syncApiKeyStatus();
+    };
+    loadKeyForProvider();
 
     const say = (msg, warn = false) => {
       const statusEl = $('status');
@@ -939,7 +963,8 @@
     }
 
     // Tries the main model twice, then the backup twice. No single try waits longer than SCAN_TIMEOUT_MS.
-    let scanAbort = null;
+    const scanAborts = new Set();
+    const abortAll = () => scanAborts.forEach(c => c.abort());
     async function fetchGemini(options) {
       const plan = [GEMINI_MODEL, GEMINI_MODEL, GEMINI_BACKUP_MODEL, GEMINI_BACKUP_MODEL];
       let lastError = new Error('Scan failed');
@@ -951,13 +976,17 @@
           await new Promise(r => setTimeout(r, 2000));
           if (cancelScan) break;
         }
-        scanAbort = new AbortController();
+        const ctl = new AbortController(); scanAborts.add(ctl);
         let timedOut = false;
-        const timer = setTimeout(() => { timedOut = true; scanAbort.abort(); }, SCAN_TIMEOUT_MS);
+        const timer = setTimeout(() => { timedOut = true; ctl.abort(); }, SCAN_TIMEOUT_MS);
         try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { ...options, signal: scanAbort.signal });
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { ...options, signal: ctl.signal });
           if (res.ok) return await res.json();
           const err = await res.json().catch(() => null);
+          if (res.status === 400 && /thinking/i.test(err?.error?.message || '') && /thinkingConfig/.test(options.body)) {
+            const b = JSON.parse(options.body); delete b.generationConfig.thinkingConfig; options = { ...options, body: JSON.stringify(b) };
+            i--; continue;
+          }
           if (res.status !== 429 && res.status !== 404 && res.status < 500) {
             throw new Error(err?.error?.message || `HTTP ${res.status}`);
           }
@@ -967,18 +996,76 @@
           if (!timedOut) throw err;
           lastError = new Error(`No answer after ${SCAN_TIMEOUT_MS / 1000}s.`);
         } finally {
-          clearTimeout(timer);
+          clearTimeout(timer); scanAborts.delete(ctl);
         }
       }
       if (cancelScan) throw new Error('Scan stopped.');
       throw new Error(`${lastError.message} Both models failed, so wait a few minutes and press Scan again.`);
     }
 
+    async function scanBatchGroq(batchIndices, apiKey) {
+      const cardIdx = batchIndices[0];
+      const { front, back } = getCardImages(cards[cardIdx]);
+      const content = [{ type: 'text', text: [
+        'Inspect this Pokemon trading card (front first, then back if given).',
+        'Extract ONLY the card name, set, card number, and a clean eBay listing title under 80 characters. Do NOT include prices.',
+        'Return a JSON object: {"name": "", "set": "", "number": "", "title": ""}.'
+      ].join(' ') }];
+      if (front) content.push({ type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + canvasToJpegBase64(front, 900, 0.84) } });
+      if (back) content.push({ type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + canvasToJpegBase64(back, 640, 0.75) } });
+      const body = JSON.stringify({
+        model: GROQ_MODEL,
+        messages: [{ role: 'user', content }],
+        response_format: { type: 'json_object' },
+        reasoning_effort: 'none',
+        temperature: 0,
+        max_completion_tokens: 400
+      });
+      let lastError = new Error('Scan failed');
+      for (let i = 0; i < 3; i++) {
+        if (cancelScan) break;
+        if (i > 0) {
+          say(`${lastError.message} Trying again (${i + 1} of 3)…`, true);
+          await new Promise(r => setTimeout(r, lastError.waitMs || 3000));
+          if (cancelScan) break;
+        }
+        const ctl = new AbortController(); scanAborts.add(ctl);
+        let timedOut = false;
+        const timer = setTimeout(() => { timedOut = true; ctl.abort(); }, SCAN_TIMEOUT_MS);
+        try {
+          const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST', body, signal: ctl.signal,
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` }
+          });
+          if (res.ok) {
+            const j = await res.json();
+            const raw = j?.choices?.[0]?.message?.content || '{}';
+            const o = JSON.parse(raw.replace(/^```json\s*|\s*```$/g, '').trim());
+            return [{ index: 1, ...o }];
+          }
+          const err = await res.json().catch(() => null);
+          if (res.status !== 429 && res.status < 500) throw new Error(err?.error?.message || `HTTP ${res.status}`);
+          lastError = new Error(res.status === 429 ? 'Groq rate limit reached.' : (err?.error?.message || `HTTP ${res.status}`));
+          const ra = parseFloat(res.headers.get('retry-after'));
+          lastError.waitMs = Math.min(Math.max((ra || 3) * 1000, 2000), 20000);
+        } catch (err) {
+          if (cancelScan) break;
+          if (!timedOut) throw err;
+          lastError = new Error(`No answer after ${SCAN_TIMEOUT_MS / 1000}s.`);
+        } finally {
+          clearTimeout(timer); scanAborts.delete(ctl);
+        }
+      }
+      if (cancelScan) throw new Error('Scan stopped.');
+      throw new Error(`${lastError.message} Wait a minute and press Scan again.`);
+    }
+
     async function scanBatch(batchIndices) {
       const apiKey = ($('apiKeyInput') ? $('apiKeyInput').value : '').trim();
       if (!apiKey) {
-        throw new Error('Paste your Gemini API key in Settings at the bottom first.');
+        throw new Error(`Paste your ${provider() === 'groq' ? 'Groq' : 'Gemini'} API key in the Scanner box at the top first.`);
       }
+      if (provider() === 'groq') return scanBatchGroq(batchIndices, apiKey);
 
       const prompt = [
         `Inspect these ${batchIndices.length} trading cards in order (1-based index).`,
@@ -1006,6 +1093,7 @@
         body: JSON.stringify({
           contents: [{ role: 'user', parts }],
           generationConfig: {
+            thinkingConfig: { thinkingLevel: 'minimal' },
             responseMimeType: 'application/json',
             responseSchema: {
               type: 'ARRAY',
@@ -1033,7 +1121,7 @@
     async function scanCards(indices) {
       if (busy) {
         cancelScan = true;
-        if (scanAbort) scanAbort.abort();
+        abortAll();
         if ($('scanAll')) $('scanAll').textContent = 'Stopping…';
         return;
       }
@@ -1044,35 +1132,46 @@
       if ($('scanAll')) $('scanAll').textContent = 'Stop Scan';
 
       try {
-        for (let i = 0; i < indices.length; i += BATCH_SIZE) {
-          if (cancelScan) break;
-          const chunk = indices.slice(i, i + BATCH_SIZE);
-          scanningIndices = new Set(chunk);
-          renderTable();
-          say(`Scanning cards ${i + 1}–${Math.min(i + BATCH_SIZE, indices.length)} of ${indices.length}…`);
-
-          const results = await scanBatch(chunk);
-
-          chunk.forEach((cardIdx, localPos) => {
-            const item = results.find(r => r.index === localPos + 1) || results[localPos];
-            if (!item || !cards[cardIdx]) return;
-            const c = cards[cardIdx];
-            c.name = (item.name || '').trim();
-            c.set = (item.set || '').trim();
-            let num = (item.number || '').trim();
-            if (num && !num.startsWith('#')) num = `#${num}`;
-            c.number = num;
-            c.title = decorateTitle((item.title || '').trim() || buildTitleFromFields(c), c);
-          });
-
-          scanningIndices.clear();
-          renderTable();
-        }
+        const groq = provider() === 'groq';
+        const bs = groq ? 1 : BATCH_SIZE;
+        const chunks = [];
+        for (let i = 0; i < indices.length; i += bs) chunks.push(indices.slice(i, i + bs));
+        let next = 0, done = 0, failure = null;
+        const worker = async () => {
+          while (next < chunks.length && !cancelScan && !failure) {
+            const chunk = chunks[next++];
+            chunk.forEach(k => scanningIndices.add(k));
+            renderTable();
+            say(`Scanned ${done} of ${indices.length} cards…`);
+            try {
+              const results = await scanBatch(chunk);
+              chunk.forEach((cardIdx, localPos) => {
+                const item = results.find(r => r.index === localPos + 1) || results[localPos];
+                if (!item || !cards[cardIdx]) return;
+                const c = cards[cardIdx];
+                c.name = (item.name || '').trim();
+                c.set = (item.set || '').trim();
+                let num = (item.number || '').trim();
+                if (num && !num.startsWith('#')) num = `#${num}`;
+                c.number = num;
+                c.title = decorateTitle((item.title || '').trim() || buildTitleFromFields(c), c);
+              });
+              done += chunk.length;
+            } catch (e) {
+              if (!failure) { failure = e; abortAll(); }
+            } finally {
+              chunk.forEach(k => scanningIndices.delete(k));
+              renderTable();
+            }
+          }
+        };
+        await Promise.all(Array.from({ length: groq ? 1 : GEMINI_PARALLEL }, worker));
+        if (failure) throw failure;
         say(cancelScan ? 'Scan stopped.' : `Done scanning ${indices.length} card${indices.length === 1 ? '' : 's'}. Review details above before exporting.`);
       } catch (err) {
         if (cancelScan) say('Scan stopped.');
         else say(err instanceof TypeError && /fetch|load failed|network/i.test(err.message)
-          ? 'Could not reach Google. Previews often block this: download the file and open it in Chrome or Edge. Also check your connection or ad blocker.'
+          ? 'Could not reach the scanner (Google or Groq). Previews often block this: download the file and open it in Chrome or Edge. Also check your connection or ad blocker.'
           : `Scan error: ${err.message}`, true);
       } finally {
         scanningIndices.clear();
