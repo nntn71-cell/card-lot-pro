@@ -140,6 +140,10 @@
     .comp-pill:hover{background:rgba(61,220,132,.24);transform:none}
     .comp-link{color:#93c5fd;text-decoration:none;font-size:11.5px;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
     .comp-link:hover{border-color:#38bdf8;color:#fff}
+    .symbol-check{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 10px;border-radius:9px;font-size:11.5px;border:1px solid var(--line);background:rgba(11,16,39,.72)}
+    .symbol-check.confirmed{border-color:rgba(61,220,132,.42);color:#6ee7b7}
+    .symbol-check.mismatch{border-color:rgba(255,92,108,.55);color:#ff8792;background:rgba(255,92,108,.08)}
+    .symbol-check.unverified{border-color:rgba(245,184,76,.4);color:#f5c66f}
     .sandbox-toggle{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);padding-bottom:9px;cursor:pointer;user-select:none}
     .sandbox-toggle input{accent-color:var(--accent);width:15px;height:15px;margin:0}
 
@@ -897,7 +901,8 @@
           condCode: prev ? prev.condCode : defCondCode,
           format: prev ? prev.format : defFormat,
           price: prev ? prev.price : defPrice,
-          ebayComps: prev ? prev.ebayComps : null
+          ebayComps: prev ? prev.ebayComps : null,
+          symbolCheck: prev ? prev.symbolCheck : null
         };
       });
     }
@@ -1159,6 +1164,22 @@
         const tileHead = el('div', 'tile-head', { textContent: String(idx + 1), title: `Card ${idx + 1}` });
         tr.append(tileHead, photosRow, meta, titleWrap, sale, actions);
 
+        if (card.symbolCheck) {
+          const v = card.symbolCheck;
+          const state = v.status === 'match' ? 'confirmed' : (v.status === 'mismatch' ? 'mismatch' : 'unverified');
+          const flag = el('div', `symbol-check ${state}`);
+          const label = v.status === 'match' ? '✓ SYMBOL CONFIRMS SET' :
+            (v.status === 'mismatch' ? '⚠ SYMBOL / SET MISMATCH' : '⚠ SYMBOL NOT VERIFIED');
+          flag.append(el('strong', '', { textContent: label }));
+          const detail = [
+            v.observed ? `Symbol/code seen: ${v.observed}` : 'Symbol/code: not legible',
+            v.expected ? `Expected: ${v.expected}` : '',
+            v.notes || ''
+          ].filter(Boolean).join(' · ');
+          if (detail) flag.append(el('span', '', { textContent: detail }));
+          tr.append(flag);
+        }
+
         if (card.ebayComps) {
           const c = card.ebayComps;
           const bar = el('div', 'comps-bar' + (c.error ? ' err' : ''));
@@ -1235,6 +1256,32 @@
       return c.toDataURL('image/jpeg', quality).split(',')[1];
     }
 
+    // Enlarged lower strip keeps the set symbol / expansion mark and printed set code
+    // readable while retaining both bottom corners (where Pokémon layouts place them).
+    function createBottomStripCrop(srcCanvas) {
+      if (!srcCanvas) return null;
+      const cropY = Math.floor(srcCanvas.height * 0.76);
+      const cropH = Math.max(1, srcCanvas.height - cropY);
+      const scale = Math.min(3, Math.max(1.5, 1400 / srcCanvas.width));
+      const c = createCanvas(srcCanvas.width * scale, cropH * scale);
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(srcCanvas, 0, cropY, srcCanvas.width, cropH, 0, 0, c.width, c.height);
+      return c;
+    }
+
+    function normalizeSymbolCheck(item) {
+      const raw = String(item?.symbol_status || item?.symbolStatus || '').toLowerCase().trim();
+      const status = ['match', 'mismatch', 'unknown'].includes(raw) ? raw : 'unknown';
+      return {
+        status,
+        observed: String(item?.symbol_observed || item?.symbolObserved || '').trim(),
+        expected: String(item?.symbol_expected || item?.symbolExpected || '').trim(),
+        notes: String(item?.symbol_notes || item?.symbolNotes || '').trim()
+      };
+    }
+
     const scanAborts = new Set();
     const abortAll = () => scanAborts.forEach(c => c.abort());
     async function fetchGemini(options) {
@@ -1278,12 +1325,24 @@
     async function scanBatchGroq(batchIndices, apiKey) {
       const cardIdx = batchIndices[0];
       const { front, back } = getCardImages(cards[cardIdx]);
+      const symbolCrop = createBottomStripCrop(front);
       const content = [{ type: 'text', text: [
-        'Inspect this Pokemon trading card (front first, then back if given).',
-        'Extract ONLY the card name, set, card number, and a clean eBay listing title under 80 characters. Do NOT include prices.',
-        'Return a JSON object: {"name": "", "set": "", "number": "", "title": ""}.'
+        'Identify this Pokémon trading card from its FRONT image (use the back only as supporting evidence).',
+        'Read the printed card number and identify the set using the actual set symbol / expansion mark in the bottom strip, not artwork, Pokémon name, rarity, or card number alone.',
+        'A zoomed bottom-strip crop is supplied separately. Inspect both lower corners and any printed set code or expansion symbol.',
+        'Compare the observed symbol/code against the proposed set. Do not claim confirmation merely because the card number is plausible.',
+        'If the symbol is missing, obscured, too small, unfamiliar, or cannot be reliably mapped to a set, use symbol_status "unknown".',
+        'Use "match" only when the visible symbol/code positively supports the identified set. Use "mismatch" when it conflicts with the identified set.',
+        'Do not guess a symbol identity. Keep symbol_observed and symbol_expected concise; explain uncertainty or conflict in symbol_notes.',
+        'Extract card name, set, card number, and a clean eBay listing title under 80 characters. Do NOT include prices.',
+        'Return one JSON object with keys: name, set, number, title, symbol_status, symbol_observed, symbol_expected, symbol_notes.',
+        'symbol_status must be exactly "match", "mismatch", or "unknown".'
       ].join(' ') }];
-      if (front) content.push({ type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + canvasToJpegBase64(front, 900, 0.84) } });
+      if (front) content.push({ type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + canvasToJpegBase64(front, 1000, 0.88) } });
+      if (symbolCrop) {
+        content.push({ type: 'text', text: 'ENLARGED FRONT BOTTOM-STRIP CROP — verify the set symbol / printed set code here:' });
+        content.push({ type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + canvasToJpegBase64(symbolCrop, 1500, 0.92) } });
+      }
       if (back) content.push({ type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + canvasToJpegBase64(back, 640, 0.75) } });
       const body = JSON.stringify({
         model: GROQ_MODEL,
@@ -1291,7 +1350,7 @@
         response_format: { type: 'json_object' },
         reasoning_effort: 'none',
         temperature: 0,
-        max_completion_tokens: 400
+        max_completion_tokens: 550
       });
       let lastError = new Error('Scan failed');
       for (let i = 0; i < 3; i++) {
@@ -1340,21 +1399,33 @@
       if (provider() === 'groq') return scanBatchGroq(batchIndices, apiKey);
 
       const prompt = [
-        `Inspect these ${batchIndices.length} trading cards in order (1-based index).`,
-        'Extract ONLY the card Name, Set, Card Number (#), and a clean eBay listing Title under 80 characters.',
+        `Inspect these ${batchIndices.length} Pokémon trading cards in order (1-based index).`,
+        'For each card, identify the name, set, card number, and a clean eBay listing title under 80 characters.',
+        'CRITICAL SET VERIFICATION: independently inspect the actual Pokémon set symbol / expansion mark and any printed set code in the FRONT card bottom strip. A zoomed crop of that strip is provided for every card.',
+        'Use the symbol/code as a separate check on the proposed set. Do not infer the set from artwork, Pokémon name, rarity, or card number alone.',
+        'Look at both lower corners in the crop because symbol/code placement varies by card era and layout.',
+        'Set symbol_status to "match" ONLY if the visible symbol or printed set code positively supports the identified set.',
+        'Set symbol_status to "mismatch" if the visible symbol/code conflicts with the identified set.',
+        'Set symbol_status to "unknown" if it is absent, obscured, too small, unfamiliar, or cannot be confidently mapped. Never guess.',
+        'Report symbol_observed, symbol_expected, and a short symbol_notes explanation. If the symbol cannot be read, say so plainly.',
         'Do NOT estimate or include any prices.',
-        'Return a JSON array of objects with keys: index, name, set, number, title.'
+        'Return a JSON array with keys: index, name, set, number, title, symbol_status, symbol_observed, symbol_expected, symbol_notes.'
       ].join(' ');
 
       const parts = [{ text: prompt }];
       batchIndices.forEach((cardIdx, pos) => {
         const { front, back } = getCardImages(cards[cardIdx]);
-        parts.push({ text: `Card ${pos + 1} FRONT:` });
+        const symbolCrop = createBottomStripCrop(front);
+        parts.push({ text: `CARD ${pos + 1} FRONT — full card:` });
         if (front) {
-          parts.push({ inlineData: { mimeType: 'image/jpeg', data: canvasToJpegBase64(front, 900, 0.84) } });
+          parts.push({ inlineData: { mimeType: 'image/jpeg', data: canvasToJpegBase64(front, 1000, 0.88) } });
+        }
+        if (symbolCrop) {
+          parts.push({ text: `CARD ${pos + 1} ENLARGED FRONT BOTTOM-STRIP CROP — use this to verify the set symbol / printed set code:` });
+          parts.push({ inlineData: { mimeType: 'image/jpeg', data: canvasToJpegBase64(symbolCrop, 1500, 0.92) } });
         }
         if (back) {
-          parts.push({ text: `Card ${pos + 1} BACK:` });
+          parts.push({ text: `CARD ${pos + 1} BACK (supporting evidence only):` });
           parts.push({ inlineData: { mimeType: 'image/jpeg', data: canvasToJpegBase64(back, 640, 0.75) } });
         }
       });
@@ -1376,9 +1447,13 @@
                   name: { type: 'STRING' },
                   set: { type: 'STRING' },
                   number: { type: 'STRING' },
-                  title: { type: 'STRING' }
+                  title: { type: 'STRING' },
+                  symbol_status: { type: 'STRING', enum: ['match', 'mismatch', 'unknown'] },
+                  symbol_observed: { type: 'STRING' },
+                  symbol_expected: { type: 'STRING' },
+                  symbol_notes: { type: 'STRING' }
                 },
-                required: ['index', 'name', 'set', 'number', 'title']
+                required: ['index', 'name', 'set', 'number', 'title', 'symbol_status', 'symbol_observed', 'symbol_expected', 'symbol_notes']
               }
             }
           }
@@ -1423,6 +1498,7 @@
                 const c = cards[cardIdx];
                 c.name = (item.name || '').trim();
                 c.set = (item.set || '').trim();
+                c.symbolCheck = normalizeSymbolCheck(item);
                 let num = (item.number || '').trim();
                 if (num && !num.startsWith('#')) num = `#${num}`;
                 c.number = num;
@@ -1876,7 +1952,7 @@
       };
     }
 
-    if ($('scanAll')) $('scanAll').onclick = () => scanCards(cards.map((_, i) => i));gsk_...8U6i
+    if ($('scanAll')) $('scanAll').onclick = () => scanCards(cards.map((_, i) => i));
     if ($('exportCsv')) $('exportCsv').onclick = exportEbayCaCsv;
 
     const drop = $('drop');
