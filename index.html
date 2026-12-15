@@ -106,8 +106,8 @@
     .thumb-cell button{z-index:1}
     .scanner-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:0 0 16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
     .scanner-bar .field{margin:0}
-    .scanner-bar .api-key-box{flex:1 1 280px}
-    .scanner-bar select{min-width:210px}
+    .scanner-bar .api-key-box{flex:1 1 240px}
+    .scanner-bar select{min-width:190px}
     .scanner-bar .api-key-meta{padding-bottom:9px}
 
     /* v15 look: deep navy + mint glass, compact table-style rows (styling only) */
@@ -129,7 +129,19 @@
     #applyDefaultsBtn{background:#a78bfa;color:#140b2e;border-color:transparent}
     #exportCsv{background:#3b82f6;color:#fff;border-color:transparent}
     .mini-btn.danger{color:#ff6b7a}
+    .mini-btn.ebay-btn{background:rgba(56,189,248,.14);border-color:rgba(56,189,248,.4);color:#7dd3fc}
+    .mini-btn.ebay-btn:hover:not(:disabled){background:rgba(56,189,248,.24);border-color:#38bdf8}
     .badge-pill{background:var(--pill-bg);color:var(--accent);border:1px solid var(--line)}
+
+    /* eBay.ca active comps strip */
+    .comps-bar{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 10px;border-radius:9px;background:rgba(11,16,39,.9);border:1px solid rgba(56,189,248,.24);font-size:12px}
+    .comps-bar.err{border-color:rgba(245,184,76,.45);color:var(--warn)}
+    .comp-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:7px;background:rgba(61,220,132,.12);border:1px solid rgba(61,220,132,.35);color:#6ee7b7;font:600 11.5px var(--body);cursor:pointer;transition:.15s}
+    .comp-pill:hover{background:rgba(61,220,132,.24);transform:none}
+    .comp-link{color:#93c5fd;text-decoration:none;font-size:11.5px;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+    .comp-link:hover{border-color:#38bdf8;color:#fff}
+    .sandbox-toggle{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);padding-bottom:9px;cursor:pointer;user-select:none}
+    .sandbox-toggle input{accent-color:var(--accent);width:15px;height:15px;margin:0}
 
     /* Uploaded cards: one compact row per card */
     .gallery{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(8,11,26,.55)}
@@ -165,9 +177,10 @@
       .grid3>.field:nth-child(2){grid-column:4;grid-row:3}
       .grid3>.field:nth-child(3){grid-column:5/span 2;grid-row:3}
       .tile>.row{grid-column:3/-1;grid-row:4}
+      .comps-bar{grid-column:3/-1}
     }
     @media (min-width:1100px){
-      .tile{grid-template-columns:34px 120px minmax(0,1.3fr) minmax(0,1.3fr) 72px minmax(0,1fr) 128px 84px 118px;grid-template-rows:auto auto}
+      .tile{grid-template-columns:34px 120px minmax(0,1.2fr) minmax(0,1.2fr) 72px minmax(0,1fr) 128px 84px 118px;grid-template-rows:auto auto auto}
       .tile-head{grid-column:1;grid-row:1/span 2;justify-self:center}
       .tile-photos{grid-column:2;grid-row:1/span 2}
       .grid2>.field:nth-child(1){grid-column:3;grid-row:1}
@@ -179,6 +192,7 @@
       .grid3>.field:nth-child(2){grid-column:8;grid-row:2}
       .grid3>.field:nth-child(3){grid-column:9;grid-row:2}
       .tile>.row{grid-column:7/span 3;grid-row:1}
+      .comps-bar{grid-column:3/-1;grid-row:3}
     }
   </style>
 </head>
@@ -212,7 +226,7 @@
       </nav>
     </header>
 
-    <section class="scanner-bar" aria-label="Scanner">
+    <section class="scanner-bar" aria-label="Scanner and eBay Comps">
       <label class="field">Scanner
         <select id="provider">
           <option value="gemini">Gemini (default)</option>
@@ -224,9 +238,17 @@
         <input type="password" id="apiKeyInput" class="api-key-input" placeholder="Paste your Gemini key here" autocomplete="off">
       </div>
       <span id="apiKeyStatus" class="api-key-meta">Required for card scanning</span>
+      <div class="api-key-box">
+        <label class="field" for="ebayProxyUrl">eBay.ca Active Comps Worker URL</label>
+        <input type="text" id="ebayProxyUrl" value="https://ebay-ca-comps.nntn71.workers.dev" placeholder="https://your-worker.workers.dev" autocomplete="off">
+      </div>
+      <label class="sandbox-toggle" title="Check only if your Worker holds Sandbox eBay keys">
+        <input type="checkbox" id="ebaySandbox">
+        <span>Sandbox</span>
+      </label>
     </section>
 
-    <p class="muted" id="buildTag" style="margin:0;font-size:11px;text-align:right;">Build v14 · BETA defaults filled in (policies, location) · clear before launch</p>
+    <p class="muted" id="buildTag" style="margin:0;font-size:11px;text-align:right;">Build v15 · BETA defaults filled in (policies, location, eBay.ca active comps) · clear before launch</p>
 
     <!-- SINGLES WORKFLOW -->
     <div id="singlesView" class="mode-view">
@@ -421,7 +443,7 @@
       </div>
     </section>
     <footer style="text-align:center;font-size:12px;">
-      <p class="muted">eBay.ca Seller Hub Draft CSV (Category 183454 • C:Game = Pokémon TCG) • <b>Version 4</b></p>
+      <p class="muted">eBay.ca Seller Hub Draft CSV (Category 183454 • C:Game = Pokémon TCG) • <b>Version 5</b></p>
     </footer>
   </main>
 
@@ -430,6 +452,9 @@
     const $ = id => document.getElementById(id);
 
     const DEFAULT_API_KEY = ''; // Leave empty. Paste your key in Settings instead.
+    const DEFAULT_EBAY_PROXY_URL = 'https://ebay-ca-comps.nntn71.workers.dev';
+    const EBAY_PROXY_STORAGE = 'card_sync_ebay_proxy_url_v1';
+    const EBAY_SANDBOX_STORAGE = 'card_sync_ebay_sandbox_v1';
     const API_KEY_STORAGE = 'card_lot_pro_gemini_key_v2';
     const GROQ_KEY_STORAGE = 'card_sync_groq_key_v1';
     const PROVIDER_STORAGE = 'card_sync_provider_v1';
@@ -477,6 +502,7 @@
     let orderChosen = false;
     let cancelScan = false;
     let scanningIndices = new Set();
+    let fetchingCompsIndices = new Set();
 
     function escapeHtml(val) {
       return String(val ?? '')
@@ -638,6 +664,27 @@
     };
     loadKeyForProvider();
 
+    // Load & persist eBay Worker URL and Sandbox flag
+    if ($('ebayProxyUrl')) {
+      try {
+        const savedUrl = localStorage.getItem(EBAY_PROXY_STORAGE);
+        $('ebayProxyUrl').value = savedUrl !== null ? savedUrl : DEFAULT_EBAY_PROXY_URL;
+      } catch (_) {
+        $('ebayProxyUrl').value = DEFAULT_EBAY_PROXY_URL;
+      }
+      $('ebayProxyUrl').oninput = e => {
+        try { localStorage.setItem(EBAY_PROXY_STORAGE, e.target.value.trim()); } catch (_) {}
+      };
+    }
+    if ($('ebaySandbox')) {
+      try {
+        $('ebaySandbox').checked = localStorage.getItem(EBAY_SANDBOX_STORAGE) === '1';
+      } catch (_) {}
+      $('ebaySandbox').onchange = e => {
+        try { localStorage.setItem(EBAY_SANDBOX_STORAGE, e.target.checked ? '1' : '0'); } catch (_) {}
+      };
+    }
+
     const say = (msg, warn = false) => {
       const statusEl = $('status');
       if (!statusEl) return;
@@ -748,8 +795,15 @@
       orderChosen = true;
       if ($('mode')) $('mode').value = 'alt';
       rebuildCardsFromPhotos(false);
+      samples.forEach((s, idx) => {
+        if (!cards[idx]) return;
+        cards[idx].name = s.name;
+        cards[idx].set = s.set;
+        cards[idx].number = `#${s.number}`;
+        cards[idx].title = buildTitleFromFields(cards[idx]);
+      });
       renderTable();
-      say('Loaded 3 sample cards. Click "Scan All Cards" to test scanning or download the eBay.ca CSV.');
+      say('Loaded 3 sample cards. Click "eBay.ca" on any row to check current active listings on eBay Canada.');
     }
 
     /* ---------- Order Detection & Canvas Splitting ---------- */
@@ -842,7 +896,8 @@
           title: prev ? prev.title : '',
           condCode: prev ? prev.condCode : defCondCode,
           format: prev ? prev.format : defFormat,
-          price: prev ? prev.price : defPrice
+          price: prev ? prev.price : defPrice,
+          ebayComps: prev ? prev.ebayComps : null
         };
       });
     }
@@ -882,7 +937,6 @@
       say(`Loaded ${photos.length} photo${photos.length === 1 ? '' : 's'} (${cards.length} card${cards.length === 1 ? '' : 's'}).`);
     }
 
-    // Puts the title emoji right after the card name: "Mega Kangaskhan ex 🔥 025 MEP EN Promo ...". Safe to run twice.
     function clipTitle(t) { return Array.from(t).slice(0, MAX_TITLE_LEN).join(''); }
     function decorateTitle(t, card) {
       t = String(t || '');
@@ -901,6 +955,83 @@
     function buildTitleFromFields(card) {
       const parts = [card.name, card.set, card.number].map(s => (s || '').trim()).filter(Boolean);
       return decorateTitle(parts.join(' '), card);
+    }
+
+    /* ---------- eBay.ca Active Listing Price Lookup ---------- */
+    function buildEbayQuery(card) {
+      const name = (card.name || '').trim();
+      const num = (card.number || '').replace(/^#+/, '').trim();
+      const set = (card.set || '').trim();
+      if (name || num || set) {
+        return [name, num, set, 'Pokemon'].filter(Boolean).join(' ');
+      }
+      const emoji = ($('titleEmoji') ? $('titleEmoji').value : '').trim();
+      let cleanTitle = (card.title || '').trim();
+      if (emoji) cleanTitle = cleanTitle.split(emoji).join('');
+      return cleanTitle.replace(/#/g, '').replace(/\s{2,}/g, ' ').trim();
+    }
+
+    async function fetchEbayActiveComps(idx) {
+      const card = cards[idx];
+      if (!card || fetchingCompsIndices.has(idx)) return;
+
+      const baseUrl = ($('ebayProxyUrl') ? $('ebayProxyUrl').value : '').trim().replace(/\/+$/, '');
+      if (!baseUrl) {
+        say('Enter your Cloudflare Worker URL in the "eBay.ca Active Comps Worker URL" box at the top first.', true);
+        return;
+      }
+
+      const q = buildEbayQuery(card);
+      if (!q) {
+        say(`Card #${idx + 1}: Scan the card or enter a Name / Title first before searching eBay.ca.`, true);
+        return;
+      }
+
+      fetchingCompsIndices.add(idx);
+      renderTable();
+
+      try {
+        const sandbox = $('ebaySandbox') && $('ebaySandbox').checked ? '1' : '0';
+        const reqUrl = new URL(baseUrl);
+        reqUrl.searchParams.set('q', q);
+        reqUrl.searchParams.set('category_id', EBAY_CATEGORY_INDIVIDUAL_CARDS);
+        reqUrl.searchParams.set('sandbox', sandbox);
+
+        const res = await fetch(reqUrl.toString());
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+
+        const items = Array.isArray(data.items) ? data.items : [];
+        const prices = items.map(i => Number(i.price)).filter(n => Number.isFinite(n) && n > 0).sort((a, b) => a - b);
+        const low = prices.length ? prices[0] : null;
+        const mid = prices.length ? prices[Math.floor(prices.length / 2)] : null;
+        const currency = items[0]?.currency || 'CAD';
+
+        card.ebayComps = {
+          query: q,
+          count: items.length,
+          low,
+          mid,
+          currency,
+          items: items.slice(0, 4),
+          error: null
+        };
+      } catch (err) {
+        card.ebayComps = {
+          query: q,
+          count: 0,
+          low: null,
+          mid: null,
+          currency: 'CAD',
+          items: [],
+          error: err.message || 'Lookup failed'
+        };
+      } finally {
+        fetchingCompsIndices.delete(idx);
+        renderTable();
+      }
     }
 
     function renderTable() {
@@ -1011,8 +1142,12 @@
         const actions = el('div', 'row');
         const scanBtn = button(scanningIndices.has(idx) ? 'Scanning…' : 'Scan', 'mini-btn primary', () => scanCards([idx]));
         scanBtn.disabled = busy;
+        const ebayBtn = button(fetchingCompsIndices.has(idx) ? 'Checking…' : 'eBay.ca', 'mini-btn ebay-btn', () => fetchEbayActiveComps(idx));
+        ebayBtn.disabled = fetchingCompsIndices.has(idx);
+        ebayBtn.title = 'Fetch current active listing prices on eBay.ca';
         actions.append(
           scanBtn,
+          ebayBtn,
           button('Swap', 'mini-btn', () => { card.swapped = !card.swapped; renderTable(); }),
           button('Delete', 'mini-btn danger', () => {
             cards.splice(idx, 1);
@@ -1023,6 +1158,62 @@
 
         const tileHead = el('div', 'tile-head', { textContent: String(idx + 1), title: `Card ${idx + 1}` });
         tr.append(tileHead, photosRow, meta, titleWrap, sale, actions);
+
+        if (card.ebayComps) {
+          const c = card.ebayComps;
+          const bar = el('div', 'comps-bar' + (c.error ? ' err' : ''));
+          if (c.error) {
+            bar.append(el('span', '', { textContent: `eBay.ca (${c.query}): ${c.error}` }));
+          } else if (!c.count) {
+            bar.append(el('span', 'muted', { textContent: `No active listings found on eBay.ca for "${c.query}".` }));
+          } else {
+            bar.append(el('span', 'muted', { textContent: `Active eBay.ca (${c.count} found):` }));
+            const applyPrice = val => {
+              card.price = Math.max(0.01, Number(val) || 1.99);
+              priceIn.value = card.price.toFixed(2);
+            };
+            if (c.low !== null) {
+              const lowBtn = el('button', 'comp-pill', {
+                type: 'button',
+                textContent: `Low $${c.low.toFixed(2)} ${c.currency}`,
+                title: 'Click to set your listing price to the lowest active eBay.ca price',
+                onclick: () => applyPrice(c.low)
+              });
+              bar.append(lowBtn);
+            }
+            if (c.mid !== null && c.mid !== c.low) {
+              const midBtn = el('button', 'comp-pill', {
+                type: 'button',
+                textContent: `Mid $${c.mid.toFixed(2)} ${c.currency}`,
+                title: 'Click to set your listing price to the median active eBay.ca price',
+                onclick: () => applyPrice(c.mid)
+              });
+              bar.append(midBtn);
+            }
+            c.items.forEach(item => {
+              if (!item.itemWebUrl) return;
+              const shortTitle = item.title.length > 36 ? item.title.slice(0, 35) + '…' : item.title;
+              const a = el('a', 'comp-link', {
+                href: item.itemWebUrl,
+                target: '_blank',
+                rel: 'noopener noreferrer',
+                textContent: `$${Number(item.price).toFixed(2)} · ${shortTitle}`,
+                title: `${item.title} (${item.condition || 'Listed'})`
+              });
+              bar.append(a);
+            });
+          }
+          const closeBtn = el('button', 'mini-btn', {
+            type: 'button',
+            textContent: '×',
+            title: 'Dismiss comps',
+            style: 'flex:none;padding:2px 7px;margin-left:auto',
+            onclick: () => { card.ebayComps = null; renderTable(); }
+          });
+          bar.append(closeBtn);
+          tr.append(bar);
+        }
+
         tbody.append(tr);
       });
     }
@@ -1036,7 +1227,6 @@
       document.body.append(overlay);
     }
 
-    /* ---------- Gemini 2.5 Flash Card Scanner (Name, #, Title, Set only) ---------- */
     function canvasToJpegBase64(srcCanvas, maxDim = 900, quality = 0.84) {
       if (!srcCanvas) return null;
       const scale = Math.min(1, maxDim / Math.max(srcCanvas.width, srcCanvas.height));
@@ -1045,7 +1235,6 @@
       return c.toDataURL('image/jpeg', quality).split(',')[1];
     }
 
-    // Tries the main model twice, then the backup twice. No single try waits longer than SCAN_TIMEOUT_MS.
     const scanAborts = new Set();
     const abortAll = () => scanAborts.forEach(c => c.abort());
     async function fetchGemini(options) {
@@ -1265,19 +1454,16 @@
       }
     }
 
-    /* ---------- eBay.ca Draft CSV Export ---------- */
     function escapeCsv(value) {
       const s = String(value ?? '');
       return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     }
 
-    /* ---------- Photo Hosting (Cloudinary unsigned upload) ---------- */
     async function uploadPhoto(canvas, cloud, preset) {
       const scale = Math.min(1, 1600 / Math.max(canvas.width, canvas.height));
       const c = createCanvas(canvas.width * scale, canvas.height * scale);
       c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height);
       const blob = await new Promise(resolve => c.toBlob(resolve, 'image/jpeg', 0.9));
-      // Every photo needs its own name, or some presets hand back an earlier picture.
       const fileName = `card-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}.jpg`;
       const endpoint = `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloud)}/image/upload`;
       let res;
@@ -1287,7 +1473,6 @@
         form.append('upload_preset', preset);
         res = await fetch(endpoint, { method: 'POST', body: form });
       } catch (err) {
-        // Some sandboxed previews can't pass FormData through; send a plain string body instead.
         if (!(err && (err.name === 'DataCloneError' || /could not be cloned/i.test(err.message || '')))) throw err;
         const dataUri = await new Promise((resolve, reject) => {
           const r = new FileReader();
@@ -1303,7 +1488,6 @@
       return data.secure_url;
     }
 
-    // Uploads each card's photos once; re-uploads only if the picture changed.
     async function hostCardPhotos(list, cloud, preset) {
       for (let i = 0; i < list.length; i++) {
         const c = list[i];
@@ -1500,7 +1684,6 @@
       el.value = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
     })();
 
-    // Swap the emoji in every title right away when the emoji box changes
     (function () {
       const el = $('titleEmoji'); if (!el) return;
       let last = el.value.trim();
@@ -1516,15 +1699,12 @@
       });
     })();
 
-    // Remember the Cloudinary details in this browser
     ['pkgWeight', 'pkgLength', 'pkgWidth', 'pkgDepth', 'shipPolicy', 'itemLocation', 'returnPolicy', 'paymentPolicy', 'exportType', 'titleEmoji'].forEach(id => {
       const el = $(id); if (!el) return;
       try { const v = localStorage.getItem(`card_sync_metric2_${id}`); if (v !== null && v !== '') el.value = v; } catch (e) {}
       el.addEventListener('input', () => { try { localStorage.setItem(`card_sync_metric2_${id}`, el.value); } catch (e) {} });
     });
 
-
-    /* ---------- Shipping profiles (saved in browser) ---------- */
     (function () {
       const PROFILES_KEY = 'card_sync_ship_profiles';
       const ACTIVE_KEY = 'card_sync_ship_active';
@@ -1577,7 +1757,6 @@
         $('profileNew').disabled = profiles.length >= MAX;
       };
 
-      // Handling days: remembered under a new key so an old saved value can't override the 2-day default
       try { const d = localStorage.getItem(DISPATCH_KEY); if (d !== null && d !== '') $('dispatchDays').value = d; } catch (_) {}
       $('dispatchDays').addEventListener('input', () => { try { localStorage.setItem(DISPATCH_KEY, $('dispatchDays').value); } catch (_) {} });
 
@@ -1619,7 +1798,6 @@
       $(id).oninput = () => { try { localStorage.setItem(key, $(id).value.trim()); } catch (_) {} };
     });
 
-    /* ---------- Mode Switcher & Events ---------- */
     function setActiveAppMode(modeName) {
       const isSingles = modeName === 'singles';
       if ($('singlesView')) $('singlesView').hidden = !isSingles;
