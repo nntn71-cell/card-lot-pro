@@ -957,18 +957,62 @@
       return decorateTitle(parts.join(' '), card);
     }
 
-    /* ---------- eBay.ca Active Listing Price Lookup ---------- */
-    function buildEbayQuery(card) {
+    /* ---------- eBay.ca Active Listing Price Lookup (Title Condition Matching) ---------- */
+    function getConditionTagInfo(condCode) {
+      if (condCode === '400010') {
+        return {
+          code: '400010',
+          shortLabel: 'NM',
+          queryTag: 'NM',
+          regex: /(?:\bNM\b|\bNear\s*Mint\b|\bNM[-/]?M\b|\bNM[-/]?LP\b)/i
+        };
+      }
+      if (condCode === '400015') {
+        return {
+          code: '400015',
+          shortLabel: 'LP',
+          queryTag: 'LP',
+          regex: /(?:\bLP\b|\bLight(?:ly)?\s*Play(?:ed)?\b|\bLP[-/]?NM\b|\bLP[-/]?MP\b)/i
+        };
+      }
+      if (condCode === '400016') {
+        return {
+          code: '400016',
+          shortLabel: 'MP',
+          queryTag: 'MP',
+          regex: /(?:\bMP\b|\bModerately?\s*Play(?:ed)?\b|\bMP[-/]?LP\b|\bMP[-/]?HP\b)/i
+        };
+      }
+      if (condCode === '400017') {
+        return {
+          code: '400017',
+          shortLabel: 'HP',
+          queryTag: 'HP',
+          regex: /(?:\bHP\b|\bHeavily?\s*Play(?:ed)?\b|\bHP[-/]?MP\b|\bDamaged\b)/i
+        };
+      }
+      return {
+        code: '400010',
+        shortLabel: 'NM',
+        queryTag: 'NM',
+        regex: /(?:\bNM\b|\bNear\s*Mint\b)/i
+      };
+    }
+
+    function buildEbayQuery(card, includeCondition = true) {
+      const condInfo = getConditionTagInfo(card.condCode);
+      const condPart = includeCondition ? condInfo.queryTag : '';
       const name = (card.name || '').trim();
       const num = (card.number || '').replace(/^#+/, '').trim();
       const set = (card.set || '').trim();
       if (name || num || set) {
-        return [name, num, set, 'Pokemon'].filter(Boolean).join(' ');
+        return [name, num, set, 'Pokemon', condPart].filter(Boolean).join(' ');
       }
       const emoji = ($('titleEmoji') ? $('titleEmoji').value : '').trim();
       let cleanTitle = (card.title || '').trim();
       if (emoji) cleanTitle = cleanTitle.split(emoji).join('');
-      return cleanTitle.replace(/#/g, '').replace(/\s{2,}/g, ' ').trim();
+      const base = cleanTitle.replace(/#/g, '').replace(/\s{2,}/g, ' ').trim();
+      return [base, condPart].filter(Boolean).join(' ');
     }
 
     async function fetchEbayActiveComps(idx) {
@@ -981,7 +1025,8 @@
         return;
       }
 
-      const q = buildEbayQuery(card);
+      const condInfo = getConditionTagInfo(card.condCode);
+      const q = buildEbayQuery(card, true);
       if (!q) {
         say(`Card #${idx + 1}: Scan the card or enter a Name / Title first before searching eBay.ca.`, true);
         return;
@@ -1003,24 +1048,33 @@
           throw new Error(data.error || `HTTP ${res.status}`);
         }
 
-        const items = Array.isArray(data.items) ? data.items : [];
-        const prices = items.map(i => Number(i.price)).filter(n => Number.isFinite(n) && n > 0).sort((a, b) => a - b);
+        const allItems = Array.isArray(data.items) ? data.items : [];
+        // Strictly keep listings whose title contains the selected condition (e.g. NM, LP, MP, HP)
+        const titleMatchedItems = allItems.filter(item => condInfo.regex.test(String(item.title || '')));
+        const prices = titleMatchedItems
+          .map(i => Number(i.price))
+          .filter(n => Number.isFinite(n) && n > 0)
+          .sort((a, b) => a - b);
         const low = prices.length ? prices[0] : null;
         const mid = prices.length ? prices[Math.floor(prices.length / 2)] : null;
-        const currency = items[0]?.currency || 'CAD';
+        const currency = (titleMatchedItems[0] || allItems[0])?.currency || 'CAD';
 
         card.ebayComps = {
           query: q,
-          count: items.length,
+          condLabel: condInfo.shortLabel,
+          totalFetched: allItems.length,
+          count: titleMatchedItems.length,
           low,
           mid,
           currency,
-          items: items.slice(0, 4),
+          items: titleMatchedItems.slice(0, 4),
           error: null
         };
       } catch (err) {
         card.ebayComps = {
           query: q,
+          condLabel: condInfo.shortLabel,
+          totalFetched: 0,
           count: 0,
           low: null,
           mid: null,
@@ -1165,9 +1219,12 @@
           if (c.error) {
             bar.append(el('span', '', { textContent: `eBay.ca (${c.query}): ${c.error}` }));
           } else if (!c.count) {
-            bar.append(el('span', 'muted', { textContent: `No active listings found on eBay.ca for "${c.query}".` }));
+            const extraNote = c.totalFetched > 0
+              ? ` (${c.totalFetched} total found, but none had "${c.condLabel}" in the title)`
+              : '';
+            bar.append(el('span', 'muted', { textContent: `No "${c.condLabel}" title-matched active listings on eBay.ca for "${c.query}"${extraNote}.` }));
           } else {
-            bar.append(el('span', 'muted', { textContent: `Active eBay.ca (${c.count} found):` }));
+            bar.append(el('span', 'muted', { textContent: `Active eBay.ca "${c.condLabel}" title matches (${c.count} of ${c.totalFetched}):` }));
             const applyPrice = val => {
               card.price = Math.max(0.01, Number(val) || 1.99);
               priceIn.value = card.price.toFixed(2);
