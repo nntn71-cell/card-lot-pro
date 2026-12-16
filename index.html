@@ -54,6 +54,17 @@
     .api-key-meta.saved{color:var(--ok)}
     .settings-footer-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:600}
     #status{min-height:1.3em;text-align:center}
+    .scan-progress{display:flex;align-items:center;gap:16px;margin:10px 0 14px;padding:12px 16px;border:1px solid rgba(75,135,255,.28);border-radius:14px;background:linear-gradient(115deg,rgba(42,91,180,.16),rgba(22,31,52,.72));box-shadow:0 8px 24px rgba(0,0,0,.16)}
+    .scan-progress[hidden]{display:none!important}
+    .scan-progress-count{display:flex;align-items:center;gap:10px;flex:0 0 auto;min-width:190px}
+    .scan-progress-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#2f6bff,#7954e8);font-size:21px;box-shadow:0 5px 16px rgba(47,107,255,.28)}
+    .scan-progress-number{font:800 22px var(--display);line-height:1.05;color:var(--fg);font-variant-numeric:tabular-nums}
+    .scan-progress-label{font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+    .scan-progress-track-wrap{flex:1;min-width:80px}
+    .scan-progress-meta{display:flex;justify-content:space-between;gap:10px;margin-bottom:7px;font-size:11px;color:var(--muted)}
+    .scan-progress-track{height:11px;border-radius:99px;background:rgba(130,145,170,.2);overflow:hidden;border:1px solid rgba(150,170,210,.12)}
+    .scan-progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2f6bff,#35c7df,#65dfad);transition:width .35s ease;box-shadow:0 0 14px rgba(53,199,223,.3)}
+    @media(max-width:560px){.scan-progress{align-items:stretch;flex-direction:column;gap:10px}.scan-progress-count{min-width:0}.scan-progress-icon{width:36px;height:36px}}
     .gallery{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
     .tile{background:var(--panel-alt);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;transition:transform .2s,border-color .2s,box-shadow .2s;animation:rise .35s ease both}
     .tile:hover{border-color:#333b50;transform:translateY(-2px);box-shadow:0 14px 34px rgba(0,0,0,.7)}
@@ -336,6 +347,36 @@
     .tile-head{display:flex;flex-direction:column;align-items:center;justify-content:center;height:auto;min-height:28px;padding:6px 0}
     .tile-head .sel-toggle{flex-direction:column;align-items:center;justify-content:center;width:100%;gap:6px;text-align:center;line-height:1;font:700 13px var(--body)}
     .tile-head .sel-toggle input{width:16px;height:16px;margin:0;accent-color:#04141a;cursor:pointer}
+    /* Keep finish warnings on their own row so they never collide with condition/price controls. */
+    .finish-row{display:flex;flex-wrap:wrap;align-items:center;gap:7px 10px;min-width:0;max-width:100%;}
+    .finish-row>*{min-width:0;max-width:100%;}
+    button.finish-warn{white-space:normal;line-height:1.25;text-align:left;max-width:min(100%,360px);}
+    .comps-bar{min-width:0;max-width:100%;flex-wrap:wrap;overflow-wrap:anywhere;}
+    .comps-bar>*{min-width:0;max-width:100%;}
+    @media (min-width:640px) and (max-width:1099px){
+      .tile{grid-template-rows:auto auto auto auto auto;}
+      .title-wrap{grid-column:3/-1;grid-row:2;min-width:0;}
+      .grid3>.field:nth-child(1){grid-column:3/span 2;grid-row:3;}
+      .grid3>.field:nth-child(2){grid-column:5;grid-row:3;}
+      .grid3>.field:nth-child(3){grid-column:6;grid-row:3;}
+      .tile>.row{grid-column:3/-1;grid-row:4;flex-wrap:wrap;}
+      .comps-bar{grid-column:3/-1;grid-row:5;}
+    }
+    @media (min-width:1100px){
+      .tile{grid-template-rows:auto auto auto auto;}
+      .title-wrap{grid-column:3/-1;grid-row:2;min-width:0;}
+      .grid3>.field:nth-child(1){grid-column:3/span 4;grid-row:3;}
+      .grid3>.field:nth-child(2){grid-column:7;grid-row:3;}
+      .grid3>.field:nth-child(3){grid-column:8;grid-row:3;}
+      .tile>.row{grid-column:7/span 3;grid-row:1;flex-wrap:wrap;justify-content:flex-end;}
+      .comps-bar{grid-column:3/-1;grid-row:4;}
+    }
+    @media (max-width:639px){
+      .tile>.row{flex-wrap:wrap;}
+      .finish-row{align-items:flex-start;}
+      .finish-field{max-width:100%;width:100%;}
+      .finish-row button.finish-warn{width:100%;}
+    }
 </style>
 </head>
 <body>
@@ -445,6 +486,16 @@
       </div>
 
       <p id="status" role="status"></p>
+      <div id="scanProgress" class="scan-progress" role="status" aria-live="polite" hidden>
+        <div class="scan-progress-count">
+          <div class="scan-progress-icon" aria-hidden="true">🃏</div>
+          <div><div class="scan-progress-label">Cards uploaded</div><div class="scan-progress-number" id="scanProgressCount">0 / 0</div></div>
+        </div>
+        <div class="scan-progress-track-wrap">
+          <div class="scan-progress-meta"><span id="scanProgressMessage">Preparing your cards…</span><strong id="scanProgressPercent">0%</strong></div>
+          <div class="scan-progress-track" role="progressbar" aria-label="Card scanning progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="scanProgressTrack"><div class="scan-progress-fill" id="scanProgressFill"></div></div>
+        </div>
+      </div>
 
       <!-- Step 2: Scan, Edit SKU/Details & Export CSV -->
       <div id="workbench" class="card" hidden>
@@ -667,8 +718,7 @@
     const DESC_PREVIEW_OPEN_STORAGE = 'card_lot_pro_desc_preview_open_v1';
     const GEMINI_MODEL = 'gemini-3.6-flash';
     const GEMINI_BACKUP_MODEL = 'gemini-3.5-flash-lite';
-    const SCAN_TIMEOUT_MS = 45000; // Keep existing timeout for Groq.
-    const GEMINI_TIMEOUT_MS = 25000; // Stop a stalled Gemini request after 25 seconds.
+    const SCAN_TIMEOUT_MS = 45000;
     const EBAY_CATEGORY_INDIVIDUAL_CARDS = '183454';
     const MAX_TITLE_LEN = 80;
     const DEFAULT_BATCH_SIZE = 4;
@@ -940,7 +990,22 @@
       if (!statusEl) return;
       statusEl.textContent = msg;
       statusEl.className = warn ? 'warn' : '';
+      if (!busy && $('scanProgress')) $('scanProgress').hidden = true;
     };
+
+    function updateScanProgress(done, total, message = 'Processing card fronts…') {
+      const panel = $('scanProgress');
+      if (!panel) return;
+      const safeTotal = Math.max(0, Number(total) || 0);
+      const safeDone = Math.min(safeTotal, Math.max(0, Number(done) || 0));
+      const pct = safeTotal ? Math.round((safeDone / safeTotal) * 100) : 0;
+      panel.hidden = false;
+      $('scanProgressCount').textContent = `${safeDone} / ${safeTotal}`;
+      $('scanProgressMessage').textContent = message;
+      $('scanProgressPercent').textContent = `${pct}%`;
+      $('scanProgressFill').style.width = `${pct}%`;
+      $('scanProgressTrack').setAttribute('aria-valuenow', String(pct));
+    }
 
     const createCanvas = (w, h) => Object.assign(document.createElement('canvas'), {
       width: Math.max(1, Math.round(w)),
@@ -1977,106 +2042,41 @@
     const scanAborts = new Set();
     const abortAll = () => scanAborts.forEach(c => c.abort());
     async function fetchGemini(options) {
-      // Keep requests serial and bounded. A retry switches to the backup model,
-      // but quota/billing errors stop immediately instead of burning more calls.
-      const plan = [GEMINI_MODEL, GEMINI_BACKUP_MODEL, GEMINI_BACKUP_MODEL];
-      const MAX_RETRY_WAIT_MS = 20000;
-      let lastError = new Error('Gemini scan failed');
-
-      const parseDelayMs = value => {
-        if (!value) return 0;
-        const v = String(value).trim();
-        if (/^\d+(\.\d+)?$/.test(v)) return Number(v) * 1000;
-        const seconds = v.match(/^(\d+(?:\.\d+)?)s$/i);
-        if (seconds) return Number(seconds[1]) * 1000;
-        const dateMs = Date.parse(v);
-        return Number.isFinite(dateMs) ? Math.max(0, dateMs - Date.now()) : 0;
-      };
-      const retryInfoMs = err => {
-        const details = err?.error?.details || [];
-        const info = details.find(d => /RetryInfo/i.test(d['@type'] || ''));
-        return parseDelayMs(info?.retryDelay);
-      };
-      const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-
+      const plan = [GEMINI_MODEL, GEMINI_MODEL, GEMINI_BACKUP_MODEL, GEMINI_BACKUP_MODEL];
+      let lastError = new Error('Scan failed');
       for (let i = 0; i < plan.length; i++) {
         if (cancelScan) break;
+        const model = plan[i];
         if (i > 0) {
-          const waitMs = lastError.waitMs || (lastError.status === 429 ? (i === 1 ? 8000 : 15000) : (i === 1 ? 2000 : 5000));
-          if (waitMs > MAX_RETRY_WAIT_MS) {
-            throw new Error(`${lastError.message} Google recommends waiting about ${Math.ceil(waitMs / 1000)} seconds. No rapid retry was made; wait and start the scan again.`);
-          }
-          say(`${lastError.message} Retrying in ${Math.ceil(waitMs / 1000)}s (${i + 1} of ${plan.length})…`, true);
-          await sleep(waitMs);
+          say(`${lastError.message} Trying ${model === GEMINI_BACKUP_MODEL ? 'the backup model' : 'again'} (${i + 1} of ${plan.length})…`, true);
+          await new Promise(r => setTimeout(r, 2000));
           if (cancelScan) break;
         }
-
-        const model = plan[i];
-        const ctl = new AbortController();
-        scanAborts.add(ctl);
+        const ctl = new AbortController(); scanAborts.add(ctl);
         let timedOut = false;
-        const timer = setTimeout(() => { timedOut = true; ctl.abort(); }, GEMINI_TIMEOUT_MS);
+        const timer = setTimeout(() => { timedOut = true; ctl.abort(); }, SCAN_TIMEOUT_MS);
         try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-            ...options,
-            signal: ctl.signal
-          });
-
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { ...options, signal: ctl.signal });
           if (res.ok) return await res.json();
-
           const err = await res.json().catch(() => null);
-          const message = err?.error?.message || `HTTP ${res.status}`;
-          const detailsText = JSON.stringify(err?.error?.details || []);
-          const reasonText = `${message} ${detailsText}`;
-          const lower = reasonText.toLowerCase();
-
-          // Compatibility fallback for older model/API handling: remove unsupported
-          // thinkingConfig once, without consuming a retry attempt.
-          if (res.status === 400 && /thinking/i.test(message) && /thinkingConfig/.test(options.body)) {
-            const body = JSON.parse(options.body);
-            if (body.generationConfig) delete body.generationConfig.thinkingConfig;
-            options = { ...options, body: JSON.stringify(body) };
-            i--;
-            continue;
+          if (res.status === 400 && /thinking/i.test(err?.error?.message || '') && /thinkingConfig/.test(options.body)) {
+            const b = JSON.parse(options.body); delete b.generationConfig.thinkingConfig; options = { ...options, body: JSON.stringify(b) };
+            i--; continue;
           }
-
-          const quotaExhausted = /quota|billing|limit:\s*0|daily limit|per.?day|resource_exhausted/i.test(lower)
-            && !/per.?minute|requests per minute|rate.?limit|too many requests/i.test(lower);
-          if (res.status === 429) {
-            const clearlyRateLimited = /rate.?limit|too many requests|requests per minute|per.?minute|resource has been exhausted.*(requests|tokens)/i.test(reasonText);
-            if (quotaExhausted || !clearlyRateLimited) {
-              throw new Error(`Gemini quota/rate error (429): ${message}. Check AI Studio quota and billing; this error was not retried.`);
-            }
-          } else if (![408, 500, 502, 503, 504].includes(res.status)) {
-            throw new Error(`Gemini error (${res.status}): ${message}`);
+          if (res.status !== 429 && res.status !== 404 && res.status < 500) {
+            throw new Error(err?.error?.message || `HTTP ${res.status}`);
           }
-
-          lastError = new Error(res.status === 429
-            ? 'Gemini rate limit reached.'
-            : `Gemini temporarily unavailable (${res.status}).`);
-          lastError.status = res.status;
-          const headerDelay = parseDelayMs(res.headers.get('retry-after'));
-          const googleDelay = retryInfoMs(err);
-          lastError.waitMs = Math.max(headerDelay, googleDelay);
+          lastError = new Error(res.status === 429 || res.status === 503 ? 'Gemini is busy.' : (err?.error?.message || `HTTP ${res.status}`));
         } catch (err) {
           if (cancelScan) break;
-          if (timedOut) {
-            lastError = new Error(`Gemini timed out after ${GEMINI_TIMEOUT_MS / 1000}s.`);
-            lastError.status = 408;
-          } else if (err instanceof TypeError || err?.name === 'NetworkError') {
-            lastError = new Error(`Temporary Gemini network error: ${err.message || 'connection failed'}`);
-            lastError.status = 0;
-          } else {
-            throw err;
-          }
+          if (!timedOut) throw err;
+          lastError = new Error(`No answer after ${SCAN_TIMEOUT_MS / 1000}s.`);
         } finally {
-          clearTimeout(timer);
-          scanAborts.delete(ctl);
+          clearTimeout(timer); scanAborts.delete(ctl);
         }
       }
-
       if (cancelScan) throw new Error('Scan stopped.');
-      throw new Error(`${lastError.message} Gemini was tried up to 3 times. If this persists, wait briefly and try a smaller batch.`);
+      throw new Error(`${lastError.message} Both models failed, so wait a few minutes and press Scan again.`);
     }
 
     async function scanBatchGroq(batchIndices, apiKey) {
@@ -2410,6 +2410,8 @@
 
       busy = true;
       cancelScan = false;
+      $('status').textContent = '';
+      updateScanProgress(0, indices.length, 'Preparing your cards…');
       const fixedFinish = ['normal', 'holo', 'reverse-holo'].includes(preset) ? preset : '';
       activeScanBtn = btnId ? $(btnId) : null;
       if (activeScanBtn) {
@@ -2430,7 +2432,7 @@
             const chunk = chunks[next++];
             chunk.forEach(k => scanningIndices.add(k));
             renderTable();
-            say(`Scanned ${done} of ${indices.length} cards…`);
+            updateScanProgress(done, indices.length, `Scanning batch ${Math.min(chunks.length, next)} of ${chunks.length}…`);
             try {
               const results = await scanBatch(chunk);
               for (let localPos = 0; localPos < chunk.length; localPos++) {
@@ -2488,6 +2490,7 @@
                 }
               }
               done += chunk.length;
+              updateScanProgress(done, indices.length, done === indices.length ? 'All cards processed!' : 'Card fronts processed');
             } catch (e) {
               if (!failure) { failure = e; abortAll(); }
             } finally {
@@ -2498,7 +2501,8 @@
         };
         await Promise.all(Array.from({ length: groq ? 1 : GEMINI_PARALLEL }, worker));
         if (failure) throw failure;
-        say(cancelScan ? 'Scan stopped.' : `Done scanning ${indices.length} card${indices.length === 1 ? '' : 's'}. Review details above before exporting.`);
+        if (cancelScan) { updateScanProgress(done, indices.length, 'Scan stopped'); say('Scan stopped.'); }
+        else { updateScanProgress(indices.length, indices.length, 'Scan complete! Review your cards below.'); say(`Done scanning ${indices.length} card${indices.length === 1 ? '' : 's'}. Review details above before exporting.`); }
         return !cancelScan;
       } catch (err) {
         if (cancelScan) say('Scan stopped.');
