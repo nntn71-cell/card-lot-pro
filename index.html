@@ -157,6 +157,62 @@
     #drop{position:relative}
     #drop.over{background:rgba(94,234,212,.11);border-style:solid}
 
+    /* CARD SYNC beta polish: brighter brand header to break up the dark workspace */
+    header{
+      padding:8px 16px;
+      border:1px solid rgba(255,255,255,.62);
+      border-radius:16px;
+      background:linear-gradient(112deg,#f5f7ff 0%,#e6efff 48%,#d7e8ff 100%);
+      box-shadow:0 8px 26px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.9);
+    }
+    .brand-logo-svg tspan:first-child{fill:#17233d}
+    .brand-logo-svg tspan:last-child{fill:#2563eb}
+    .mode-switcher{background:rgba(255,255,255,.58);border:1px solid rgba(38,67,117,.15);border-radius:999px}
+    .mode-tab{color:#53627e}
+    .mode-tab.active{background:linear-gradient(110deg,#19bfc4,#39a9f5);color:#071b2c;box-shadow:0 2px 8px rgba(26,137,190,.2)}
+    @media(max-width:700px){header{padding:7px 10px;border-radius:13px}}
+
+    /* CARD SYNC beta layout: compact dashboard + collapsed configuration */
+    body{padding:12px 18px 34px}
+    main{max-width:1480px;gap:10px}
+    header{gap:10px;min-height:64px}
+    .brand-logo-svg{height:78px;width:auto}
+    .mode-switcher{padding:3px}
+    .mode-tab{padding:7px 13px;font-size:12px}
+    .mode-view{gap:10px}
+    .card,.settings-footer-card,.slabs-placeholder{padding:13px;border-radius:14px;gap:10px}
+    .scanner-bar{margin:0;padding:12px 2px 2px;gap:10px;border:0}
+    .scanner-bar select{min-width:160px}
+    .scanner-bar .api-key-meta{padding-bottom:2px}
+    .settings-drawer{border:1px solid var(--line);border-radius:12px;background:rgba(13,19,42,.72);overflow:hidden}
+    .settings-drawer>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;user-select:none;min-height:44px}
+    .settings-drawer>summary::-webkit-details-marker{display:none}
+    .settings-summary-icon{width:26px;height:26px;display:grid;place-items:center;border-radius:8px;background:rgba(94,234,212,.12);color:var(--accent);font-size:15px}
+    .settings-drawer>summary strong{display:block;font-size:12px;color:var(--fg);font-weight:700}
+    .settings-drawer>summary small{display:block;color:var(--muted);font-size:10px;margin-top:1px}
+    .settings-chevron{margin-left:auto;color:var(--muted);font-size:18px;transition:transform .18s}
+    .settings-drawer[open] .settings-chevron{transform:rotate(180deg)}
+    .settings-drawer[open]>summary{border-bottom:1px solid var(--line);background:rgba(94,234,212,.035)}
+    .settings-extra-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 12px 12px;border-top:1px solid var(--line)}
+    .settings-photo-controls{display:flex;align-items:flex-end;gap:12px;flex:1 1 420px;flex-wrap:wrap}
+    .settings-photo-controls .field{min-width:min(100%,260px);flex:1 1 260px}
+    .settings-photo-controls #splitWrap{min-width:180px;flex:1 1 180px}
+    .settings-extra-row>button{white-space:nowrap}
+    #descSection[hidden]{display:none!important}
+    .desc-editor-preview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
+    #descEditorWrap,#descPreviewWrap{min-width:0}
+    #descEditorWrap .desc-box{width:100%;min-height:300px;height:100%;resize:vertical;line-height:1.55}
+    #descPreviewWrap .desc-preview-box{height:100%;min-height:300px;max-height:520px;overflow:auto;padding:18px;background:#f8fafc;color:#172033;border-color:#cbd5e1;border-radius:12px}
+    #descPreviewWrap .desc-preview-box .muted{color:#64748b}
+    @media(max-width:760px){.desc-editor-preview{grid-template-columns:minmax(0,1fr)}#descEditorWrap .desc-box,#descPreviewWrap .desc-preview-box{min-height:220px}}
+    #drop{padding:12px 14px;gap:6px;border-radius:13px}
+    #drop .drop-icon{width:28px;height:28px}
+    #drop h2{font-size:15px}
+    #drop p{font-size:11px}
+    #status{min-height:0;margin:0;font-size:12px}
+    #buildTag{margin-top:-4px!important}
+    @media(max-width:700px){body{padding:10px 10px 26px}.brand-logo-svg{height:66px}.scanner-bar{align-items:stretch}.scanner-bar .api-key-box{flex:1 1 100%}.scanner-bar select{width:100%}}
+
     .bulk-actions.scan-modes{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:10px}
     .bulk-actions.ebay-modes{grid-template-columns:repeat(2,minmax(0,1fr))}
     @media(max-width:1000px){.bulk-actions.scan-modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -214,6 +270,9 @@
     .comp-pill:hover{background:rgba(61,220,132,.24);transform:none}
     .comp-link{color:#93c5fd;text-decoration:none;font-size:11.5px;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
     .comp-link:hover{border-color:#38bdf8;color:#fff}
+    .comp-entry{display:inline-flex;align-items:center;gap:4px;max-width:100%;flex-wrap:wrap}
+    .comp-copy-title{border:1px solid rgba(139,92,246,.42);background:rgba(139,92,246,.13);color:#c4b5fd;border-radius:6px;padding:3px 7px;font:600 10.5px var(--body);cursor:pointer;white-space:nowrap}
+    .comp-copy-title:hover{background:rgba(139,92,246,.25);border-color:#a78bfa;color:#fff}
     .set-check{display:inline-grid;place-items:center;width:15px;height:15px;margin-left:6px;border-radius:50%;font:700 10px/1 var(--body);vertical-align:middle;flex:0 0 auto;cursor:help}
     .set-check.confirmed{background:rgba(61,220,132,.16);color:#4ade80;border:1px solid rgba(61,220,132,.45)}
     .set-check.mismatch{background:rgba(255,92,108,.14);color:#ff8792;border:1px solid rgba(255,92,108,.45)}
@@ -309,30 +368,66 @@
       </nav>
     </header>
 
-    <section class="scanner-bar" aria-label="Scanner and eBay Comps">
-      <label class="field">Scanner
-        <select id="provider">
-          <option value="gemini">Gemini (default)</option>
-          <option value="groq">Groq Qwen 3.8 (beta)</option>
-        </select>
-      </label>
-      <div class="api-key-box">
-        <label class="field" for="apiKeyInput" id="apiKeyLabel">Gemini API key</label>
-        <input type="password" id="apiKeyInput" class="api-key-input" placeholder="Paste your Gemini key here" autocomplete="off">
+    <details class="settings-drawer" id="scannerSettings">
+      <summary><span class="settings-summary-icon">⚙</span><span><strong>Scanner &amp; API settings</strong><small>Scanner · cards per scan · eBay / photo URLs · Photo Order</small></span><span class="settings-chevron">⌄</span></summary>
+      <section class="scanner-bar" aria-label="Scanner and eBay Comps">
+        <label class="field">Scanner
+          <select id="provider">
+            <option value="gemini">Gemini (default)</option>
+            <option value="groq">Groq Qwen 3.8 (beta)</option>
+          </select>
+        </label>
+        <div class="api-key-box">
+          <label class="field" for="apiKeyInput" id="apiKeyLabel">Gemini API key</label>
+          <input type="password" id="apiKeyInput" class="api-key-input" placeholder="Paste your Gemini key here" autocomplete="off">
+        </div>
+        <span id="apiKeyStatus" class="api-key-meta">Required for card scanning</span>
+        <div class="api-key-box">
+          <label class="field" for="ebayProxyUrl">eBay Active Comps Worker URL</label>
+          <input type="text" id="ebayProxyUrl" value="https://ebay-ca-comps.nntn71.workers.dev" placeholder="https://your-worker.workers.dev" autocomplete="off">
+          <span class="api-key-meta">Used for eBay.ca active listing lookups.</span>
+        </div>
+        <label class="sandbox-toggle" title="Check only if your Worker holds Sandbox eBay keys">
+          <input type="checkbox" id="ebaySandbox">
+          <span>Sandbox</span>
+        </label>
+        <label class="field" for="scanBatchSize">Cards per scan
+          <select id="scanBatchSize">
+            <option value="3">3 cards</option>
+            <option value="4" selected>4 cards (default)</option>
+            <option value="5">5 cards</option>
+          </select>
+        </label>
+      </section>
+      <div class="settings-extra-row">
+        <div class="settings-photo-controls">
+          <label class="field">Photo Order
+            <select id="mode">
+              <option value="alt" selected>Alternating (F1, B1, F2, B2…)</option>
+              <option value="half">First Half Fronts, Second Half Backs</option>
+              <option value="book">Booklet / Outer-to-Inner</option>
+              <option value="combined">Side-by-Side Single Image (Split)</option>
+            </select>
+          </label>
+          <label class="field" id="splitWrap" hidden>Center Split (<span id="splitOut">50</span>%)
+            <input type="range" id="split" min="35" max="65" step="1" value="50">
+          </label>
+        </div>
+        <button type="button" id="showDescSettingsBtn">Edit listing description</button>
       </div>
-      <span id="apiKeyStatus" class="api-key-meta">Required for card scanning</span>
-      <div class="api-key-box">
-        <label class="field" for="ebayProxyUrl">eBay Active Comps Worker URL</label>
-        <input type="text" id="ebayProxyUrl" value="https://ebay-ca-comps.nntn71.workers.dev" placeholder="https://your-worker.workers.dev" autocomplete="off">
-        <span class="api-key-meta">Used for eBay.ca active listing lookups.</span>
+      <div class="settings-extra-row">
+        <div class="settings-photo-controls">
+          <label class="field">Cloudinary Cloud Name (photo hosting)
+            <input type="text" id="cloudName" placeholder="e.g. dxyz123ab" autocomplete="off">
+          </label>
+          <label class="field">Cloudinary Unsigned Upload Preset
+            <input type="text" id="uploadPreset" placeholder="e.g. card_sync" autocomplete="off">
+          </label>
+        </div>
       </div>
-      <label class="sandbox-toggle" title="Check only if your Worker holds Sandbox eBay keys">
-        <input type="checkbox" id="ebaySandbox">
-        <span>Sandbox</span>
-      </label>
-    </section>
+    </details>
 
-    <p class="muted" id="buildTag" style="margin:0;font-size:11px;text-align:right;">Build v19 · Front-only AI scanning · bulk scan + eBay.ca · improved drag & drop</p>
+    <p class="muted" id="buildTag" style="margin:0;font-size:10px;text-align:right;opacity:.7;">BETA LAYOUT · Compact workspace · Front-only AI scanning</p>
 
     <!-- SINGLES WORKFLOW -->
     <div id="singlesView" class="mode-view">
@@ -511,22 +606,11 @@
           </label>
           </div>
         </div>
-        <div class="group">
-          <h3>Photo hosting</h3>
-          <div class="fields">
-            <label class="field">Cloudinary Cloud Name (photo hosting)
-            <input type="text" id="cloudName" placeholder="e.g. dxyz123ab" autocomplete="off">
-          </label>
-            <label class="field">Cloudinary Unsigned Upload Preset
-            <input type="text" id="uploadPreset" placeholder="e.g. card_sync" autocomplete="off">
-          </label>
-          </div>
-        </div>
 
       </div>
 
       <!-- Shared Listing Description at Bottom -->
-      <div id="descSection" class="card">
+      <div id="descSection" class="card" hidden>
         <div class="row" style="justify-content:space-between; align-items:center;">
           <div>
             <h2>Shared Listing Description</h2>
@@ -539,12 +623,14 @@
           </div>
         </div>
 
-        <div id="descEditorWrap" hidden>
-          <textarea id="baseDescription" class="desc-box" aria-label="Shared Listing Description Text"></textarea>
-        </div>
+        <div class="desc-editor-preview">
+          <div id="descEditorWrap" hidden>
+            <textarea id="baseDescription" class="desc-box" aria-label="Shared Listing Description Text"></textarea>
+          </div>
 
-        <div id="descPreviewWrap">
-          <div id="descPreview" class="desc-preview-box"></div>
+          <div id="descPreviewWrap">
+            <div id="descPreview" class="desc-preview-box"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -559,28 +645,6 @@
       </div>
     </div>
 
-    <!-- DISCREET SETTINGS FOOTER -->
-    <section class="settings-footer-card" aria-label="Settings">
-      <div class="settings-footer-head">
-        <span>Settings</span>
-        <span class="muted">Photo sequence and split position</span>
-      </div>
-
-      <div class="row">
-        <label class="field">Photo Order
-          <select id="mode">
-            <option value="alt" selected>Alternating (F1, B1, F2, B2…)</option>
-            <option value="half">First Half Fronts, Second Half Backs</option>
-            <option value="book">Booklet / Outer-to-Inner</option>
-            <option value="combined">Side-by-Side Single Image (Split)</option>
-          </select>
-        </label>
-
-        <label class="field" id="splitWrap" hidden>Center Split (<span id="splitOut">50</span>%)
-          <input type="range" id="split" min="35" max="65" step="1" value="50">
-        </label>
-      </div>
-    </section>
     <footer style="text-align:center;font-size:12px;">
       <p class="muted">eBay.ca Seller Hub Draft CSV (Category 183454 • C:Game = Pokémon TCG) • <b>Version 5</b></p>
     </footer>
@@ -603,12 +667,35 @@
     const DESC_PREVIEW_OPEN_STORAGE = 'card_lot_pro_desc_preview_open_v1';
     const GEMINI_MODEL = 'gemini-3.6-flash';
     const GEMINI_BACKUP_MODEL = 'gemini-3.5-flash-lite';
-    const SCAN_TIMEOUT_MS = 45000;
+    const SCAN_TIMEOUT_MS = 45000; // Keep existing timeout for Groq.
+    const GEMINI_TIMEOUT_MS = 25000; // Stop a stalled Gemini request after 25 seconds.
     const EBAY_CATEGORY_INDIVIDUAL_CARDS = '183454';
     const MAX_TITLE_LEN = 80;
-    const BATCH_SIZE = 3;
+    const DEFAULT_BATCH_SIZE = 4;
+    const BATCH_SIZE_STORAGE = 'card_sync_scan_batch_size_v1';
     const GEMINI_PARALLEL = 1;
     const DESC_STORAGE = 'card_lot_pro_shared_desc_text_v1';
+
+    // User-selectable Gemini batch size (3, 4, or 5 cards per request).
+    const scanBatchSizeSelect = $('scanBatchSize');
+    if (scanBatchSizeSelect) {
+      let savedBatchSize = DEFAULT_BATCH_SIZE;
+      try {
+        const stored = Number(localStorage.getItem(BATCH_SIZE_STORAGE));
+        if ([3, 4, 5].includes(stored)) savedBatchSize = stored;
+      } catch (_) {}
+      scanBatchSizeSelect.value = String(savedBatchSize);
+      scanBatchSizeSelect.addEventListener('change', () => {
+        const value = Number(scanBatchSizeSelect.value);
+        if ([3, 4, 5].includes(value)) {
+          try { localStorage.setItem(BATCH_SIZE_STORAGE, String(value)); } catch (_) {}
+        }
+      });
+    }
+    const getScanBatchSize = () => {
+      const value = Number(scanBatchSizeSelect?.value || DEFAULT_BATCH_SIZE);
+      return [3, 4, 5].includes(value) ? value : DEFAULT_BATCH_SIZE;
+    };
 
     const CONDITION_OPTIONS = [
       { code: '400010', label: 'NM (400010)' },
@@ -722,12 +809,23 @@
         editBtn.classList.toggle('primary', isEditingDesc);
       }
 
-      const showPreviewBox = isPreviewVisible && !isEditingDesc;
+      const showPreviewBox = isPreviewVisible;
       if (previewWrap) previewWrap.hidden = !showPreviewBox;
       if (previewBtn) {
         previewBtn.disabled = isEditingDesc;
         previewBtn.textContent = isPreviewVisible ? 'Hide preview' : 'Show preview';
       }
+    }
+
+    const showDescSettingsBtn = $('showDescSettingsBtn');
+    if (showDescSettingsBtn) {
+      showDescSettingsBtn.onclick = () => {
+        const panel = $('descSection');
+        if (!panel) return;
+        panel.hidden = !panel.hidden;
+        showDescSettingsBtn.textContent = panel.hidden ? 'Edit listing description' : 'Hide listing description';
+        if (!panel.hidden) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      };
     }
 
     // Initialize editable shared description box & live preview
@@ -1139,6 +1237,11 @@
       t = String(t || '');
       const emoji = ($('titleEmoji') ? $('titleEmoji').value : '').trim();
       if (emoji) t = t.split(emoji).join('');
+      // A Normal finish is the standard non-holo treatment: never spend title
+      // characters advertising it, including in an older or manually edited title.
+      if (effectiveFinish(card) === 'normal') {
+        t = t.replace(/\bnon[-\s]?holo(?:foil)?\b/gi, '');
+      }
       t = t.replace(/\s{2,}/g, ' ').trim();
       const name = card && card.name ? String(card.name).trim() : '';
       if (emoji && name) {
@@ -1166,7 +1269,8 @@
 
     function finishTitleText(card) {
       const finish = effectiveFinish(card);
-      return finish === 'normal' ? 'Non-Holo' : finish === 'reverse-holo' ? 'Reverse Holo' : finish === 'holo' ? 'Holo' : '';
+      // Normal / Non-Holo is the default finish, so omit it from the eBay title.
+      return finish === 'reverse-holo' ? 'Reverse Holo' : finish === 'holo' ? 'Holo' : '';
     }
 
     const FINISH_NAMES = { 'normal': 'Normal', 'holo': 'Holo', 'reverse-holo': 'Rev Holo' };
@@ -1424,7 +1528,7 @@
           mid,
           high,
           currency,
-          items: items.slice(0, 4),
+          items: items.slice(0, 5),
           error: null
         };
       } catch (err) {
@@ -1779,18 +1883,39 @@
                 title: `Set listing price to the highest active ${marketLabel} price`, onclick: () => applyPrice(c.high)
               }));
             }
-            (c.items || []).forEach(item => {
-              if (!item.itemWebUrl) return;
-              const shortTitle = item.title.length > 36 ? item.title.slice(0, 35) + '…' : item.title;
-              const link = el('a', 'comp-link', {
-                href: item.itemWebUrl, target: '_blank', rel: 'noopener noreferrer',
-                textContent: `$${Number(item.price).toFixed(2)} · ${shortTitle}`
-              });
-              link.onpointerenter = e => { if (e.pointerType === 'mouse') showCompPreview(link, item, card); };
-              link.onpointerleave = hideCompPreview;
-              link.onfocus = () => { if (link.matches(':focus-visible')) showCompPreview(link, item, card); };
-              link.onblur = hideCompPreview;
-              bar.append(link);
+            (c.items || []).slice(0, 5).forEach(item => {
+              const compGroup = el('span', 'comp-entry');
+              if (item.itemWebUrl) {
+                const shortTitle = String(item.title || '').length > 36 ? String(item.title).slice(0, 35) + '…' : String(item.title || 'View listing');
+                const link = el('a', 'comp-link', {
+                  href: item.itemWebUrl, target: '_blank', rel: 'noopener noreferrer',
+                  textContent: `$${Number(item.price).toFixed(2)} · ${shortTitle}`
+                });
+                link.onpointerenter = e => { if (e.pointerType === 'mouse') showCompPreview(link, item, card); };
+                link.onpointerleave = hideCompPreview;
+                link.onfocus = () => { if (link.matches(':focus-visible')) showCompPreview(link, item, card); };
+                link.onblur = hideCompPreview;
+                compGroup.append(link);
+              }
+              if (item.title) {
+                compGroup.append(el('button', 'comp-copy-title', {
+                  type: 'button', textContent: 'Copy title', title: 'Copy this comp title into the eBay title field and clipboard',
+                  onclick: () => {
+                    const exactTitle = String(item.title).trim();
+                    const listingTitle = exactTitle.slice(0, MAX_TITLE_LEN);
+                    card.title = listingTitle;
+                    titleIn.value = listingTitle;
+                    updateBadge();
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                      navigator.clipboard.writeText(listingTitle).catch(() => {});
+                    }
+                    say(exactTitle.length > MAX_TITLE_LEN
+                      ? `Comp title copied into the eBay title field (trimmed to ${MAX_TITLE_LEN} characters).`
+                      : 'Comp title copied into the eBay title field and clipboard.');
+                  }
+                }));
+              }
+              bar.append(compGroup);
             });
           }
           bar.append(el('button', 'mini-btn', {
@@ -1852,41 +1977,77 @@
     const scanAborts = new Set();
     const abortAll = () => scanAborts.forEach(c => c.abort());
     async function fetchGemini(options) {
-      const plan = [GEMINI_MODEL, GEMINI_MODEL, GEMINI_BACKUP_MODEL, GEMINI_BACKUP_MODEL];
-      let lastError = new Error('Scan failed');
+      // Three total attempts: primary model once, then the backup model twice.
+      // Retry only transient overload, rate-limit, server, network, and timeout errors.
+      const plan = [GEMINI_MODEL, GEMINI_BACKUP_MODEL, GEMINI_BACKUP_MODEL];
+      const retryDelays = [1500, 3000];
+      let lastError = new Error('Gemini scan failed');
+
       for (let i = 0; i < plan.length; i++) {
         if (cancelScan) break;
         const model = plan[i];
         if (i > 0) {
-          say(`${lastError.message} Trying ${model === GEMINI_BACKUP_MODEL ? 'the backup model' : 'again'} (${i + 1} of ${plan.length})…`, true);
-          await new Promise(r => setTimeout(r, 2000));
+          const waitMs = retryDelays[i - 1];
+          say(`${lastError.message} Retrying in ${Math.ceil(waitMs / 1000)}s (${i + 1} of ${plan.length})…`, true);
+          await new Promise(resolve => setTimeout(resolve, waitMs));
           if (cancelScan) break;
         }
-        const ctl = new AbortController(); scanAborts.add(ctl);
+
+        const ctl = new AbortController();
+        scanAborts.add(ctl);
         let timedOut = false;
-        const timer = setTimeout(() => { timedOut = true; ctl.abort(); }, SCAN_TIMEOUT_MS);
+        const timer = setTimeout(() => { timedOut = true; ctl.abort(); }, GEMINI_TIMEOUT_MS);
         try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { ...options, signal: ctl.signal });
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+            ...options,
+            signal: ctl.signal
+          });
+
           if (res.ok) return await res.json();
+
           const err = await res.json().catch(() => null);
-          if (res.status === 400 && /thinking/i.test(err?.error?.message || '') && /thinkingConfig/.test(options.body)) {
-            const b = JSON.parse(options.body); delete b.generationConfig.thinkingConfig; options = { ...options, body: JSON.stringify(b) };
-            i--; continue;
+          const message = err?.error?.message || `HTTP ${res.status}`;
+
+          // Compatibility fallback: retry the same request without thinkingConfig.
+          if (res.status === 400 && /thinking/i.test(message) && /thinkingConfig/.test(options.body)) {
+            const body = JSON.parse(options.body);
+            if (body.generationConfig) delete body.generationConfig.thinkingConfig;
+            options = { ...options, body: JSON.stringify(body) };
+            i--;
+            continue;
           }
-          if (res.status !== 429 && res.status !== 404 && res.status < 500) {
-            throw new Error(err?.error?.message || `HTTP ${res.status}`);
+
+          // Some 429 responses mean the project has exhausted its quota; retries
+          // cannot fix that, so report it immediately instead of waiting/retrying.
+          const quotaExhausted = res.status === 429 && /quota|billing|limit:\s*0|exceeded.*quota/i.test(message);
+          const transientStatus = [408, 429, 500, 502, 503, 504].includes(res.status);
+          if (!transientStatus || quotaExhausted) {
+            throw new Error(`Gemini error (${res.status}): ${message}`);
           }
-          lastError = new Error(res.status === 429 || res.status === 503 ? 'Gemini is busy.' : (err?.error?.message || `HTTP ${res.status}`));
+
+          lastError = new Error(res.status === 429 || res.status === 503
+            ? 'Gemini is temporarily busy or rate-limited.'
+            : `Gemini server error (${res.status}).`);
         } catch (err) {
           if (cancelScan) break;
-          if (!timedOut) throw err;
-          lastError = new Error(`No answer after ${SCAN_TIMEOUT_MS / 1000}s.`);
+          if (timedOut) {
+            lastError = new Error(`Gemini did not respond within ${GEMINI_TIMEOUT_MS / 1000}s.`);
+          } else if (err instanceof TypeError || err?.name === 'NetworkError') {
+            // Browser fetch network failures are commonly transient.
+            lastError = new Error(`Temporary Gemini network error: ${err.message || 'connection failed'}`);
+          } else {
+            // Invalid API key, malformed request, permission/model errors, etc.
+            // are not improved by retrying, so stop immediately.
+            throw err;
+          }
         } finally {
-          clearTimeout(timer); scanAborts.delete(ctl);
+          clearTimeout(timer);
+          scanAborts.delete(ctl);
         }
       }
+
       if (cancelScan) throw new Error('Scan stopped.');
-      throw new Error(`${lastError.message} Both models failed, so wait a few minutes and press Scan again.`);
+      throw new Error(`${lastError.message} Gemini was tried 3 times. Check your connection or try again shortly.`);
     }
 
     async function scanBatchGroq(batchIndices, apiKey) {
@@ -2230,7 +2391,8 @@
 
       try {
         const groq = provider() === 'groq';
-        const bs = groq ? 1 : BATCH_SIZE;
+        // Groq currently scans one card per request; Gemini uses the selected batch size.
+        const bs = groq ? 1 : getScanBatchSize();
         const chunks = [];
         for (let i = 0; i < indices.length; i += bs) chunks.push(indices.slice(i, i + bs));
         let next = 0, done = 0, failure = null;
