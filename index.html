@@ -1977,22 +1977,41 @@
     const scanAborts = new Set();
     const abortAll = () => scanAborts.forEach(c => c.abort());
     async function fetchGemini(options) {
-      // Three total attempts: primary model once, then the backup model twice.
-      // Retry only transient overload, rate-limit, server, network, and timeout errors.
+      // Keep requests serial and bounded. A retry switches to the backup model,
+      // but quota/billing errors stop immediately instead of burning more calls.
       const plan = [GEMINI_MODEL, GEMINI_BACKUP_MODEL, GEMINI_BACKUP_MODEL];
-      const retryDelays = [1500, 3000];
+      const MAX_RETRY_WAIT_MS = 20000;
       let lastError = new Error('Gemini scan failed');
+
+      const parseDelayMs = value => {
+        if (!value) return 0;
+        const v = String(value).trim();
+        if (/^\d+(\.\d+)?$/.test(v)) return Number(v) * 1000;
+        const seconds = v.match(/^(\d+(?:\.\d+)?)s$/i);
+        if (seconds) return Number(seconds[1]) * 1000;
+        const dateMs = Date.parse(v);
+        return Number.isFinite(dateMs) ? Math.max(0, dateMs - Date.now()) : 0;
+      };
+      const retryInfoMs = err => {
+        const details = err?.error?.details || [];
+        const info = details.find(d => /RetryInfo/i.test(d['@type'] || ''));
+        return parseDelayMs(info?.retryDelay);
+      };
+      const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
       for (let i = 0; i < plan.length; i++) {
         if (cancelScan) break;
-        const model = plan[i];
         if (i > 0) {
-          const waitMs = retryDelays[i - 1];
+          const waitMs = lastError.waitMs || (lastError.status === 429 ? (i === 1 ? 8000 : 15000) : (i === 1 ? 2000 : 5000));
+          if (waitMs > MAX_RETRY_WAIT_MS) {
+            throw new Error(`${lastError.message} Google recommends waiting about ${Math.ceil(waitMs / 1000)} seconds. No rapid retry was made; wait and start the scan again.`);
+          }
           say(`${lastError.message} Retrying in ${Math.ceil(waitMs / 1000)}s (${i + 1} of ${plan.length})…`, true);
-          await new Promise(resolve => setTimeout(resolve, waitMs));
+          await sleep(waitMs);
           if (cancelScan) break;
         }
 
+        const model = plan[i];
         const ctl = new AbortController();
         scanAborts.add(ctl);
         let timedOut = false;
@@ -2007,8 +2026,12 @@
 
           const err = await res.json().catch(() => null);
           const message = err?.error?.message || `HTTP ${res.status}`;
+          const detailsText = JSON.stringify(err?.error?.details || []);
+          const reasonText = `${message} ${detailsText}`;
+          const lower = reasonText.toLowerCase();
 
-          // Compatibility fallback: retry the same request without thinkingConfig.
+          // Compatibility fallback for older model/API handling: remove unsupported
+          // thinkingConfig once, without consuming a retry attempt.
           if (res.status === 400 && /thinking/i.test(message) && /thinkingConfig/.test(options.body)) {
             const body = JSON.parse(options.body);
             if (body.generationConfig) delete body.generationConfig.thinkingConfig;
@@ -2017,27 +2040,33 @@
             continue;
           }
 
-          // Some 429 responses mean the project has exhausted its quota; retries
-          // cannot fix that, so report it immediately instead of waiting/retrying.
-          const quotaExhausted = res.status === 429 && /quota|billing|limit:\s*0|exceeded.*quota/i.test(message);
-          const transientStatus = [408, 429, 500, 502, 503, 504].includes(res.status);
-          if (!transientStatus || quotaExhausted) {
+          const quotaExhausted = /quota|billing|limit:\s*0|daily limit|per.?day|resource_exhausted/i.test(lower)
+            && !/per.?minute|requests per minute|rate.?limit|too many requests/i.test(lower);
+          if (res.status === 429) {
+            const clearlyRateLimited = /rate.?limit|too many requests|requests per minute|per.?minute|resource has been exhausted.*(requests|tokens)/i.test(reasonText);
+            if (quotaExhausted || !clearlyRateLimited) {
+              throw new Error(`Gemini quota/rate error (429): ${message}. Check AI Studio quota and billing; this error was not retried.`);
+            }
+          } else if (![408, 500, 502, 503, 504].includes(res.status)) {
             throw new Error(`Gemini error (${res.status}): ${message}`);
           }
 
-          lastError = new Error(res.status === 429 || res.status === 503
-            ? 'Gemini is temporarily busy or rate-limited.'
-            : `Gemini server error (${res.status}).`);
+          lastError = new Error(res.status === 429
+            ? 'Gemini rate limit reached.'
+            : `Gemini temporarily unavailable (${res.status}).`);
+          lastError.status = res.status;
+          const headerDelay = parseDelayMs(res.headers.get('retry-after'));
+          const googleDelay = retryInfoMs(err);
+          lastError.waitMs = Math.max(headerDelay, googleDelay);
         } catch (err) {
           if (cancelScan) break;
           if (timedOut) {
-            lastError = new Error(`Gemini did not respond within ${GEMINI_TIMEOUT_MS / 1000}s.`);
+            lastError = new Error(`Gemini timed out after ${GEMINI_TIMEOUT_MS / 1000}s.`);
+            lastError.status = 408;
           } else if (err instanceof TypeError || err?.name === 'NetworkError') {
-            // Browser fetch network failures are commonly transient.
             lastError = new Error(`Temporary Gemini network error: ${err.message || 'connection failed'}`);
+            lastError.status = 0;
           } else {
-            // Invalid API key, malformed request, permission/model errors, etc.
-            // are not improved by retrying, so stop immediately.
             throw err;
           }
         } finally {
@@ -2047,7 +2076,7 @@
       }
 
       if (cancelScan) throw new Error('Scan stopped.');
-      throw new Error(`${lastError.message} Gemini was tried 3 times. Check your connection or try again shortly.`);
+      throw new Error(`${lastError.message} Gemini was tried up to 3 times. If this persists, wait briefly and try a smaller batch.`);
     }
 
     async function scanBatchGroq(batchIndices, apiKey) {
