@@ -1527,12 +1527,25 @@
           reqUrl.searchParams.set('sandbox', sandbox);
           reqUrl.searchParams.set('marketplace', marketplace);
 
-          const res = await fetch(reqUrl.toString());
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok) {
-            throw new Error(data.error || `HTTP ${res.status}`);
+          let lastErr = null;
+          for (let attempt = 0; attempt < 3; attempt++) {
+            try {
+              const res = await fetchT(reqUrl.toString(), {}, 20000);
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok) {
+                const e = new Error(data.error || `HTTP ${res.status}`);
+                e.status = res.status;
+                throw e;
+              }
+              return filterComps(Array.isArray(data.items) ? data.items : [], card);
+            } catch (e) {
+              lastErr = e;
+              const retryable = !e.status || e.status >= 500 || e.status === 429;
+              if (!retryable || attempt === 2) break;
+              await new Promise(r => setTimeout(r, 1200 * (attempt + 1)));
+            }
           }
-          return filterComps(Array.isArray(data.items) ? data.items : [], card);
+          throw lastErr;
         };
 
         let usedQuery = q;
@@ -2018,6 +2031,20 @@
       };
     }
 
+    // fetch that can never hang: aborts after `ms`, and the timer also covers reading the body.
+    function fetchT(url, opts = {}, ms = 12000) {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), ms);
+      return fetch(url, { ...opts, signal: ctl.signal }).then(res => {
+        const origJson = res.json.bind(res);
+        res.json = () => origJson().finally(() => clearTimeout(t));
+        return res;
+      }).catch(e => {
+        clearTimeout(t);
+        if (e && e.name === 'AbortError') throw new Error(`No answer after ${Math.round(ms / 1000)}s`);
+        throw e;
+      });
+    }
     const scanAborts = new Set();
     const abortAll = () => scanAborts.forEach(c => c.abort());
     async function fetchGemini(options) {
@@ -2244,7 +2271,7 @@
       const task = (async () => {
         try {
           const params = new URLSearchParams({ name: `eq:${cleanName}`, localId: `eq:${parsedNumber.localId}` });
-          let res = await fetch(`https://api.tcgdex.net/v2/en/cards?${params.toString()}`);
+          let res = await fetchT(`https://api.tcgdex.net/v2/en/cards?${params.toString()}`);
           if (!res.ok) throw new Error(`TCGdex HTTP ${res.status}`);
           let candidates = await res.json();
           if (!Array.isArray(candidates)) candidates = [];
@@ -2252,7 +2279,7 @@
           // then enforce exact name and local number locally before considering a result.
           if (!candidates.length) {
             const fallback = new URLSearchParams({ name: cleanName, localId: parsedNumber.localId });
-            res = await fetch(`https://api.tcgdex.net/v2/en/cards?${fallback.toString()}`);
+            res = await fetchT(`https://api.tcgdex.net/v2/en/cards?${fallback.toString()}`);
             if (!res.ok) throw new Error(`TCGdex HTTP ${res.status}`);
             const rows = await res.json();
             candidates = Array.isArray(rows) ? rows : [];
@@ -2269,7 +2296,7 @@
           for (const setId of setIds) {
             let setData = tcgdexSetCache.get(setId);
             if (!setData) {
-              const setRes = await fetch(`https://api.tcgdex.net/v2/en/sets/${encodeURIComponent(setId)}`);
+              const setRes = await fetchT(`https://api.tcgdex.net/v2/en/sets/${encodeURIComponent(setId)}`);
               if (!setRes.ok) continue;
               setData = await setRes.json();
               tcgdexSetCache.set(setId, setData);
@@ -2371,6 +2398,8 @@
 
     const SCAN_BUTTON_IDS = ['scanAll', 'scanAllNormal', 'scanAllHolo', 'scanAllRev', 'scanAllCa', 'scanEbayCaOnly'];
     let activeScanBtn = null;
+    let userStopped = false;
+    let lastScanFailed = [];
     let activeScanLabel = '';
     function setScanButtonLabel(text) {
       const t = activeScanBtn && activeScanBtn.querySelector('.action-title');
@@ -2380,6 +2409,7 @@
     // preset: 'auto', 'normal', 'holo', 'reverse-holo', or null for a single-row scan.
     async function scanCards(indices, preset = null, btnId = null) {
       if (busy) {
+        userStopped = true;
         cancelScan = true;
         abortAll();
         setScanButtonLabel('Stopping…');
@@ -2389,6 +2419,8 @@
 
       busy = true;
       cancelScan = false;
+      userStopped = false;
+      lastScanFailed = [];
       $('status').textContent = '';
       updateScanProgress(0, indices.length, 'Preparing your cards…');
       const fixedFinish = ['normal', 'holo', 'reverse-holo'].includes(preset) ? preset : '';
@@ -2405,7 +2437,8 @@
         const bs = groq ? 1 : getScanBatchSize();
         const chunks = [];
         for (let i = 0; i < indices.length; i += bs) chunks.push(indices.slice(i, i + bs));
-        let next = 0, done = 0, failure = null;
+        let next = 0, done = 0, failure = null, lastErr = null;
+        const failedIdx = [];
         const worker = async () => {
           while (next < chunks.length && !cancelScan && !failure) {
             const chunk = chunks[next++];
@@ -2471,7 +2504,14 @@
               done += chunk.length;
               updateScanProgress(done, indices.length, done === indices.length ? 'All cards processed!' : 'Card fronts processed');
             } catch (e) {
-              if (!failure) { failure = e; abortAll(); }
+              if (cancelScan) { /* stopped by the user */ }
+              else if (/api key|permission|unauthori|forbidden|billing|quota/i.test(e && e.message || '')) { if (!failure) { failure = e; abortAll(); } }
+              else {
+                // One bad batch must not kill the whole run: note it and carry on with the next batch.
+                lastErr = e;
+                failedIdx.push(...chunk);
+                say(`Batch ${Math.min(chunks.length, next)} failed (${e && e.message || 'unknown error'}). Continuing with the next batch…`, true);
+              }
             } finally {
               chunk.forEach(k => scanningIndices.delete(k));
               renderTable();
@@ -2479,8 +2519,14 @@
           }
         };
         await Promise.all(Array.from({ length: groq ? 1 : GEMINI_PARALLEL }, worker));
+        lastScanFailed = failedIdx.slice();
         if (failure) throw failure;
+        if (!cancelScan && !done && lastErr) throw lastErr;
         if (cancelScan) { updateScanProgress(done, indices.length, 'Scan stopped'); say('Scan stopped.'); }
+        else if (failedIdx.length) {
+          updateScanProgress(done, indices.length, `Scanned ${done} of ${indices.length}`);
+          say(`Scanned ${done} of ${indices.length} cards. Card${failedIdx.length === 1 ? '' : 's'} ${failedIdx.map(i => i + 1).sort((a, b) => a - b).join(', ')} failed: press Scan on ${failedIdx.length === 1 ? 'that row' : 'those rows'} to retry.`, true);
+        }
         else { updateScanProgress(indices.length, indices.length, 'Scan complete! Review your cards below.'); say(`Done scanning ${indices.length} card${indices.length === 1 ? '' : 's'}. Review details above before exporting.`); }
         return !cancelScan;
       } catch (err) {
@@ -2500,22 +2546,52 @@
       }
     }
 
+    let compsRunning = false, compsCancel = false;
     async function scanAllThenMarketplace(marketplace) {
+      const btn = $('scanAllCa');
+      const titleEl = btn && btn.querySelector('.action-title');
+      // Second click while running = Stop (works during the scan phase and during the eBay phase).
+      if (compsRunning) { compsCancel = true; if (titleEl) titleEl.textContent = 'Stopping…'; return; }
+      if (busy) { await scanCards([], 'auto', 'scanAllCa'); return; }
       if (!cards.length) { say('Add card photos before starting a bulk scan.', true); return; }
-      const ok = await scanCards(cards.map((_, i) => i), 'auto', 'scanAllCa');
-      if (!ok) return;
+
       const marketLabel = marketplace === 'EBAY_US' ? 'eBay.com' : 'eBay.ca';
-      const targets = cards.map((card, idx) => ({ card, idx })).filter(x => buildEbayQuery(x.card));
-      if (!targets.length) { say(`Cards scanned, but there are no card names or titles to search on ${marketLabel}.`, true); return; }
-      for (let i = 0; i < targets.length; i++) {
-        if (cancelScan) break;
-        const { idx } = targets[i];
-        say(`Checking ${marketLabel}: card ${i + 1} of ${targets.length}…`);
-        await fetchEbayActiveComps(idx, marketplace);
-        // A short pause keeps bulk lookups gentle on the Worker and marketplace API.
-        if (i < targets.length - 1) await new Promise(resolve => setTimeout(resolve, 650));
+      const ok = await scanCards(cards.map((_, i) => i), 'auto', 'scanAllCa');
+      if (!ok || userStopped) return;
+
+      // Only cards that scanned successfully (have a verified query) go on to eBay.
+      const targets = [], skipped = [];
+      const failedScan = new Set(lastScanFailed);
+      cards.forEach((card, idx) => { if (!failedScan.has(idx) && buildEbayQuery(card)) targets.push(card); else skipped.push(idx + 1); });
+      if (!targets.length) { say(`Cards scanned, but none have a verified name and set to search on ${marketLabel}. Check the Set fields, then use Scan eBay.ca Only.`, true); return; }
+
+      compsRunning = true; compsCancel = false;
+      const prevLabel = titleEl ? titleEl.textContent : '';
+      if (titleEl) titleEl.textContent = `Stop ${marketLabel} lookups`;
+      [...SCAN_BUTTON_IDS, 'stampedBatch'].forEach(id => { if ($(id) && id !== 'scanAllCa') $(id).disabled = true; });
+      let good = 0, bad = 0, checked = 0;
+      try {
+        for (let i = 0; i < targets.length; i++) {
+          if (compsCancel) break;
+          const card = targets[i];
+          const idx = cards.indexOf(card);
+          if (idx < 0) continue;
+          updateScanProgress(i, targets.length, `${marketLabel}: card ${i + 1} of ${targets.length}…`);
+          say(`Checking ${marketLabel}: card ${i + 1} of ${targets.length}…`);
+          await fetchEbayActiveComps(idx, marketplace);
+          checked++;
+          const r = card.ebayCompsByMarket && card.ebayCompsByMarket[marketplace];
+          if (r && !r.error) good++; else bad++;
+          if (i < targets.length - 1 && !compsCancel) await new Promise(resolve => setTimeout(resolve, 650));
+        }
+      } finally {
+        compsRunning = false;
+        if (titleEl) titleEl.textContent = prevLabel;
+        [...SCAN_BUTTON_IDS, 'stampedBatch'].forEach(id => { if ($(id)) $(id).disabled = false; });
+        updateScanProgress(checked, targets.length, compsCancel ? `${marketLabel} lookups stopped` : `${marketLabel} lookups complete`);
       }
-      say(`Finished: scanned ${cards.length} cards and checked ${targets.length} cards on ${marketLabel}.`);
+      say(`${compsCancel ? 'Stopped' : 'Finished'}: scanned ${cards.length - lastScanFailed.length} of ${cards.length} cards; ${marketLabel} prices found for ${good}${bad ? `, ${bad} lookup${bad === 1 ? '' : 's'} failed (use the eBay.ca button on those cards to retry)` : ''}${skipped.length ? `. Skipped card${skipped.length === 1 ? '' : 's'} ${skipped.join(', ')} (failed scan or no verified set)` : ''}.`, !!(bad || skipped.length));
+      compsCancel = false;
     }
 
     async function scanEbayCaOnly() {
