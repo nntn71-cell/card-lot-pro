@@ -250,6 +250,9 @@
     .tile .mini-btn.primary{background:#2b211f;border:1px solid #d9482a;color:#fff}
     .tile .mini-btn.primary:hover:not(:disabled){background:#3a2724;border-color:#ff6a48;filter:none;box-shadow:none}
 
+    .tile .mini-btn.stop{background:#4a1d22;border-color:#ff4d5e;color:#ffb3ba}
+    .tile .mini-btn.stop:hover:not(:disabled){background:#5d242b;border-color:#ff7a86}
+
     /* result panels inside a card */
     .variant-result{width:auto;min-width:0;overflow-wrap:anywhere;white-space:normal;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--tile-input);font-size:11px;line-height:1.4;color:var(--fg);max-height:130px;overflow:auto}
     .variant-result strong{color:#c9baff}
@@ -276,7 +279,14 @@
 
     /* ===== Overlays ===== */
     #zoom{position:fixed;inset:0;background:rgba(0,0,0,.93);display:grid;place-items:center;padding:20px;z-index:9;cursor:zoom-out}
-    #zoom canvas{max-width:100%;max-height:92vh;border-radius:12px}
+    #zoom{grid-template-rows:1fr}
+    #zoom .zoom-holder{display:grid;place-items:center;max-width:100%;max-height:100%}
+    #zoom canvas{max-width:100%;max-height:88vh;border-radius:12px}
+    #zoom .zoom-label{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.12);backdrop-filter:blur(6px);color:#fff;font:600 13px var(--body);pointer-events:none;white-space:nowrap}
+    #zoom .zoom-arrow{position:fixed;top:50%;transform:translateY(-50%);width:46px;height:64px;padding:0;border-radius:12px;font-size:36px;line-height:1;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;cursor:pointer}
+    #zoom .zoom-arrow:hover{background:rgba(255,255,255,.25);transform:translateY(-50%)}
+    #zoom .zoom-arrow.prev{left:14px}
+    #zoom .zoom-arrow.next{right:14px}
     #finishCheck{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
     #finishCheck canvas{max-width:100%;max-height:72vh;min-height:0;border-radius:12px}
     #finishCheck p{font-size:15px;font-weight:600}
@@ -1493,6 +1503,7 @@
       return kept;
     }
 
+    const compStops = new Map();
     async function fetchEbayActiveComps(idx, marketplace = 'EBAY_CA') {
       const card = cards[idx];
       if (!card || fetchingCompsIndices.has(idx)) return;
@@ -1515,6 +1526,8 @@
       }
 
       const condAtStart = card.condCode;
+      const stopCtl = new AbortController();
+      compStops.set(idx, stopCtl);
       fetchingCompsIndices.add(idx);
       renderTable();
 
@@ -1530,7 +1543,7 @@
           let lastErr = null;
           for (let attempt = 0; attempt < 3; attempt++) {
             try {
-              const res = await fetchT(reqUrl.toString(), {}, 20000);
+              const res = await fetchT(reqUrl.toString(), { signal: stopCtl.signal }, 20000);
               const data = await res.json().catch(() => ({}));
               if (!res.ok) {
                 const e = new Error(data.error || `HTTP ${res.status}`);
@@ -1540,9 +1553,13 @@
               return filterComps(Array.isArray(data.items) ? data.items : [], card);
             } catch (e) {
               lastErr = e;
-              const retryable = !e.status || e.status >= 500 || e.status === 429;
+              const retryable = !stopCtl.signal.aborted && (!e.status || e.status >= 500 || e.status === 429);
               if (!retryable || attempt === 2) break;
-              await new Promise(r => setTimeout(r, 1200 * (attempt + 1)));
+              await new Promise(r => {
+                const t = setTimeout(r, 1200 * (attempt + 1));
+                stopCtl.signal.addEventListener('abort', () => { clearTimeout(t); r(); }, { once: true });
+              });
+              if (stopCtl.signal.aborted) throw new Error('Stopped');
             }
           }
           throw lastErr;
@@ -1579,6 +1596,9 @@
         // Default the price to the eBay.ca Mid, unless a price was chosen by hand.
         if (marketplace === 'EBAY_CA' && currency === 'CAD' && mid > 0 && !card.priceManual && card.condCode === condAtStart) card.price = mid;
       } catch (err) {
+        if (stopCtl.signal.aborted) {
+          say(`eBay lookup stopped for card ${idx + 1}.`);
+        } else {
         card.ebayCompsByMarket = card.ebayCompsByMarket || {};
         card.ebayCompsByMarket[marketplace] = {
           marketplace,
@@ -1590,7 +1610,9 @@
           items: [],
           error: err.message || 'Lookup failed'
         };
+        }
       } finally {
+        compStops.delete(idx);
         if (card.condCode !== condAtStart && card.ebayCompsByMarket) delete card.ebayCompsByMarket[marketplace];
         fetchingCompsIndices.delete(idx);
         renderTable();
@@ -1684,7 +1706,11 @@
             const t = createCanvas(canvas.width * scale, canvas.height * scale);
             t.getContext('2d').drawImage(canvas, 0, 0, t.width, t.height);
             t.title = `Enlarge ${side}`;
-            t.onclick = () => (side === 'front' && finishFlagged(card)) ? showFinishCheck(card) : showZoom(canvas);
+            t.onclick = () => {
+              if (side === 'front' && finishFlagged(card)) return showFinishCheck(card);
+              const pair = [front && { canvas: front, label: 'Front' }, back && { canvas: back, label: 'Back' }].filter(Boolean);
+              showZoom(pair, Math.max(0, pair.findIndex(x => x.label.toLowerCase() === side)));
+            };
             const rot = button('↻', 'mini-btn', rotate);
             rot.title = `Rotate ${side} 90°`;
             box.append(t);
@@ -1868,14 +1894,25 @@
         );
 
         const actions = el('div', 'row');
-        const scanBtn = button(scanningIndices.has(idx) ? 'Scanning…' : 'Scan', 'mini-btn primary', () => scanCards([idx]));
-        scanBtn.disabled = busy;
-        const ebayBtn = button(fetchingCompsIndices.has(idx) ? 'Checking…' : 'eBay.ca', 'mini-btn ebay-btn', () => fetchEbayActiveComps(idx, 'EBAY_CA'));
-        ebayBtn.disabled = fetchingCompsIndices.has(idx);
-        ebayBtn.title = 'Fetch current active listing prices on eBay.ca';
+        const scanning = scanningIndices.has(idx);
+        const scanBtn = button(scanning ? '■ Stop' : 'Scan', 'mini-btn primary' + (scanning ? ' stop' : ''), () => scanCards([idx]));
+        scanBtn.disabled = busy && !scanning;
+        if (scanning) scanBtn.title = 'Stop this scan';
+        const checking = fetchingCompsIndices.has(idx);
+        const ebayBtn = button(checking ? '■ Stop' : 'eBay.ca', 'mini-btn ebay-btn' + (checking ? ' stop' : ''), () => {
+          if (fetchingCompsIndices.has(idx)) { const c = compStops.get(idx); if (c) c.abort(); }
+          else fetchEbayActiveComps(idx, 'EBAY_CA');
+        });
+        ebayBtn.title = checking ? 'Stop this eBay.ca lookup' : 'Fetch current active listing prices on eBay.ca';
+        const symbolRunning = symbolScanningIndices.has(idx);
+        const symbolBtn = button(symbolRunning ? '■ Stop' : 'Full Card Scan', 'mini-btn symbol-scan' + (symbolRunning ? ' stop' : ''), () => {
+          if (symbolScanBusy.has(idx)) { cancelScan = true; abortAll(); }
+          else scanSymbolVariant(idx);
+        });
+        if (symbolRunning) symbolBtn.title = 'Stop this Full Card Scan';
         actions.append(
           scanBtn,
-          button(symbolScanningIndices.has(idx) ? 'Scanning…' : 'Full Card Scan', 'mini-btn symbol-scan', () => scanSymbolVariant(idx)),
+          symbolBtn,
           ebayBtn,
           button('Swap', 'mini-btn', () => { card.swapped = !card.swapped; renderTable(); }),
           button('Delete', 'mini-btn danger', () => {
@@ -1987,12 +2024,46 @@
       });
     }
 
-    function showZoom(source) {
+    // Zoom viewer. `source` is a canvas, or a list of {canvas, label} (e.g. front + back).
+    // Left / Right arrow keys (or the on-screen arrows) flip between them, Esc closes.
+    function showZoom(source, startIndex = 0) {
+      document.getElementById('zoom')?.remove();
+      const list = (Array.isArray(source) ? source : [{ canvas: source, label: '' }]).filter(x => x && x.canvas);
+      if (!list.length) return;
+      let i = Math.max(0, Math.min(startIndex, list.length - 1));
       const overlay = Object.assign(document.createElement('div'), { id: 'zoom' });
-      const c = createCanvas(source.width, source.height);
-      c.getContext('2d').drawImage(source, 0, 0);
-      overlay.append(c);
-      overlay.onclick = () => overlay.remove();
+      const holder = document.createElement('div');
+      holder.className = 'zoom-holder';
+      const label = document.createElement('div');
+      label.className = 'zoom-label';
+      const mkArrow = (dir, text) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = `zoom-arrow ${dir}`; b.textContent = text;
+        b.setAttribute('aria-label', dir === 'prev' ? 'Previous photo' : 'Next photo');
+        b.onclick = e => { e.stopPropagation(); step(dir === 'prev' ? -1 : 1); };
+        return b;
+      };
+      const prev = mkArrow('prev', '‹'), next = mkArrow('next', '›');
+      const draw = () => {
+        const src = list[i].canvas;
+        const c = createCanvas(src.width, src.height);
+        c.getContext('2d').drawImage(src, 0, 0);
+        holder.replaceChildren(c);
+        label.textContent = list.length > 1 ? `${list[i].label || `Photo ${i + 1}`}  ·  ${i + 1}/${list.length}  ·  ← → to switch` : (list[0].label || '');
+        label.hidden = !label.textContent;
+        prev.hidden = next.hidden = list.length < 2;
+      };
+      const step = d => { i = (i + d + list.length) % list.length; draw(); };
+      const close = () => { document.removeEventListener('keydown', onKey, true); overlay.remove(); };
+      const onKey = e => {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); step(-1); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); step(1); }
+        else if (e.key === 'Escape') { e.preventDefault(); close(); }
+      };
+      document.addEventListener('keydown', onKey, true);
+      overlay.onclick = close;
+      overlay.append(holder, label, prev, next);
+      draw();
       document.body.append(overlay);
     }
 
@@ -2035,13 +2106,15 @@
     function fetchT(url, opts = {}, ms = 12000) {
       const ctl = new AbortController();
       const t = setTimeout(() => ctl.abort(), ms);
+      const ext = opts.signal;
+      if (ext) { if (ext.aborted) ctl.abort(); else ext.addEventListener('abort', () => ctl.abort(), { once: true }); }
       return fetch(url, { ...opts, signal: ctl.signal }).then(res => {
         const origJson = res.json.bind(res);
         res.json = () => origJson().finally(() => clearTimeout(t));
         return res;
       }).catch(e => {
         clearTimeout(t);
-        if (e && e.name === 'AbortError') throw new Error(`No answer after ${Math.round(ms / 1000)}s`);
+        if (e && e.name === 'AbortError') throw new Error(ext && ext.aborted ? 'Stopped' : `No answer after ${Math.round(ms / 1000)}s`);
         throw e;
       });
     }
@@ -2359,6 +2432,7 @@
         let result;
         if (provider() === 'groq') {
           const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            signal: (() => { const g = new AbortController(); scanAborts.add(g); return g.signal; })(),
             method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
             body: JSON.stringify({ model: GROQ_MODEL, temperature: 0, max_completion_tokens: 450, response_format: { type: 'json_object' },
               messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageData}` } }, ...(middleImageData ? [{ type: 'text', text: 'ENLARGED FULL-WIDTH MIDDLE BAND OF THE FRONT — inspect this central region for symbols and stamps:' }, { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${middleImageData}` } }] : [])] }] })
@@ -2390,8 +2464,10 @@
         card.title = buildTitleFromFields(card);
         say(`Full Card Scan finished for card ${idx + 1}. Review the visual findings; foil treatments may require an angled photo.`);
       } catch (err) {
-        say(`Full Card Scan failed for card ${idx + 1}: ${err.message || 'unknown error'}`, true);
+        if (cancelScan || (err && err.name === 'AbortError')) say(`Full Card Scan stopped for card ${idx + 1}.`);
+        else say(`Full Card Scan failed for card ${idx + 1}: ${err.message || 'unknown error'}`, true);
       } finally {
+        if (!busy) cancelScan = false;
         symbolScanBusy.delete(idx); symbolScanningIndices.delete(idx); renderTable();
       }
     }
@@ -2551,7 +2627,7 @@
       const btn = $('scanAllCa');
       const titleEl = btn && btn.querySelector('.action-title');
       // Second click while running = Stop (works during the scan phase and during the eBay phase).
-      if (compsRunning) { compsCancel = true; if (titleEl) titleEl.textContent = 'Stopping…'; return; }
+      if (compsRunning) { compsCancel = true; compStops.forEach(c => c.abort()); if (titleEl) titleEl.textContent = 'Stopping…'; return; }
       if (busy) { await scanCards([], 'auto', 'scanAllCa'); return; }
       if (!cards.length) { say('Add card photos before starting a bulk scan.', true); return; }
 
