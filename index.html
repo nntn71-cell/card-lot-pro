@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>CARD SYNC — Individual Cards CSV</title>
+  <script>try{if(localStorage.getItem('card_sync_theme_mode')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-44%20-42%2088%2088%22%3E%3Cg%20transform%3D%22translate%28-14%2C2%29%20rotate%28-14%29%22%3E%3Crect%20x%3D%22-24%22%20y%3D%22-34%22%20width%3D%2248%22%20height%3D%2268%22%20rx%3D%227%22%20fill%3D%22%23334155%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2814%2C2%29%20rotate%2812%29%22%3E%3Crect%20x%3D%22-24%22%20y%3D%22-34%22%20width%3D%2248%22%20height%3D%2268%22%20rx%3D%227%22%20fill%3D%22%232563eb%22/%3E%3Crect%20x%3D%22-18%22%20y%3D%22-28%22%20width%3D%2236%22%20height%3D%2256%22%20rx%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%2360a5fa%22%20stroke-width%3D%222%22/%3E%3C/g%3E%3Ccircle%20cx%3D%222%22%20cy%3D%223%22%20r%3D%2223%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M%20-8%20-5%20A%2011%2011%200%200%201%208%20-5%22%20fill%3D%22none%22%20stroke%3D%22%23f59e0b%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22/%3E%3Cpolygon%20points%3D%2212%2C-10%2011%2C1%203%2C-3%22%20fill%3D%22%23f59e0b%22/%3E%3Cpath%20d%3D%22M%2012%2011%20A%2011%2011%200%200%201%20-4%2011%22%20fill%3D%22none%22%20stroke%3D%22%23f59e0b%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22/%3E%3Cpolygon%20points%3D%22-8%2C16%20-7%2C5%201%2C9%22%20fill%3D%22%23f59e0b%22/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,7 +26,7 @@
     #file{position:fixed;left:-9999px;opacity:0}
 
     /* ===== Buttons ===== */
-    button,.btn{font:600 13px var(--body);border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--fg);border-radius:10px;padding:9px 15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .15s,border-color .2s,box-shadow .2s,filter .2s}
+    button,.btn{font:600 13px var(--body);border:1px solid var(--line);background:var(--btn-bg,rgba(255,255,255,.05));color:var(--fg);border-radius:10px;padding:9px 15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .15s,border-color .2s,box-shadow .2s,filter .2s}
     button:hover:not(:disabled){border-color:rgba(94,234,212,.5);transform:translateY(-1px)}
     button.primary{border-color:transparent;color:#04141a;background:linear-gradient(135deg,#2dd4bf,#38bdf8)}
     button.primary:hover:not(:disabled){filter:brightness(1.08);box-shadow:0 6px 20px rgba(45,212,191,.28)}
@@ -292,17 +293,6 @@
     #finishCheck p{font-size:15px;font-weight:600}
     #finishCheck .row{justify-content:center}
 
-    /* ===== Theme picker ===== */
-    .theme-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 18px;padding:10px 12px 12px;border-top:1px solid var(--line)}
-    .theme-presets{display:flex;gap:6px;flex-wrap:wrap}
-    .swatch{width:34px;height:34px;padding:0;border-radius:9px;border:2px solid transparent;position:relative;overflow:hidden;flex:none}
-    .swatch i{position:absolute;inset:0}
-    .swatch i:last-child{inset:auto 0 0 0;height:9px}
-    .swatch.on{border-color:#fff}
-    .color-field{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:var(--muted)}
-    .color-field input[type=color]{width:56px;height:34px;padding:2px;border-radius:9px;background:var(--input);border:1px solid var(--line);cursor:pointer}
-    .theme-label{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
-
     /* ===== Compact comps inside cards + responsive ===== */
     .tile .comps-bar{display:flex;flex-direction:column;gap:5px;padding:6px 7px;border-radius:8px;font-size:11px;background:var(--tile-input);border:1px solid rgba(56,189,248,.28);max-height:none;overflow:visible}
     .tile .comps-bar.err{border-color:rgba(245,184,76,.45);color:var(--warn)}
@@ -320,11 +310,88 @@
     .comps-list .comp-entry{display:flex;flex-wrap:nowrap;width:100%;gap:4px;align-items:center;margin-bottom:3px}
     .tile .comp-link{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;padding:2px 5px}
     .tile .comp-copy-title{flex:none;font-size:11px;line-height:1;padding:3px 5px}
+    .comps-search{display:flex;flex-direction:column;gap:4px}
+    .comps-search[hidden]{display:none}
+    .comps-search input{width:100%}
+    .comps-search-actions{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-items:stretch}
+    .comps-search-actions .mini-btn{flex:none}
+    .comps-open{display:flex;align-items:center;justify-content:center;text-decoration:none;flex:none!important;text-align:center;font-size:11px!important;padding:4px 6px!important}
     @media (max-width:1300px){.gallery{grid-template-columns:repeat(5,minmax(0,1fr))}}
     @media (max-width:1060px){.gallery{grid-template-columns:repeat(4,minmax(0,1fr))}}
     @media (max-width:820px){.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
     @media (max-width:560px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px;padding:6px 0}}
     @media (max-width:400px){.gallery{grid-template-columns:minmax(0,1fr)}}
+
+
+    /* ===== Light theme ===== */
+    :root[data-theme="light"]{color-scheme:light;--bg:#eef1f6;--panel:#ffffff;--panel-alt:#f3f5f9;--fg:#172033;--muted:#5b667f;--line:rgba(30,45,80,.16);--accent:#0d9488;--accent2:#0284c7;--warn:#b45309;--ok:#15803d;--pill-bg:#e8edf5;--panel1:rgba(255,255,255,.97);--panel2:rgba(246,248,252,.98);--drawer:rgba(255,255,255,.92);--input:#ffffff;--tile:#ffffff;--tile-input:#f1f4f9;--glow:rgba(13,148,136,.10);--btn-bg:rgba(20,35,70,.06)}
+    :root[data-theme="light"] body{background:radial-gradient(900px 480px at 12% -140px,var(--glow),transparent 70%),var(--bg)}
+    :root[data-theme="light"] h2{text-shadow:none}
+    :root[data-theme="light"] .bulk-action{color:#fff}
+    :root[data-theme="light"] .mini-btn.danger{color:#dc2626}
+    :root[data-theme="light"] .mini-btn.symbol-scan{color:#6d28d9;border-color:#a78bfa;background:rgba(139,92,246,.08)}
+    :root[data-theme="light"] .mini-btn.ebay-btn{color:#0369a1;background:rgba(56,189,248,.12)}
+    :root[data-theme="light"] .scan-progress{background:linear-gradient(115deg,rgba(47,107,255,.10),rgba(255,255,255,.92));box-shadow:0 4px 14px rgba(20,35,70,.08)}
+    :root[data-theme="light"] .scan-progress-track{background:rgba(20,35,70,.10);border-color:rgba(20,35,70,.10)}
+    :root[data-theme="light"] .card,:root[data-theme="light"] .settings-footer-card,:root[data-theme="light"] .slabs-placeholder{box-shadow:0 6px 20px rgba(20,35,70,.10),inset 0 1px 0 rgba(255,255,255,.8)}
+    :root[data-theme="light"] .tile{border-color:rgba(20,35,70,.14);box-shadow:0 1px 4px rgba(20,35,70,.08)}
+    :root[data-theme="light"] .tile:hover{border-color:rgba(20,35,70,.3)}
+    :root[data-theme="light"] .tile .field{color:#64708a}
+    :root[data-theme="light"] .tile select,:root[data-theme="light"] .tile input[type=text],:root[data-theme="light"] .tile input[type=number]{border-color:rgba(20,35,70,.16)}
+    :root[data-theme="light"] .finish-field select{border-color:rgba(20,35,70,.22)}
+    :root[data-theme="light"] .cond-btns button{border-color:rgba(20,35,70,.18)}
+    :root[data-theme="light"] .cond-btns button:hover:not(:disabled){border-color:rgba(20,35,70,.4)}
+    :root[data-theme="light"] .tile .mini-btn.primary{background:#fff1ed;border-color:#d9482a;color:#b42b12}
+    :root[data-theme="light"] .tile .mini-btn.primary:hover:not(:disabled){background:#ffe3da;border-color:#ea5a38}
+    :root[data-theme="light"] .tile .mini-btn.stop{background:#fee2e2;border-color:#ef4444;color:#b91c1c}
+    :root[data-theme="light"] .tile .mini-btn.stop:hover:not(:disabled){background:#fecaca}
+    :root[data-theme="light"] button.finish-warn{background:rgba(220,38,38,.08);color:#b91c1c}
+    :root[data-theme="light"] .set-check.confirmed{color:#15803d;background:rgba(21,128,61,.12);border-color:rgba(21,128,61,.45)}
+    :root[data-theme="light"] .set-check.mismatch{color:#b91c1c;background:rgba(220,38,38,.10);border-color:rgba(220,38,38,.45)}
+    :root[data-theme="light"] .set-check.unverified{color:#b45309;background:rgba(217,119,6,.12);border-color:rgba(217,119,6,.45)}
+    :root[data-theme="light"] .variant-result strong{color:#6d28d9}
+    :root[data-theme="light"] .desc-preview-box{background:#ffffff}
+    :root[data-theme="light"] .comps-bar,:root[data-theme="light"] .tile .comps-bar{background:#f1f6fb}
+    :root[data-theme="light"] .comps-title{color:#0369a1}
+    :root[data-theme="light"] .comps-x:hover:not(:disabled){color:var(--fg)}
+    :root[data-theme="light"] .comp-pill{color:#047857}
+    :root[data-theme="light"] .comp-link{color:#1d4ed8;background:rgba(20,35,70,.04)}
+    :root[data-theme="light"] .comp-link:hover{color:#1e3a8a}
+    :root[data-theme="light"] .comp-copy-title{color:#6d28d9}
+    :root[data-theme="light"] .comp-copy-title:hover{color:#4c1d95;background:rgba(139,92,246,.2)}
+    :root[data-theme="light"] #compPreview{background:#ffffff;box-shadow:0 16px 40px rgba(20,35,70,.3)}
+    :root[data-theme="light"] #compPreview .price{color:#047857}
+
+    /* ===== List layout (Settings → Card layout) ===== */
+    .gallery.list{grid-template-columns:minmax(0,1fr);gap:10px;padding:10px 6px}
+    .gallery.list .tile{display:grid;grid-template-columns:150px minmax(170px,1fr) minmax(220px,1.3fr) minmax(190px,.9fr);column-gap:0;row-gap:0;padding:0 0 10px;align-items:start}
+    .gallery.list .tile>*:not(.tile-photos){margin-top:8px}
+    .gallery.list .tile>.tile-photos{grid-column:1;grid-row:1/span 6;margin:0;aspect-ratio:5/7;align-self:start;min-height:0}
+    .gallery.list .tile>.grid2{grid-column:2;grid-row:1}
+    .gallery.list .tile>.title-wrap{grid-column:3;grid-row:1}
+    .gallery.list .tile>.grid3{grid-column:4;grid-row:1}
+    .gallery.list .tile>.row{grid-column:2/-1;grid-row:2;display:flex;flex-wrap:wrap;gap:6px}
+    .gallery.list .tile>.row>.mini-btn{grid-column:auto!important;grid-row:auto!important;flex:0 0 auto;padding:6px 16px;font-size:12px}
+    .gallery.list .tile>.variant-result,.gallery.list .tile>.comps-bar{grid-column:2/-1;max-height:none}
+    .gallery.list .grid2{grid-template-columns:1fr 1fr}
+    .gallery.list .comps-pills{grid-template-columns:repeat(3,minmax(0,150px))}
+    @media (max-width:980px){
+      .gallery.list .tile{grid-template-columns:120px minmax(0,1fr)}
+      .gallery.list .tile>.tile-photos{min-height:0}
+      .gallery.list .tile>.grid2,.gallery.list .tile>.title-wrap,.gallery.list .tile>.grid3,.gallery.list .tile>.row,.gallery.list .tile>.variant-result,.gallery.list .tile>.comps-bar{grid-column:2}
+      .gallery.list .tile>.grid2{grid-row:1}
+      .gallery.list .tile>.title-wrap{grid-row:2}
+      .gallery.list .tile>.grid3{grid-row:3}
+      .gallery.list .tile>.row{grid-row:4}
+    }
+    @media (max-width:560px){
+      .gallery.list .tile{display:flex;flex-direction:column}
+      .gallery.list .tile>.tile-photos{margin:0;aspect-ratio:5/6.1;min-height:0;max-height:320px}
+    }
+
+    /* ===== Stock image ===== */
+    .stock-img{width:100%;height:100%;object-fit:contain;cursor:zoom-in;display:block}
+    .stock-tag{position:absolute;left:6px;bottom:6px;z-index:3;padding:2px 7px;border-radius:999px;background:var(--accent);color:#04141a;font:700 9px var(--body);letter-spacing:.06em;pointer-events:none}
 
     @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -360,7 +427,7 @@
     </header>
 
     <details class="settings-drawer" id="scannerSettings">
-      <summary><span class="settings-summary-icon">⚙</span><span><strong>Scanner &amp; API settings</strong><small>Scanner · cards per scan · eBay / photo URLs · Photo Order</small></span><span class="settings-chevron">⌄</span></summary>
+      <summary><span class="settings-summary-icon">⚙</span><span><strong>Scanner &amp; API settings</strong><small>Scanner · cards per scan · eBay / photo URLs · Photo Order · Theme · Layout</small></span><span class="settings-chevron">⌄</span></summary>
       <section class="scanner-bar" aria-label="Scanner and eBay Comps">
         <label class="field">Scanner
           <select id="provider">
@@ -416,15 +483,21 @@
           </label>
         </div>
       </div>
-      <div class="theme-row" id="themeRow">
-        <div>
-          <div class="theme-label">Theme</div>
-          <div class="theme-presets" id="themePresets" role="group" aria-label="Theme presets"></div>
+      <div class="settings-extra-row" id="appearanceRow">
+        <div class="settings-photo-controls">
+          <label class="field">Theme
+            <select id="themeSelect">
+              <option value="dark" selected>Dark (default)</option>
+              <option value="light">Light</option>
+            </select>
+          </label>
+          <label class="field">Card layout
+            <select id="layoutSelect">
+              <option value="grid" selected>Grid (default)</option>
+              <option value="list">List</option>
+            </select>
+          </label>
         </div>
-        <label class="color-field">Background<input type="color" id="themeBg" value="#0a0e22"></label>
-        <label class="color-field">Card color<input type="color" id="themeTile" value="#1d1e21"></label>
-        <label class="color-field">Accent<input type="color" id="themeAccent" value="#5eead4"></label>
-        <button type="button" id="themeReset">Reset theme</button>
       </div>
     </details>
 
@@ -524,6 +597,12 @@
             <div class="batch-row">
               <button type="button" id="batchBin" data-needs-sel>Buy It Now</button>
               <button type="button" id="batchAuction" data-needs-sel>Auction</button>
+            </div>
+          </div>
+          <div class="batch-group"><span class="batch-label">Photos</span>
+            <div class="batch-row">
+              <button type="button" id="batchStock" data-needs-sel title="Use the stock card image in the export for each selected card">Use stock images</button>
+              <button type="button" id="batchMyPhotos" data-needs-sel>Use my photos</button>
             </div>
           </div>
           <button type="button" id="batchDelete" class="danger" data-needs-sel>Delete selected</button>
@@ -1225,7 +1304,10 @@
           aiFirstEd: prev && typeof prev.aiFirstEd === 'boolean' ? prev.aiFirstEd : null,
           japanese: prev ? !!prev.japanese : false,
           aiFinish: prev ? (prev.aiFinish || 'unknown') : 'unknown',
-          finishConfirmed: prev ? !!prev.finishConfirmed : false
+          finishConfirmed: prev ? !!prev.finishConfirmed : false,
+          stockUrl: prev ? (prev.stockUrl || '') : '',
+          stockKey: prev ? (prev.stockKey || '') : '',
+          useStock: prev ? !!prev.useStock : false
         };
       });
     }
@@ -1408,6 +1490,30 @@
       card.firstEd = !!value;
     }
 
+    function stockKeyOf(card) { return [card.name, card.number, card.set].map(x => String(x || '').trim().toLowerCase()).join('|'); }
+    // Switch one card to the stock image (TCGdex) or back to your own photos.
+    async function setCardStock(card, on) {
+      if (!on) { card.useStock = false; return { ok: true }; }
+      if (card.stockUrl && card.stockKey === stockKeyOf(card)) { card.useStock = true; return { ok: true }; }
+      card.stockUrl = ''; card.useStock = false;
+      if (card.japanese) return { ok: false, msg: 'Stock images are only available for English cards.' };
+      if (!(card.name || '').trim() || !parseCollectorNumber(card.number)) return { ok: false, msg: 'Scan the card (or fill in Name and Card #) before using a stock image.' };
+      const r = await lookupSetByNameAndNumber(card.name, card.number);
+      if (r.status !== 'verified') return { ok: false, msg: `No stock image: ${r.message || 'the card could not be matched in the database.'}` };
+      let base = r.imageBase || '';
+      if (!base && r.cardId) {
+        try {
+          const res = await fetchT(`https://api.tcgdex.net/v2/en/cards/${encodeURIComponent(r.cardId)}`);
+          if (res.ok) { const d = await res.json(); base = d.image || ''; }
+        } catch (_) {}
+      }
+      if (!base) return { ok: false, msg: 'The database has no image for this card.' };
+      card.stockUrl = `${base}/high.png`;
+      card.stockKey = stockKeyOf(card);
+      card.useStock = true;
+      return { ok: true };
+    }
+
     function buildTitleFromFields(card) {
       const rawNumber = String(card.number || '').trim().replace(/^#+\s*/, '');
       const numberText = rawNumber ? `#${rawNumber}` : '';
@@ -1504,6 +1610,80 @@
     }
 
     const compStops = new Map();
+    const ebaySearchUrl = q => `https://www.ebay.ca/sch/i.html?_nkw=${encodeURIComponent(String(q || '').trim())}&_sacat=${EBAY_CATEGORY_INDIVIDUAL_CARDS}&LH_BIN=1&_sop=15`;
+    function bestGuessQuery(card) {
+      const num = String(card.number || '').replace(/^#+/, '').trim();
+      const parts = [card.name, num, card.set].map(x => String(x || '').trim()).filter(Boolean);
+      if (parts.length) return parts.join(' ');
+      const emoji = ($('titleEmoji') ? $('titleEmoji').value : '').trim();
+      let t = String(card.title || '');
+      if (emoji) t = t.split(emoji).join('');
+      return t.replace(/#/g, '').replace(/\s+/g, ' ').trim();
+    }
+    // Card could not be looked up automatically: leave a bar that pops the manual search open.
+    function markNeedsSearch(card, marketplace, reason) {
+      card.ebayCompsByMarket = card.ebayCompsByMarket || {};
+      card.ebayCompsByMarket[marketplace] = {
+        marketplace, query: '', count: 0, low: null, mid: null, high: null, items: [],
+        currency: marketplace === 'EBAY_US' ? 'USD' : 'CAD', error: reason, needsSearch: true
+      };
+    }
+    // Free-text search the user types themselves. Shows what eBay returns, never auto-changes the price.
+    async function manualCompsSearch(idx, marketplace, query) {
+      const card = cards[idx];
+      if (!card || fetchingCompsIndices.has(idx)) return;
+      query = String(query || '').trim();
+      if (!query) { say('Type what to search for first.', true); return; }
+      const baseUrl = ($('ebayProxyUrl') ? $('ebayProxyUrl').value : '').trim().replace(/\/+$/, '');
+      if (!baseUrl) { say('Enter your Cloudflare Worker URL in the Active Comps Worker URL box at the top first.', true); return; }
+      const stopCtl = new AbortController();
+      compStops.set(idx, stopCtl);
+      fetchingCompsIndices.add(idx);
+      renderTable();
+      try {
+        const reqUrl = new URL(baseUrl);
+        reqUrl.searchParams.set('q', query);
+        reqUrl.searchParams.set('category_id', EBAY_CATEGORY_INDIVIDUAL_CARDS);
+        reqUrl.searchParams.set('sandbox', $('ebaySandbox') && $('ebaySandbox').checked ? '1' : '0');
+        reqUrl.searchParams.set('marketplace', marketplace);
+        let data = null, lastErr = null;
+        for (let attempt = 0; attempt < 2 && !data; attempt++) {
+          try {
+            const res = await fetchT(reqUrl.toString(), { signal: stopCtl.signal }, 20000);
+            const j = await res.json().catch(() => ({}));
+            if (!res.ok) { const e = new Error(j.error || `HTTP ${res.status}`); e.status = res.status; throw e; }
+            data = j;
+          } catch (e) {
+            lastErr = e;
+            if (stopCtl.signal.aborted || (e.status && e.status < 500 && e.status !== 429)) break;
+            await new Promise(r => setTimeout(r, 1000));
+          }
+        }
+        if (!data) throw lastErr || new Error('Lookup failed');
+        const items = (Array.isArray(data.items) ? data.items : []).filter(i => !/\b(?:PSA|CGC|BGS|SGC)\b/i.test(String(i.title || '')));
+        const prices = items.map(i => Number(i.price)).filter(n => Number.isFinite(n) && n > 0).sort((a, b) => a - b);
+        card.ebayCompsByMarket = card.ebayCompsByMarket || {};
+        card.ebayCompsByMarket[marketplace] = {
+          marketplace, query, manual: true, manualQuery: query, count: items.length,
+          low: prices.length ? prices[0] : null,
+          mid: prices.length ? prices[Math.floor(prices.length / 2)] : null,
+          high: prices.length ? prices[prices.length - 1] : null,
+          currency: items[0]?.currency || (marketplace === 'EBAY_US' ? 'USD' : 'CAD'),
+          items: items.slice().sort((a, b) => Number(a.price) - Number(b.price)).slice(0, 8), error: null
+        };
+        say(items.length ? `Found ${items.length} listing${items.length === 1 ? '' : 's'} for "${query}".` : `No listings found for "${query}". Try fewer words.`, !items.length);
+      } catch (err) {
+        if (stopCtl.signal.aborted) say(`Search stopped for card ${idx + 1}.`);
+        else {
+          card.ebayCompsByMarket = card.ebayCompsByMarket || {};
+          card.ebayCompsByMarket[marketplace] = { marketplace, query, manualQuery: query, count: 0, low: null, mid: null, high: null, items: [], currency: marketplace === 'EBAY_US' ? 'USD' : 'CAD', error: err.message || 'Search failed' };
+        }
+      } finally {
+        compStops.delete(idx);
+        fetchingCompsIndices.delete(idx);
+        renderTable();
+      }
+    }
     async function fetchEbayActiveComps(idx, marketplace = 'EBAY_CA') {
       const card = cards[idx];
       if (!card || fetchingCompsIndices.has(idx)) return;
@@ -1521,7 +1701,9 @@
           : card.setVerification && card.setVerification.status !== 'verified'
           ? 'The set could not be uniquely verified from the card name and number. Correct the Set field manually before checking prices.'
           : `Scan the card or enter a Name / Title first before searching ${marketplace === 'EBAY_US' ? 'eBay.com' : 'eBay.ca'}.`;
+        markNeedsSearch(card, marketplace, reason);
         say(`Card #${idx + 1}: ${reason}`, true);
+        renderTable();
         return;
       }
 
@@ -1701,6 +1883,14 @@
         const thumb = (canvas, side, rotate) => {
           const cell = el('div', 'thumb-cell');
           const box = el('div', 'thumb-box');
+          if (side === 'front' && card.useStock && card.stockUrl) {
+            const img = el('img', 'stock-img', { src: card.stockUrl, alt: 'Stock card image', referrerPolicy: 'no-referrer', title: 'Stock image: click to open full size' });
+            img.onclick = () => window.open(card.stockUrl, '_blank', 'noopener');
+            img.onerror = () => img.replaceWith(el('span', '', { textContent: 'Stock image failed to load' }));
+            box.append(img);
+            cell.append(box, el('span', 'stock-tag', { textContent: 'STOCK' }));
+            return cell;
+          }
           if (canvas) {
             const scale = Math.min(1, 480 / canvas.width);
             const t = createCanvas(canvas.width * scale, canvas.height * scale);
@@ -1730,10 +1920,8 @@
           return cell;
         };
         const photosRow = el('div', 'tile-photos');
-        photosRow.append(
-          thumb(front, 'front', () => { card.rotF = (card.rotF + 1) % 4; renderTable(); }),
-          thumb(back, 'back', () => { card.rotB = (card.rotB + 1) % 4; renderTable(); })
-        );
+        photosRow.append(thumb(front, 'front', () => { card.rotF = (card.rotF + 1) % 4; renderTable(); }));
+        if (!(card.useStock && card.stockUrl)) photosRow.append(thumb(back, 'back', () => { card.rotB = (card.rotB + 1) % 4; renderTable(); }));
 
         const skuIn = el('input', '', { type: 'text', value: card.sku || `${skuBase}-X${idx + 1}` });
         skuIn.oninput = () => { card.sku = skuIn.value; };
@@ -1753,11 +1941,13 @@
           card.name = nameIn.value;
           card.set = setIn.value;
           card.number = numIn.value;
+          if (card.stockUrl && card.stockKey !== stockKeyOf(card)) { card.stockUrl = ''; card.useStock = false; card._stockReset = true; }
           card.title = buildTitleFromFields(card);
           titleIn.value = card.title;
           updateBadge();
         };
         nameIn.oninput = setIn.oninput = numIn.oninput = syncAutoTitle;
+        nameIn.onchange = setIn.onchange = numIn.onchange = () => { if (card._stockReset) { card._stockReset = false; renderTable(); } };
 
         const meta = el('div', 'grid2');
         const setField = field('Set', setIn);
@@ -1816,6 +2006,7 @@
         const jpIn = el('input', '', { type: 'checkbox', checked: !!card.japanese });
         jpIn.onchange = () => {
           card.japanese = jpIn.checked;
+          card.stockUrl = ''; card.useStock = false;
           card.setVerification = null;
           card.ebayCompsByMarket = {};
           card.ebayComps = null;
@@ -1825,7 +2016,19 @@
         const jpLabel = el('label', 'stamp-toggle jp-toggle');
         jpLabel.append(jpIn, document.createTextNode('JP'));
         jpLabel.title = 'Japanese card';
-        finishRow.append(finishField, stampLabel, firstLabel, jpLabel);
+        const stockIn = el('input', '', { type: 'checkbox', checked: !!(card.useStock && card.stockUrl) });
+        stockIn.onchange = async () => {
+          stockIn.disabled = true;
+          if (stockIn.checked) say(`Fetching stock image for card ${idx + 1}…`);
+          const r = await setCardStock(card, stockIn.checked);
+          if (!r.ok) say(r.msg, true);
+          else say(card.useStock ? `Card ${idx + 1} will use the stock image in the export.` : `Card ${idx + 1} will use your own photos.`);
+          renderTable();
+        };
+        const stockLabel = el('label', 'stamp-toggle');
+        stockLabel.append(stockIn, document.createTextNode('Stock img'));
+        stockLabel.title = 'Use the stock card image instead of your photos in the exported listing';
+        finishRow.append(finishField, stampLabel, firstLabel, jpLabel, stockLabel);
         if (card.aiStamp === true && !card.stamped) finishRow.append(el('span', 'stamp-hint', { textContent: '⚠ AI thinks this one is stamped' }));
         else if (card.aiStamp === false && card.stamped) finishRow.append(el('span', 'stamp-hint', { textContent: '⚠ AI didn’t see a stamp, check this one' }));
         if (card.aiFirstEd === true && !card.firstEd) finishRow.append(el('span', 'stamp-hint', { textContent: '⚠ AI thinks this is a 1st Edition' }));
@@ -1948,15 +2151,25 @@
             onclick: () => { delete card.ebayCompsByMarket[market]; renderTable(); }
           });
           const head = el('div', 'comps-head');
+          const searchRow = el('div', 'comps-search');
+          searchRow.hidden = !(c.error || !c.count);
+          const qIn = el('input', '', { type: 'text', value: c.manualQuery || c.query || bestGuessQuery(card), placeholder: 'Search eBay.ca… e.g. Pikachu 025/165 151', autocomplete: 'off' });
+          const goBtn = el('button', 'mini-btn primary', { type: 'button', textContent: 'Search', onclick: () => manualCompsSearch(idx, market, qIn.value) });
+          const openLink = el('a', 'comp-link comps-open', { href: ebaySearchUrl(qIn.value), target: '_blank', rel: 'noopener noreferrer', textContent: `Open on ${marketLabel} ↗`, title: 'Opens this search on eBay in a new tab' });
+          qIn.oninput = () => { openLink.href = ebaySearchUrl(qIn.value); };
+          qIn.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); goBtn.click(); } };
+          searchRow.append(qIn, el('div', 'comps-search-actions'));
+          searchRow.lastChild.append(goBtn, openLink);
+          const searchToggle = el('button', 'comps-x', { type: 'button', textContent: '🔍', title: 'Search eBay by hand', onclick: () => { searchRow.hidden = !searchRow.hidden; if (!searchRow.hidden) qIn.focus(); } });
           if (c.error) {
-            head.append(el('span', 'comps-msg', { textContent: `${marketLabel}: ${c.error}`, title: `${marketLabel} (${c.query}): ${c.error}` }), dismiss);
-            bar.append(head);
+            head.append(el('span', 'comps-msg', { textContent: `${marketLabel}: ${c.error}`, title: `${marketLabel} (${c.query}): ${c.error}` }), searchToggle, dismiss);
+            bar.append(head, searchRow);
           } else if (!c.count) {
-            head.append(el('span', 'comps-msg muted', { textContent: `No ${marketLabel} listings found`, title: `No active listings found on ${marketLabel} for "${c.query}".` }), dismiss);
-            bar.append(head);
+            head.append(el('span', 'comps-msg muted', { textContent: `No ${marketLabel} listings found`, title: `No active listings found on ${marketLabel} for "${c.query}".` }), searchToggle, dismiss);
+            bar.append(head, searchRow);
           } else {
-            head.append(el('span', 'comps-title', { textContent: `${marketLabel} · ${conditionAbbreviation(card)} · ${c.count} found` }), dismiss);
-            bar.append(head);
+            head.append(el('span', 'comps-title', { textContent: `${marketLabel} · ${c.manual ? 'search' : conditionAbbreviation(card)} · ${c.count} found` }), searchToggle, dismiss);
+            bar.append(head, searchRow);
             const applyPrice = val => {
               card.price = Math.max(0.01, Number(val) || 1.99);
               card.priceManual = true;
@@ -1976,7 +2189,7 @@
               pills.append(pill);
             });
             bar.append(pills);
-            const items = (c.items || []).slice(0, 5).filter(item => item.itemWebUrl || item.title);
+            const items = (c.items || []).slice(0, 8).filter(item => item.itemWebUrl || item.title);
             if (items.length) {
               const list = el('details', 'comps-list');
               list.append(el('summary', '', { textContent: `Listings (${items.length})` }));
@@ -2379,12 +2592,13 @@
             const denominatorMatches = parsedNumber.denominator == null || officialCount === parsedNumber.denominator || totalCount === parsedNumber.denominator;
             const cardIsInSet = Array.isArray(setData?.cards) && setData.cards.some(c => String(c.name || '').trim().toLowerCase() === cleanName.toLowerCase() && String(c.localId || '').replace(/^0+/, '') === parsedNumber.localId);
             if (denominatorMatches && cardIsInSet && setData?.name) {
-              matchingSets.push({ name: setData.name, officialCount, totalCount, id: setId });
+              const cand = exact.find(x => String(x.id || '').startsWith(setId + '-'));
+              matchingSets.push({ name: setData.name, officialCount, totalCount, id: setId, image: (cand && cand.image) || '', cardId: (cand && cand.id) || '' });
             }
           }
           if (matchingSets.length === 1) {
             const found = matchingSets[0];
-            return { status: 'verified', setName: found.name, setId: found.id, denominator: parsedNumber.denominator, source: 'TCGdex' };
+            return { status: 'verified', setName: found.name, setId: found.id, denominator: parsedNumber.denominator, source: 'TCGdex', imageBase: found.image, cardId: found.cardId };
           }
           if (matchingSets.length > 1) return { status: 'unverified', message: 'More than one set matches this card name and number; set is ambiguous.' };
           return { status: 'unverified', message: parsedNumber.denominator ? `The database did not find a set whose official/total card count matches ${parsedNumber.denominator}.` : 'The card number appears in multiple or incomplete set records; no unique set could be confirmed.' };
@@ -2572,6 +2786,7 @@
                   delete c.ebayCompsByMarket.EBAY_CA;
                   delete c.ebayCompsByMarket.EBAY_US;
                 }
+                if (c.stockUrl && c.stockKey !== stockKeyOf(c)) { c.stockUrl = ''; c.useStock = false; }
                 c.title = decorateTitle(buildTitleFromFields(c), c);
                 if (!c.japanese && dbResult.status !== 'verified') {
                   say(`Card #${cardIdx + 1}: set needs review — ${dbResult.message || `AI suggested ${aiSet || 'no set'}, but the database could not confirm it.`}`, true);
@@ -2638,7 +2853,9 @@
       // Only cards that scanned successfully (have a verified query) go on to eBay.
       const targets = [], skipped = [];
       const failedScan = new Set(lastScanFailed);
-      cards.forEach((card, idx) => { if (!failedScan.has(idx) && buildEbayQuery(card)) targets.push(card); else skipped.push(idx + 1); });
+      let flagged = false;
+      cards.forEach((card, idx) => { if (!failedScan.has(idx) && buildEbayQuery(card)) targets.push(card); else { skipped.push(idx + 1); markNeedsSearch(card, marketplace, failedScan.has(idx) ? 'Scan failed: search by hand or press Scan on this card.' : 'Card not identified: search by hand.'); flagged = true; } });
+      if (flagged) renderTable();
       if (!targets.length) { say(`Cards scanned, but none have a verified name and set to search on ${marketLabel}. Check the Set fields, then use Scan eBay.ca Only.`, true); return; }
 
       compsRunning = true; compsCancel = false;
@@ -2679,6 +2896,8 @@
         return;
       }
       const missing = cards.length - targets.length;
+      cards.forEach(card => { if (!buildEbayQuery(card)) markNeedsSearch(card, 'EBAY_CA', 'Card not identified: search by hand.'); });
+      if (missing) renderTable();
       for (let i = 0; i < targets.length; i++) {
         const { idx } = targets[i];
         say(`Checking eBay.ca only: card ${i + 1} of ${targets.length}…`);
@@ -2725,6 +2944,7 @@
     async function hostCardPhotos(list, cloud, preset) {
       for (let i = 0; i < list.length; i++) {
         const c = list[i];
+        if (c.useStock && c.stockUrl) continue; // stock image: nothing to upload
         const signature = [cloud, preset, c.fIdx, c.bIdx, c.rotF, c.rotB, c.swapped, $('mode').value, $('split').value].join('|');
         if (c.hosted && c.hosted.signature === signature) continue;
         say(`Uploading photos for card ${i + 1} of ${list.length}…`);
@@ -2740,6 +2960,8 @@
     const ACTIVE_HEADERS = ["*Action(SiteID=Canada|Country=CA|Currency=CAD|Version=1193|CC=UTF-8)", "CustomLabel", "*Category", "StoreCategory", "*Title", "Subtitle", "Relationship", "RelationshipDetails", "ScheduleTime", "*ConditionID", "CD:Professional Grader - (ID: 27501)", "CD:Grade - (ID: 27502)", "CDA:Certification Number - (ID: 27503)", "CD:Card Condition - (ID: 40001)", "*C:Game", "C:Card Name", "C:Character", "C:Card Type", "C:Age Level", "C:Set", "C:Rarity", "C:Features", "C:Finish", "C:Manufacturer", "C:Attribute/MTG:Color", "C:Creature/Monster Type", "C:Autographed", "C:Card Number", "C:Speciality", "C:Language", "C:Year Manufactured", "C:Card Size", "C:Stage", "C:Country of Origin", "C:Vintage", "C:Signed By", "C:Material", "C:Convention/Event", "C:Franchise", "C:Autograph Authentication", "C:Autograph Format", "C:Illustrator", "C:HP", "C:Attack/Power", "C:Defense/Toughness", "C:Cost", "C:Autograph Authentication Number", "C:Customized", "PicURL", "GalleryType", "VideoID", "*Description", "*Format", "*Duration", "*StartPrice", "BuyItNowPrice", "BestOfferEnabled", "BestOfferAutoAcceptPrice", "MinimumBestOfferPrice", "*Quantity", "ImmediatePayRequired", "*Location", "ShippingType", "ShippingService-1:Option", "ShippingService-1:Cost", "ShippingService-2:Option", "ShippingService-2:Cost", "*DispatchTimeMax", "PromotionalShippingDiscount", "ShippingDiscountProfileID", "DomesticRateTable", "*ReturnsAcceptedOption", "ReturnsWithinOption", "RefundOption", "ShippingCostPaidByOption", "AdditionalDetails", "ShippingProfileName", "ReturnProfileName", "PaymentProfileName", "ProductCompliancePolicyID", "Regional ProductCompliancePolicies", "Product Safety Pictograms", "Product Safety Statements", "Product Safety Component", "Regulatory Document Ids", "Manufacturer Name", "Manufacturer AddressLine1", "Manufacturer AddressLine2", "Manufacturer City", "Manufacturer Country", "Manufacturer PostalCode", "Manufacturer StateOrProvince", "Manufacturer Phone", "Manufacturer Email", "Manufacturer ContactURL", "Responsible Person 1", "Responsible Person 1 Type", "Responsible Person 1 AddressLine1", "Responsible Person 1 AddressLine2", "Responsible Person 1 City", "Responsible Person 1 Country", "Responsible Person 1 PostalCode", "Responsible Person 1 StateOrProvince", "Responsible Person 1 Phone", "Responsible Person 1 Email", "Responsible Person 1 ContactURL"];
 
     function exportActiveCsv(list, withPhotos) {
+      const photosOk = withPhotos || list.every(c => c.useStock && c.stockUrl);
+      const stockN = list.filter(c => c.useStock && c.stockUrl).length;
       const when = $('scheduleAt').value ? new Date($('scheduleAt').value) : null;
       if (!when || isNaN(when) || when.getTime() < Date.now() + 15 * 60e3) {
         return say('Pick a Schedule Start time in the future (at least 15 minutes ahead).', true);
@@ -2785,7 +3007,7 @@
           'C:Features': [c.firstEd ? '1st Edition' : '', c.stamped ? 'Stamped' : ''].filter(Boolean).join('|'),
           'C:Language': c.japanese ? 'Japanese' : '',
           'C:Finish': ({ 'normal': 'Regular', 'holo': 'Holo', 'reverse-holo': 'Reverse Holo' })[effectiveFinish(c)] || '',
-          'PicURL': withPhotos && c.hosted ? c.hosted.urls.join('|') : '',
+          'PicURL': c.useStock && c.stockUrl ? c.stockUrl : (withPhotos && c.hosted ? c.hosted.urls.join('|') : ''),
           '*Description': wrapDescription(prefix, sharedDescHtml),
           '*Format': auction ? 'Chinese' : 'FixedPrice',
           '*Duration': auction ? '7' : 'GTC',
@@ -2818,9 +3040,10 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       const days = (when.getTime() - Date.now()) / 864e5;
       say(`Exported ${list.length} scheduled listing${list.length === 1 ? '' : 's'} (start ${when.toLocaleString()}). ` +
-        (withPhotos ? '' : 'NO photos included: fill in both Cloudinary boxes. ') +
+        (stockN ? `${stockN} use stock images. ` : '') +
+        (photosOk ? '' : 'Cards using your own photos have NO photos: fill in both Cloudinary boxes. ') +
         (days > 21 ? 'Heads up: eBay may reject start times more than about 3 weeks out. ' : '') +
-        'Upload under Seller Hub → Reports → Uploads, then review under Listings → Scheduled.', !withPhotos || days > 21);
+        'Upload under Seller Hub → Reports → Uploads, then review under Listings → Scheduled.', !photosOk || days > 21);
     }
 
     async function exportEbayCaCsv() {
@@ -2893,7 +3116,7 @@
         const title = decorateTitle(c.title || buildTitleFromFields(c) || `Trading Card #${idx + 1}`, c);
         const summary = [c.name, c.set, c.number].filter(Boolean).join(' - ');
         const prefix = buildDescriptionPrefix(c);
-        const photoUrls = withPhotos && c.hosted ? c.hosted.urls.join('|') : '';
+        const photoUrls = c.useStock && c.stockUrl ? c.stockUrl : (withPhotos && c.hosted ? c.hosted.urls.join('|') : '');
         return [
           'Draft', sku, EBAY_CATEGORY_INDIVIDUAL_CARDS, title, '',
           Math.max(0.01, Number(c.price) || 1.99).toFixed(2), '1', photoUrls,
@@ -2914,9 +3137,11 @@
       a.download = `ebay-ca-singles-183454-${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      say(withPhotos
-        ? `Exported ${list.length} draft row${list.length === 1 ? '' : 's'} with photo links.`
-        : 'CSV downloaded WITHOUT photos. Fill in both Cloudinary boxes to include them.', !withPhotos);
+      const photosOkD = withPhotos || list.every(c => c.useStock && c.stockUrl);
+      const stockND = list.filter(c => c.useStock && c.stockUrl).length;
+      say(photosOkD
+        ? `Exported ${list.length} draft row${list.length === 1 ? '' : 's'} with photo links${stockND ? ` (${stockND} using stock images)` : ''}.`
+        : 'CSV downloaded, but cards using your own photos have NO photos. Fill in both Cloudinary boxes to include them.', !photosOkD);
     }
 
     (function setDefaultSchedule() {
@@ -3192,6 +3417,29 @@
       };
     });
 
+    if ($('batchStock')) {
+      $('batchStock').onclick = async () => {
+        const sel = batchTargets(); if (!sel) return;
+        $('batchStock').disabled = true;
+        let ok = 0; const failed = [];
+        for (let i = 0; i < sel.length; i++) {
+          say(`Fetching stock images… ${i + 1} of ${sel.length}`);
+          const r = await setCardStock(sel[i], true);
+          if (r.ok) ok++; else failed.push(cards.indexOf(sel[i]) + 1);
+        }
+        renderTable();
+        say(`Switched ${ok} card${ok === 1 ? '' : 's'} to stock images.` + (failed.length ? ` No image found for card${failed.length === 1 ? '' : 's'} ${failed.join(', ')} (scan ${failed.length === 1 ? 'it' : 'them'} first, or check name / number / set).` : ''), !!failed.length);
+      };
+    }
+    if ($('batchMyPhotos')) {
+      $('batchMyPhotos').onclick = () => {
+        const sel = batchTargets(); if (!sel) return;
+        sel.forEach(c => { c.useStock = false; });
+        renderTable();
+        say(`Switched ${sel.length} card${sel.length === 1 ? '' : 's'} back to your own photos.`);
+      };
+    }
+
     if ($('batchDelete')) {
       $('batchDelete').onclick = () => {
         const sel = batchTargets(); if (!sel) return;
@@ -3279,57 +3527,22 @@
   </script>
 <script>
 (function(){
-  const KEY='cardSyncTheme';
-  const PRESETS={
-    'Navy':{bg:'#0a0e22',tile:'#1d1e21',accent:'#5eead4'},
-    'Charcoal':{bg:'#141517',tile:'#1f2023',accent:'#ff6a48'},
-    'Black':{bg:'#050505',tile:'#141414',accent:'#38bdf8'},
-    'Forest':{bg:'#0a1712',tile:'#16231d',accent:'#4ade80'},
-    'Purple':{bg:'#140c26',tile:'#211733',accent:'#c084fc'},
-    'Wine':{bg:'#1c0b12',tile:'#2a141c',accent:'#fb7185'},
-    'Slate':{bg:'#1e2430',tile:'#2a3140',accent:'#fbbf24'}
-  };
-  const DEFAULT=PRESETS.Navy;
-  const $=id=>document.getElementById(id);
-  const toRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-  const toHex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
-  const mix=(h,t,p)=>{const a=toRgb(h),b=toRgb(t);return toHex(a.map((v,i)=>v+(b[i]-v)*p));};
-  const rgba=(h,a)=>{const [r,g,b]=toRgb(h);return `rgba(${r},${g},${b},${a})`;};
-  let cur={...DEFAULT};
-  function apply(t){
-    cur={bg:t.bg,tile:t.tile,accent:t.accent};
-    const r=document.documentElement.style, bg=t.bg;
-    r.setProperty('--bg',bg);
-    r.setProperty('--panel1',rgba(mix(bg,'#ffffff',.09),.9));
-    r.setProperty('--panel2',rgba(mix(bg,'#ffffff',.03),.95));
-    r.setProperty('--drawer',rgba(mix(bg,'#ffffff',.04),.75));
-    r.setProperty('--input',mix(bg,'#000000',.15));
-    r.setProperty('--pill-bg',mix(bg,'#000000',.2));
-    r.setProperty('--tile',t.tile);
-    r.setProperty('--tile-input',mix(t.tile,'#000000',.4));
-    r.setProperty('--accent',t.accent);
-    r.setProperty('--glow',rgba(t.accent,.13));
-    $('themeBg').value=bg; $('themeTile').value=t.tile; $('themeAccent').value=t.accent;
-    document.querySelectorAll('#themePresets .swatch').forEach(b=>{
-      const p=PRESETS[b.dataset.name];
-      b.classList.toggle('on',p.bg===bg&&p.tile===t.tile&&p.accent===t.accent);
-    });
+  const THEME_KEY='card_sync_theme_mode', LAYOUT_KEY='card_sync_layout_mode_v1';
+  const themeSel=document.getElementById('themeSelect'), layoutSel=document.getElementById('layoutSelect'), rows=document.getElementById('rows');
+  function applyTheme(mode){
+    if(mode==='light') document.documentElement.setAttribute('data-theme','light');
+    else document.documentElement.removeAttribute('data-theme');
+    if(themeSel) themeSel.value=mode;
   }
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(cur));}catch(e){}}
-  const box=$('themePresets');
-  Object.entries(PRESETS).forEach(([name,p])=>{
-    const b=document.createElement('button');
-    b.type='button';b.className='swatch';b.dataset.name=name;b.title=name;b.setAttribute('aria-label',name+' theme');
-    b.innerHTML=`<i style="background:${p.bg}"></i><i style="background:${p.accent}"></i>`;
-    b.onclick=()=>{apply(p);save();};
-    box.append(b);
-  });
-  const fromInputs=()=>{apply({bg:$('themeBg').value,tile:$('themeTile').value,accent:$('themeAccent').value});save();};
-  ['themeBg','themeTile','themeAccent'].forEach(id=>$(id).addEventListener('input',fromInputs));
-  $('themeReset').onclick=()=>{apply(DEFAULT);save();};
-  let saved=null;
-  try{saved=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
-  apply(saved&&saved.bg&&saved.tile&&saved.accent?saved:DEFAULT);
+  function applyLayout(mode){
+    if(rows) rows.classList.toggle('list',mode==='list');
+    if(layoutSel) layoutSel.value=mode;
+  }
+  let theme='dark', layout='grid';
+  try{ if(localStorage.getItem(THEME_KEY)==='light') theme='light'; if(localStorage.getItem(LAYOUT_KEY)==='list') layout='list'; }catch(e){}
+  applyTheme(theme); applyLayout(layout);
+  if(themeSel) themeSel.onchange=()=>{ applyTheme(themeSel.value); try{localStorage.setItem(THEME_KEY,themeSel.value);}catch(e){} };
+  if(layoutSel) layoutSel.onchange=()=>{ applyLayout(layoutSel.value); try{localStorage.setItem(LAYOUT_KEY,layoutSel.value);}catch(e){} };
 })();
 </script>
 
